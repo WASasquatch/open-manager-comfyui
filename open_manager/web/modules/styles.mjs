@@ -329,6 +329,9 @@ sidebarStyle.textContent = `
 .om-panel-window .om-nav { padding-right: 30px; }
 .om-legacy-btn { width: 100%; }
 
+.om-prog-dock { display: flex; flex-direction: column; height: 100%; min-height: 0;
+  overflow: hidden; box-sizing: border-box; font: var(--om-text-size, 14px)/1.5 system-ui, sans-serif;
+  color: var(--om-text); }
 .om-side { display: flex; flex-direction: column; height: 100%; padding: 10px; gap: 8px;
   font: 13px/1.5 system-ui, sans-serif; color: var(--om-text); box-sizing: border-box; }
 .om-nav { display: flex; flex-wrap: wrap; gap: 4px; flex: none; container: om-nav / inline-size; }

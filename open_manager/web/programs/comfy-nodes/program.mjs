@@ -152,6 +152,9 @@ export const program = {
     search.append(find, clear);
 
     const filters = api.el("div", "nod-filters");
+    const placeBox = api.el("button", "nod-places", "Everything");
+    placeBox.type = "button";
+    placeBox.setAttribute("aria-expanded", "false");
     const chips = api.el("div", "nod-chips");
     chips.setAttribute("role", "group");
     chips.setAttribute("aria-label", "Source");
@@ -170,7 +173,7 @@ export const program = {
     hidden.appendChild(api.el("span", null, "Deprecated"));
     const again = api.el("button", "om-btn nod-again", "Reload");
     again.type = "button";
-    filters.append(chips, hidden, again);
+    filters.append(placeBox, chips, hidden, again);
     top.append(search, filters);
 
     const wrap = api.el("div", "nod");
@@ -312,6 +315,16 @@ export const program = {
         list.scrollTop = top + gap - list.clientHeight;
       }
       paint();
+    };
+
+    const sideOpen = (on) => {
+      wrap.classList.toggle("nod-side-open", on);
+      placeBox.setAttribute("aria-expanded", on ? "true" : "false");
+    };
+
+    const namePlace = () => {
+      const on = [...side.children].find((one) => one.dataset.top === state.chosen);
+      placeBox.textContent = on?.firstChild?.textContent || "Everything";
     };
 
     const closeDrawer = () => {
@@ -495,6 +508,7 @@ export const program = {
         place.classList.toggle("nod-place-on", place.dataset.top === state.chosen);
       }
       side.replaceChildren(...places);
+      namePlace();
     };
 
     const refilter = () => {
@@ -556,7 +570,8 @@ export const program = {
         const item = state.at >= 0 ? state.shown[state.at] : null;
         if (item) place(item.one);
       } else if (event.key === "Escape") {
-        if (state.open) closeDrawer();
+        if (wrap.classList.contains("nod-side-open")) sideOpen(false);
+        else if (state.open) closeDrawer();
         else if (find.value) {
           find.value = "";
           state.term = "";
@@ -596,8 +611,12 @@ export const program = {
       for (const one of side.children) {
         one.classList.toggle("nod-place-on", one === place);
       }
+      namePlace();
+      sideOpen(false);
       refilter();
     });
+    placeBox.onclick = () => sideOpen(!wrap.classList.contains("nod-side-open"));
+    main.addEventListener("pointerdown", () => sideOpen(false));
     side.addEventListener("contextmenu", (event) => {
       const place = event.target instanceof Element ? event.target.closest(".nod-place-folder") : null;
       if (!place || !api.nodeMarks) return;
@@ -647,7 +666,8 @@ export const program = {
     });
 
     api.style(`
-      .nod-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+      .nod-shell { display: flex; flex-direction: column; flex: 1; min-height: 0;
+        container: nod-shell / inline-size; }
       .nod-top { flex: none; display: flex; flex-direction: column; gap: 8px;
         padding: 10px 12px 9px; border-bottom: 1px solid var(--om-border); }
       .nod-search { position: relative; }
@@ -759,8 +779,25 @@ export const program = {
         font-size: 11px; }
       .nod-facts dt { color: var(--om-muted); }
       .nod-facts dd { margin: 0; overflow-wrap: anywhere; }
+      .nod-places { display: none; align-items: center; gap: 6px; max-width: 100%;
+        padding: 3px 10px; border: 1px solid var(--om-border); border-radius: 6px;
+        background: transparent; color: var(--om-text); font: inherit; cursor: pointer;
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .nod-places::after { content: "▾"; opacity: .6; }
+      .nod-places:hover { background: var(--om-hover); }
+      @container nod-shell (max-width: 519px) {
+        .nod-places { display: inline-flex; }
+        .nod-filters { gap: 6px 8px; }
+        .nod-side { position: absolute; top: 0; left: 0; bottom: 0; z-index: 3;
+          width: min(240px, 85%); box-sizing: border-box; background: var(--om-bg);
+          box-shadow: 10px 0 24px rgba(0, 0, 0, .35); visibility: hidden;
+          transform: translateX(-105%);
+          transition: transform .2s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .2s; }
+        .nod-side-open .nod-side { visibility: visible; transform: none;
+          transition: transform .2s cubic-bezier(.2, .8, .2, 1); }
+      }
       @media (prefers-reduced-motion: reduce) {
-        .nod-main, .nod-drawer, .nod-drawer-open .nod-drawer { transition: none; }
+        .nod-main, .nod-drawer, .nod-drawer-open .nod-drawer, .nod-side { transition: none; }
       }
     `);
 

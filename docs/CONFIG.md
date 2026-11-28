@@ -25,6 +25,7 @@ Every panel opens as a movable window, or centred on the page. One setting each.
 | [Download Manager](DOWNLOADS.md) | On |
 | [Model Library](MODELS.md) | On |
 | [Resource Monitor](MONITOR.md) | Strip off, Memory button on |
+| [Nodes in the sidebar](DESKTOP.md#programs) | On |
 | [Desktop Mode](DESKTOP.md) | Off, and needs `OPEN_MANAGER_ENABLE_DESKTOP=1` |
 
 The registry address is `BASE_URL` in `open_manager/registry.py`, and `BASE` in

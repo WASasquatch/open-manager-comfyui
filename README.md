@@ -101,7 +101,7 @@ Every registered model folder: duplicates, unreferenced files, storage, and a mo
 <td valign="top">
 
 **📈 Resource Monitor**<br>
-CPU, RAM, VRAM and temperatures in ComfyUI's control bar, with a Memory panel behind it.<br>
+CPU, RAM, VRAM, GPU load, power and temperatures in ComfyUI's control bar, with a Memory panel behind it.<br>
 <sub>Strip off, Memory button on · [docs/MONITOR.md](docs/MONITOR.md)</sub>
 
 </td>

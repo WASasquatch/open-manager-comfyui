@@ -44,6 +44,7 @@ changed, or already fixed, stands down and says so in the browser console.
 | API jobs open as workflows | On | Jobs queued with only an API prompt open as a laid-out workflow |
 | Hide the workflow name box at the top level | Off | Up to frontend 1.36, the box naming the open workflow shows only inside a subgraph |
 | Extension toolbox buttons show their names | On | A selection toolbox button an extension adds shows the name its extension gave it on hover |
+| Sidebar editor | On | Right-click a sidebar button for *Hide*, or anywhere on the sidebar for *Edit sidebar...*: a window listing every tab, ComfyUI's own and every pack's, each with a switch. A hidden tab keeps its keyboard shortcut |
 | Workflow tabs without a scrollbar | On | The tab strip drops its scrollbar. Faded edges show where more tabs are, and the mouse wheel scrolls to them |
 | Workflow tabs look like tabs | On | Flat tabs side by side with a line between each, the open one marked along its top, in place of rounded buttons |
 | Bottom panel docked to the edges | On | The Logs and Shortcuts panel meets the sidebar and the window's edges, with square corners, in place of floating over the canvas |

@@ -40,6 +40,7 @@ import {
   omNodeCommands, omNodeCreated, omNodeMenuItems, omNodeSettings, refreshOmGrips, startOmNodes,
 } from "./om-nodes.mjs";
 import { noodleSettings, startNoodles } from "./noodles.mjs";
+import { startNodesTab, syncNodesTab } from "./nodes-tab.mjs";
 
 let lastMissingTypes = null;
 
@@ -69,6 +70,22 @@ app.registerExtension({
       category: ["Open Manager", "Internal", "organizer"],
       type: "hidden",
       defaultValue: {},
+    },
+    {
+      id: "openManager.sidebarHidden",
+      name: "Sidebar buttons hidden",
+      category: ["Open Manager", "Internal", "sidebarHidden"],
+      type: "hidden",
+      defaultValue: [],
+    },
+    {
+      id: "openManager.nodesSidebar",
+      onChange: () => syncNodesTab(),
+      name: "Nodes in the sidebar",
+      category: ["Open Manager", "Interface", "nodesSidebar"],
+      type: "boolean",
+      defaultValue: true,
+      tooltip: "A sidebar tab holding the Nodes program.",
     },
     {
       id: "openManager.windowManager",
@@ -851,6 +868,24 @@ app.registerExtension({
       tooltip: "Graphics memory in use, as a share of the total, one meter per device. A machine with four cards gets four, labelled VRAM:0 to VRAM:3, and a machine with one names it VRAM. Always available.",
     },
     {
+      id: "openManager.monitorGpu",
+      onChange: () => remountTopbar(),
+      name: "Show GPU load in the monitor strip",
+      category: ["Open Manager", "Monitor", "monitorGpu"],
+      type: "boolean",
+      defaultValue: true,
+      tooltip: "Graphics card utilisation, one meter per device, labelled LOAD. Needs NVIDIA's NVML.",
+    },
+    {
+      id: "openManager.monitorPower",
+      onChange: () => remountTopbar(),
+      name: "Show GPU power in the monitor strip",
+      category: ["Open Manager", "Monitor", "monitorPower"],
+      type: "boolean",
+      defaultValue: true,
+      tooltip: "Power draw in watts, one meter per device, labelled PWR, filled as a share of the card's power limit. Needs NVIDIA's NVML.",
+    },
+    {
       id: "openManager.startupTimes",
       name: "Show what each pack costs to load, on the Installed list",
       category: ["Open Manager", "Library", "startupTimes"],
@@ -1189,6 +1224,7 @@ app.registerExtension({
       type: "custom",
       render: renderSidebar,
     });
+    startNodesTab();
     addLegacyMenuButton();
     topbarReady = true;
     wireMonitorLink();

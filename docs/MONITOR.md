@@ -1,6 +1,6 @@
 # Resource Monitor
 
-A compact CPU, RAM and VRAM readout, and a Memory panel behind it. No nodes are added to
+A compact CPU, RAM, VRAM and GPU readout, and a Memory panel behind it. No nodes are added to
 reach any of this.
 
 ![Memory panel](monitor-panel.png)
@@ -13,11 +13,13 @@ ComfyUI's floating control bar. Clicking it opens the same panel.
 
 ## The strip
 
-`CPU 17% · RAM 49% · VRAM 91% · GPU 46°`
+`CPU 17% · RAM 49% · VRAM 91% · LOAD 98% · PWR 312W · GPU 46°`
 
 By default a share of a total is drawn as a bar left to right, and a temperature as a column
-like a thermometer. A machine with four cards gets four of each, labelled `VRAM:0`, `GPU:0`
-and so on. A single card is named without an index. A processor temperature is labelled with
+like a thermometer. `LOAD` is the card's utilisation and `PWR` its power draw in watts, the
+bar filled as a share of the card's power limit; neither turns red at full use, as a full
+`VRAM` or `RAM` does. A machine with four cards gets four of each, labelled `VRAM:0`,
+`LOAD:0`, `PWR:0`, `GPU:0` and so on. A single card is named without an index. A processor temperature is labelled with
 the first eight characters of its sensor's name, and an index where two would read the same.
 
 Six styles, under *How the resource monitor strip is drawn*:
@@ -102,7 +104,7 @@ neither is.
 | CPU load, per core | `psutil` | A ComfyUI dependency; absent readings are omitted, not zeroed |
 | System memory | ComfyUI's own `model_management` | Always |
 | VRAM, per device | ComfyUI's own `model_management` | Always |
-| GPU temperature, utilisation and power draw | NVIDIA's NVML, where installed | Omitted entirely when it is not |
+| GPU temperature, utilisation (`LOAD`) and power draw (`PWR`) | NVIDIA's NVML, where installed | Omitted entirely when it is not |
 | CPU temperature | `psutil.sensors_temperatures` | Linux only. Windows exposes no such reading to Python, so it is absent there |
 
 A figure that cannot be taken is left out rather than shown as zero, which would read as
@@ -120,6 +122,8 @@ Under **Open Manager → Monitor**.
 | Show CPU in the monitor strip | on | |
 | Show RAM in the monitor strip | on | |
 | Show VRAM in the monitor strip | on | |
+| Show GPU load in the monitor strip | on | `LOAD`, where NVML reports it. |
+| Show GPU power in the monitor strip | on | `PWR`, where NVML reports it. |
 | Show temperatures in the monitor strip | on | The thermometers, where the platform reports any. |
 | How the resource monitor strip is drawn | `mixed` | One of the six styles above. |
 | Show the Memory button, which opens this panel | on | Separate from the strip. |

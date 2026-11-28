@@ -464,10 +464,12 @@ function syncMonitorDevices(reading) {
   const devices = monitorWants("Vram") ? (reading.devices || []) : [];
   const temps = monitorWants("Temp") ? (reading.cpu_temps || []) : [];
   const wantThermo = monitorWants("Temp");
+  const wantLoad = monitorWants("Gpu");
+  const wantPower = monitorWants("Power");
   const shape = JSON.stringify([
-    devices.map((one) => [one.index, one.name, "temp" in one]),
+    devices.map((one) => [one.index, one.name, "temp" in one, "util" in one, one.watts != null]),
     temps.map((one) => one.label),
-    wantThermo,
+    wantThermo, wantLoad, wantPower,
   ]);
   if (monitorStrip._shape === shape) return;
   monitorStrip._shape = shape;
@@ -492,6 +494,18 @@ function syncMonitorDevices(reading) {
     const meter = monitorMeter("vram", label, device.name);
     monitorStrip._dynamic.appendChild(meter.box);
     monitorStrip._parts.push({ kind: "vram", index: device.index, meter });
+    if (wantLoad && "util" in device) {
+      const load = monitorMeter("load", many ? `LOAD:${device.index}` : "LOAD",
+                                `${device.name} load`);
+      monitorStrip._dynamic.appendChild(load.box);
+      monitorStrip._parts.push({ kind: "gpu-load", index: device.index, meter: load });
+    }
+    if (wantPower && device.watts != null) {
+      const power = monitorMeter("power", many ? `PWR:${device.index}` : "PWR",
+                                 `${device.name} power draw`);
+      monitorStrip._dynamic.appendChild(power.box);
+      monitorStrip._parts.push({ kind: "gpu-power", index: device.index, meter: power });
+    }
     if (wantThermo && "temp" in device) {
       const thermo = monitorThermo(many ? `GPU:${device.index}` : "GPU",
                                    `${device.name} temperature`);
@@ -510,10 +524,10 @@ function paintMonitor(reading) {
     const held = Math.max(0, Math.min(100, share)) / 100;
     parts.fill.style.transform = parts.axis === "v" ? `scaleY(${held})` : `scaleX(${held})`;
   };
-  const setMeter = (parts, share, text, said) => {
+  const setMeter = (parts, share, text, said, warns = true) => {
     parts.value.textContent = text;
     fillTo(parts, share);
-    parts.fill.classList.toggle("om-mon-hot", share >= 90);
+    parts.fill.classList.toggle("om-mon-hot", warns && share >= 90);
     parts.box._say = said;
   };
   const setThermo = (parts, degrees, name) => {
@@ -572,6 +586,29 @@ function paintMonitor(reading) {
         ],
         lines: [share >= 90 ? "Nearly full." : ""],
       });
+    } else if (part.kind === "gpu-load") {
+      const device = byIndex.get(part.index);
+      if (typeof device?.util !== "number") continue;
+      setMeter(part.meter, device.util, `${Math.round(device.util)}%`, {
+        lead: device.name,
+        facts: [
+          ["Load", `${Math.round(device.util)}%`],
+          ["Memory traffic", typeof device.mem_util === "number" ? `${device.mem_util}%` : ""],
+        ],
+      }, false);
+    } else if (part.kind === "gpu-power") {
+      const device = byIndex.get(part.index);
+      if (typeof device?.watts !== "number") continue;
+      const limit = device.watt_limit || 0;
+      const share = limit ? (device.watts / limit) * 100 : 0;
+      setMeter(part.meter, share, `${Math.round(device.watts)}W`, {
+        lead: device.name,
+        facts: [
+          ["Power", `${Math.round(device.watts)} W`],
+          ["Limit", limit ? `${Math.round(limit)} W` : ""],
+          ["Share", limit ? `${Math.round(share)}%` : ""],
+        ],
+      }, false);
     } else if (part.kind === "gpu-temp") {
       const device = byIndex.get(part.index);
       if (device && typeof device.temp === "number") {

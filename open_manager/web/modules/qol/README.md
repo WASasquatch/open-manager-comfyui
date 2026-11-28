@@ -27,8 +27,8 @@ share, named after what they share (`templates/media/`), and is never listed.
 ## Adding a patch
 
 Put it in the folder for the area it fixes, named for what it does in lowercase letters, digits
-and dashes. A new area is a new folder, named the same way. Add a row to the Quality of Life
-Patches table in the top-level README.
+and dashes. A new area is a new folder, named the same way. Add a row to the table in
+`docs/QOL-PATCHES.md`.
 
 The file's default export:
 
@@ -60,5 +60,5 @@ any that arrive later start then.
 
 ## Retiring a patch
 
-When ComfyUI fixes the fault, delete the file and its README row. To keep it but switch it off,
+When ComfyUI fixes the fault, delete the file and its row in `docs/QOL-PATCHES.md`. To keep it but switch it off,
 rename it to `name.mjs.off` or `_name.mjs`; a folder starting with `_` is left out the same way.

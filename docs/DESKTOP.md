@@ -68,7 +68,7 @@ Open Manager → Windows → Taskbar along the bottom** on.
 | Program | Does | Where |
 |---|---|---|
 | Gallery | Browse the images and videos this install has made | desktop, Start menu |
-| Nodes | Search every registered node type, preview one, drag or add it to the graph | Start menu, ComfyUI, Alt+Q |
+| Nodes | Search every registered node type, preview one, drag or add it to the graph | Start menu, ComfyUI, Alt+Q, sidebar |
 | Outputs | What this ComfyUI has made, newest first | Start menu, ComfyUI |
 | Timer | How long each node takes, live, run by run, workflow by workflow | Start menu |
 | Templates | ComfyUI's workflow templates, in a window | Start menu, ComfyUI |
@@ -103,6 +103,10 @@ node, makes it a favourite; **Folder and tags** files it in a favourites folder 
 Favourites, each folder and each tag are listed beside the categories, and `#tag` in the search
 narrows to a tag. Right-click a folder to rename or delete it. The folders are ComfyUI's own
 favourites, shared with its Node Library.
+
+Nodes is also a sidebar tab, beside Discovery, under **Open Manager → Interface → Nodes in the
+sidebar**. There, adding a node leaves the tab open. Where Nodes is narrow, in the sidebar or a
+small window, the categories, favourites and tags fold into a button beside the source filters.
 
 **Registry Report** opens from the status label or summary of any version on a pack's page, the
 installed chip in its header, the status label in its install dialog, the flagged, banned or

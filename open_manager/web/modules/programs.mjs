@@ -215,8 +215,66 @@ async function loadPrograms() {
   programRows = (answer?.programs || [])
     .filter((one) => !programOff(one.id))
     .map(programRow);
+  programsLoaded = true;
   for (const row of programRows) TASK_GROUP_NAMES[row.key] = row.label;
   makeProgramCommands();
+  for (const fn of [...programHooks]) {
+    try { fn(); } catch {}
+  }
+}
+
+let programsLoaded = false;
+
+const programHooks = new Set();
+
+function programHere(id) {
+  return programRows.some((one) => one.key === id);
+}
+
+function dockedWindow(entry, dock) {
+  const { host, shut } = dock;
+  host.classList.add(programScope(entry.id), "om-prog-dock");
+  return {
+    body: host,
+    tools: el("div"),
+    setTitle: () => {},
+    setBadge: () => {},
+    present: () => {},
+    minimise: () => {},
+    close: () => dock.close?.(),
+    isOpen: () => host.isConnected,
+    onClose: (fn) => { shut.add(fn); },
+    onCarry: () => {},
+    autofocus: (node) => {
+      requestAnimationFrame(() => {
+        if (node?.isConnected) node.focus({ preventScroll: true });
+      });
+    },
+    onKey: (fn) => {
+      host.addEventListener("keydown", (event) => {
+        const on = event.target;
+        if (on instanceof Element
+            && on.closest("input, textarea, select, [contenteditable='true']")) return;
+        fn(event);
+      });
+    },
+  };
+}
+
+async function mountProgram(id, host, { close = null } = {}) {
+  if (!programsLoaded) await loadPrograms();
+  const row = programRows.find((one) => one.key === id);
+  if (!row) return null;
+  const made = await importProgram(row.program);
+  const shut = new Set();
+  made.open(programApi(row.program, "dock", { host, shut, close }));
+  return () => {
+    for (const fn of [...shut]) {
+      try { fn(); } catch {}
+    }
+    shut.clear();
+    host.replaceChildren();
+  };
 }
 
 const PROGRAM_COMMAND = "openmanager.program.";
@@ -840,14 +898,15 @@ async function runProgramById(id, carried) {
   return runProgram(row.program, carried);
 }
 
-function programApi(entry, view = "main") {
+function programApi(entry, view = "main", dock = null) {
   return {
     id: entry.id,
     name: entry.name,
     view,
     run: (id, carried) => runProgramById(String(id || ""), carried),
     el: (tag, cls, text) => el(tag, cls, text),
-    window: (options = {}) => programWindow(entry, { view, ...options }),
+    window: (options = {}) => (dock ? dockedWindow(entry, dock)
+      : programWindow(entry, { view, ...options })),
     style: (css) => programStyle(entry.id, css),
     storage: programStore(entry.id),
     assets: programAssets(),
@@ -890,4 +949,4 @@ function programApi(entry, view = "main") {
   };
 }
 
-export { deskGates, loadGates, filesOn, filesWritable, programRows, programOff, programIconArt, runProgram, loadPrograms, SHOWN_KINDS, EDITS_HERE, suffixOf, viewRootOf, assetThumbUrl, runProgramById, programKeysText };
+export { deskGates, loadGates, filesOn, filesWritable, programRows, programOff, programIconArt, runProgram, loadPrograms, SHOWN_KINDS, EDITS_HERE, suffixOf, viewRootOf, assetThumbUrl, runProgramById, programKeysText, programHooks, programHere, mountProgram };
