@@ -128,7 +128,7 @@ whatever its template, and a template you share never carries them.
 | Scanning an install | `VIRUS_TOTAL_KEY` |
 
 **Access keys** in the Open Manager menu shows which are set. The other names each one answers
-to are in the [README](README.md#access-keys-optional).
+to are in the [configuration guide](docs/CONFIG.md#access-keys).
 
 ## Changing a switch
 
@@ -141,7 +141,7 @@ The image sets these, which Open Manager reads when ComfyUI starts:
 | `OPEN_MANAGER_FILE_WRITES` | `1` | The file browser changes files, and Media Assets can delete outputs |
 | `OPEN_MANAGER_REPO_DOWNLOADS` | `1` | Whole Hugging Face repositories in the model list download, configs included |
 
-Every other switch in the [README](README.md#server-switches) is at its default. To change one:
+Every other switch in the [configuration guide](docs/CONFIG.md#server-switches) is at its default. To change one:
 
 | For | Do |
 |---|---|

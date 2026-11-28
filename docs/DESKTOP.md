@@ -238,7 +238,7 @@ the machine rather than the browser.
 
 Environment variables on the machine that runs ComfyUI, read when it starts. A switch overrides
 the setting it governs. `0`, or leaving it out, keeps it off. Where they go:
-[Launch files](../README.md#launch-files).
+[Launch files](CONFIG.md#launch-files).
 
 ## Related
 

@@ -144,7 +144,7 @@ Read once at start-up, so ComfyUI must be restarted after changing one.
 
 Each list is one value, comma separated, with no spaces around `=`. Hosts are bare names, no
 `https://`. In the file that starts ComfyUI, above the line that runs it; whole files are under
-[Launch files](../README.md#launch-files).
+[Launch files](CONFIG.md#launch-files).
 
 ```bat
 set OPEN_MANAGER_MODEL_HOSTS=civitai.com,cdn.civitai.com

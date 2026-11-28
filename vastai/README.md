@@ -120,7 +120,7 @@ Add keys in the **Environment Variables** section of your [Vast.ai account setti
 | `OPEN_MANAGER_FILE_WRITES` | `1` | `0` makes the file browser read-only |
 | `OPEN_MANAGER_MODEL_HOSTS` | none | More hosts to download models from, such as `civitai.com,cdn.civitai.com` |
 
-On a running instance, put a variable in `/workspace/.env` and run `supervisorctl restart comfyui`. Every switch is in the [Open Manager README](https://github.com/WASasquatch/open-manager-comfyui#server-switches).
+On a running instance, put a variable in `/workspace/.env` and run `supervisorctl restart comfyui`. Every switch is in the [Open Manager configuration guide](https://github.com/WASasquatch/open-manager-comfyui/blob/main/docs/CONFIG.md#server-switches).
 
 ---
 
