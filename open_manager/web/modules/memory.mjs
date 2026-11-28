@@ -6,7 +6,59 @@ import { MEMORY_HISTORY, memoryHistory, readingAge, readingQuiet, quietText, mon
 import { libGet } from "./library.mjs";
 import { restartAndRequeue, tdrStatus } from "./stall.mjs";
 
-function drawGraph(canvas, series, colour) {
+const GRAPH_SLIDE_MS = 420;
+
+const GRAPH_EDGE = 8;
+
+const GRAPH_TOP = 6;
+
+function graphInk(canvas, fresh) {
+  if (!canvas._omInk || fresh) {
+    const style = getComputedStyle(canvas);
+    canvas._omInk = {
+      grid: style.getPropertyValue("--om-border").trim() || "#30363d",
+      muted: style.getPropertyValue("--om-muted").trim() || "#8b949e",
+      text: style.getPropertyValue("--om-text").trim() || "#e6edf3",
+      back: style.getPropertyValue("--om-bg").trim() || "#0d1117",
+    };
+  }
+  return canvas._omInk;
+}
+
+function traceCurve(pen, points, joined = false) {
+  if (joined) pen.lineTo(points[0].x, points[0].y);
+  else pen.moveTo(points[0].x, points[0].y);
+  for (let index = 1; index < points.length; index += 1) {
+    const was = points[index - 1];
+    const now = points[index];
+    pen.quadraticCurveTo(was.x, was.y, (was.x + now.x) / 2, (was.y + now.y) / 2);
+  }
+  const last = points[points.length - 1];
+  pen.lineTo(last.x, last.y);
+}
+
+function graphPill(pen, ink, text, x, y, width, colour) {
+  pen.font = "600 11px system-ui, sans-serif";
+  const wide = pen.measureText(text).width + 12;
+  const left = Math.max(2, Math.min(x - wide / 2, width - wide - 2));
+  const top = Math.max(2, y - 26);
+  pen.save();
+  pen.fillStyle = ink.back;
+  pen.strokeStyle = colour;
+  pen.globalAlpha = .92;
+  pen.beginPath();
+  pen.roundRect?.(left, top, wide, 18, 9);
+  if (!pen.roundRect) pen.rect(left, top, wide, 18);
+  pen.fill();
+  pen.globalAlpha = 1;
+  pen.stroke();
+  pen.fillStyle = ink.text;
+  pen.textBaseline = "middle";
+  pen.fillText(text, left + 6, top + 9.5);
+  pen.restore();
+}
+
+function drawGraph(canvas, series, colour, { shift = 0, fresh = true } = {}) {
   const ratio = window.devicePixelRatio || 1;
   const width = canvas.clientWidth || 260;
   const height = canvas.clientHeight || 54;
@@ -17,44 +69,120 @@ function drawGraph(canvas, series, colour) {
   const pen = canvas.getContext("2d");
   pen.setTransform(ratio, 0, 0, ratio, 0, 0);
   pen.clearRect(0, 0, width, height);
+  const ink = graphInk(canvas, fresh);
 
-  const style = getComputedStyle(canvas);
-  pen.strokeStyle = style.getPropertyValue("--om-border") || "#30363d";
+  pen.save();
+  pen.strokeStyle = ink.grid;
+  pen.globalAlpha = .6;
   pen.lineWidth = 1;
+  pen.setLineDash([2, 5]);
   for (let line = 1; line < 4; line += 1) {
-    const y = (height / 4) * line;
+    const y = Math.round(GRAPH_TOP + ((height - GRAPH_TOP) / 4) * line) + 0.5;
     pen.beginPath();
-    pen.moveTo(0, y + 0.5);
-    pen.lineTo(width, y + 0.5);
+    pen.moveTo(0, y);
+    pen.lineTo(width, y);
     pen.stroke();
   }
+  pen.restore();
   if (!series.length) return;
 
-  const step = width / (MEMORY_HISTORY - 1);
-  const at = (index) => ({
-    x: width - (series.length - 1 - index) * step,
-    y: height - (Math.max(0, Math.min(100, series[index])) / 100) * height,
-  });
-  pen.beginPath();
-  pen.moveTo(at(0).x, height);
-  for (let index = 0; index < series.length; index += 1) {
-    const point = at(index);
-    pen.lineTo(point.x, point.y);
+  const right = width - GRAPH_EDGE;
+  const step = right / (MEMORY_HISTORY - 1);
+  const count = series.length;
+  const yOf = (value) => height - 1 - (Math.max(0, Math.min(100, value)) / 100) * (height - GRAPH_TOP - 1);
+  const xOf = (index) => right - (count - 1 - index - shift) * step;
+  let first = 0;
+  while (first < count - 1 && xOf(first + 1) < 0) first += 1;
+  const points = [];
+  for (let index = first; index < count; index += 1) {
+    points.push({ x: xOf(index), y: yOf(series[index]) });
   }
-  pen.lineTo(at(series.length - 1).x, height);
+
+  const fill = pen.createLinearGradient(0, GRAPH_TOP, 0, height);
+  fill.addColorStop(0, `${colour}66`);
+  fill.addColorStop(.55, `${colour}1f`);
+  fill.addColorStop(1, `${colour}00`);
+  pen.beginPath();
+  pen.moveTo(points[0].x, height);
+  traceCurve(pen, points, true);
+  pen.lineTo(points[points.length - 1].x, height);
   pen.closePath();
-  pen.fillStyle = `${colour}33`;
+  pen.fillStyle = fill;
   pen.fill();
 
-  pen.beginPath();
-  for (let index = 0; index < series.length; index += 1) {
-    const point = at(index);
-    if (index === 0) pen.moveTo(point.x, point.y);
-    else pen.lineTo(point.x, point.y);
-  }
+  pen.save();
+  pen.shadowColor = `${colour}b3`;
+  pen.shadowBlur = 10;
   pen.strokeStyle = colour;
-  pen.lineWidth = 1.5;
+  pen.lineWidth = 2;
+  pen.lineJoin = "round";
+  pen.lineCap = "round";
+  pen.beginPath();
+  traceCurve(pen, points);
   pen.stroke();
+  pen.restore();
+
+  let peak = 0;
+  for (const value of series) if (value > peak) peak = value;
+  if (peak > 0 && height >= 48) {
+    const y = Math.round(yOf(peak)) + 0.5;
+    pen.save();
+    pen.strokeStyle = colour;
+    pen.globalAlpha = .4;
+    pen.setLineDash([4, 4]);
+    pen.beginPath();
+    pen.moveTo(0, y);
+    pen.lineTo(width, y);
+    pen.stroke();
+    pen.globalAlpha = .85;
+    pen.fillStyle = ink.muted;
+    pen.font = "10px system-ui, sans-serif";
+    pen.textBaseline = y < 16 ? "top" : "bottom";
+    pen.fillText(`peak ${Math.round(peak)}%`, 6, y < 16 ? y + 3 : y - 3);
+    pen.restore();
+  }
+
+  const last = points[points.length - 1];
+  if (last.x <= width) {
+    pen.save();
+    const halo = pen.createRadialGradient(last.x, last.y, 0, last.x, last.y, 9);
+    halo.addColorStop(0, `${colour}aa`);
+    halo.addColorStop(1, `${colour}00`);
+    pen.fillStyle = halo;
+    pen.beginPath();
+    pen.arc(last.x, last.y, 9, 0, Math.PI * 2);
+    pen.fill();
+    pen.fillStyle = colour;
+    pen.strokeStyle = ink.back;
+    pen.lineWidth = 1.5;
+    pen.beginPath();
+    pen.arc(last.x, last.y, 3.2, 0, Math.PI * 2);
+    pen.fill();
+    pen.stroke();
+    pen.restore();
+  }
+
+  const hover = canvas._omHover;
+  if (typeof hover === "number") {
+    const index = Math.max(first, Math.min(count - 1,
+      count - 1 - Math.round((right + shift * step - hover) / step)));
+    const x = xOf(index);
+    const y = yOf(series[index]);
+    pen.save();
+    pen.strokeStyle = ink.muted;
+    pen.globalAlpha = .55;
+    pen.beginPath();
+    pen.moveTo(Math.round(x) + 0.5, 0);
+    pen.lineTo(Math.round(x) + 0.5, height);
+    pen.stroke();
+    pen.globalAlpha = 1;
+    pen.fillStyle = colour;
+    pen.beginPath();
+    pen.arc(x, y, 3.5, 0, Math.PI * 2);
+    pen.fill();
+    pen.restore();
+    graphPill(pen, ink, `${Math.round(series[index])}%`, x, y, width, colour);
+  }
 }
 
 function memoryBar(label) {
@@ -72,8 +200,20 @@ function buildGraphBlock(key, label, colour) {
   head.bar.classList.add("om-mem-bar-toggle");
   const chevron = el("span", "om-mem-bar-fold", "▾");
   head.bar.insertBefore(chevron, head.bar.firstChild);
+  const dot = el("span", "om-mem-dot");
+  dot.style.setProperty("--om-mem-ink", colour);
+  head.bar.insertBefore(dot, chevron.nextSibling);
   box.appendChild(head.bar);
   const canvas = el("canvas", "om-mem-canvas");
+  const redraw = () => drawGraph(canvas, memoryHistory[key] || [], colour, { fresh: false });
+  canvas.addEventListener("pointermove", (event) => {
+    canvas._omHover = event.offsetX;
+    redraw();
+  });
+  canvas.addEventListener("pointerleave", () => {
+    canvas._omHover = null;
+    redraw();
+  });
   box.appendChild(canvas);
   const detail = el("div", "om-mem-graph-detail", "");
   box.appendChild(detail);
@@ -91,7 +231,7 @@ function buildGraphBlock(key, label, colour) {
            folded: () => box.classList.contains("om-mem-folded") };
 }
 
-const MEMORY_SECTIONS = ["cpu", "ram", "gpu", "vram", "models"];
+const MEMORY_SECTIONS = ["cpu", "ram", "gpu", "power", "vram", "models"];
 
 const SECTION_DRAG_TYPE = "application/x-om-mem-section";
 
@@ -129,7 +269,10 @@ function sectionDraggable(section, handle) {
   });
   const below = (event) => {
     const box = section.getBoundingClientRect();
-    return event.clientY > box.top + box.height / 2;
+    const across = !!section.parentElement?.classList.contains("om-mem-cards")
+      && section.dataset.section !== "models";
+    return across ? event.clientX > box.left + box.width / 2
+      : event.clientY > box.top + box.height / 2;
   };
   section.addEventListener("dragover", (event) => {
     const moving = section.parentElement?._omDragging;
@@ -730,6 +873,30 @@ function openMemoryPanel() {
 
   const body = el("div", "om-dl-body om-mem-body");
 
+  const layout = el("div", "om-mem-layout");
+  layout.setAttribute("role", "group");
+  layout.setAttribute("aria-label", "Layout");
+  const layoutButtons = {};
+  const applyLayout = (mode) => {
+    body.classList.toggle("om-mem-cards", mode === "cards");
+    for (const [key, button] of Object.entries(layoutButtons)) {
+      button.setAttribute("aria-pressed", key === mode ? "true" : "false");
+    }
+  };
+  for (const [mode, label] of [["rows", "Rows"], ["cards", "Cards"]]) {
+    const button = el("button", "om-btn om-dl-btn om-mem-layout-btn", label);
+    button.onclick = () => {
+      applyLayout(mode);
+      dlRemember("om-mem-layout", mode);
+      paint();
+      repaintBlockMaps(panel.el);
+    };
+    layoutButtons[mode] = button;
+    layout.appendChild(button);
+  }
+  tools.appendChild(layout);
+  applyLayout(dlRecall("om-mem-layout", "rows") === "cards" ? "cards" : "rows");
+
   const linkRow = buildLinkRow(() => relink());
   body.appendChild(linkRow);
 
@@ -762,6 +929,7 @@ function openMemoryPanel() {
     buildGraphBlock("ram", "System memory", "#3fb950"),
     buildGraphBlock("vram", "Graphics memory", "#a371f7"),
     buildGraphBlock("gpu", "GPU", "#f0883e"),
+    buildGraphBlock("power", "GPU power", "#d29922"),
   ];
   const tdrPill = el("span", "om-mem-tdr");
   tdrPill.hidden = true;
@@ -807,13 +975,39 @@ function openMemoryPanel() {
   };
   showEmpty();
 
-  const paint = () => {
+  let slide = 0;
+  const drawGraphs = (shift, fresh) => {
+    for (const one of graphs) {
+      if (one.folded() || one.box.style.display === "none") continue;
+      drawGraph(one.canvas, memoryHistory[one.key], one.colour, { shift, fresh });
+    }
+  };
+  const still = () => document.hidden
+    || window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  const paint = (arrived = false) => {
     if (!panel.el.isConnected) return;
+    cancelAnimationFrame(slide);
+    slide = 0;
     for (const one of graphs) {
       const series = memoryHistory[one.key];
-      if (!one.folded()) drawGraph(one.canvas, series, one.colour);
       one.value.textContent = series.length ? `${Math.round(series[series.length - 1])}%` : "-";
     }
+    if (arrived && !still()) {
+      const start = performance.now();
+      drawGraphs(1, true);
+      const frame = (now) => {
+        if (!panel.el.isConnected) return;
+        const done = Math.min(1, (now - start) / GRAPH_SLIDE_MS);
+        drawGraphs(1 - (1 - (1 - done) ** 3), false);
+        slide = done < 1 ? requestAnimationFrame(frame) : 0;
+      };
+      slide = requestAnimationFrame(frame);
+    } else {
+      drawGraphs(0, true);
+    }
+    const drawn = latest?.vram || {};
+    if (typeof drawn.watts === "number") graphs[4].value.textContent = `${Math.round(drawn.watts)} W`;
     const state = linkState();
     linkRow.tell(state);
     showEmpty();
@@ -845,9 +1039,12 @@ function openMemoryPanel() {
     graphs[3].box.style.display = typeof card.util === "number" ? "" : "none";
     graphs[3].detail.textContent = [
       typeof card.mem_util === "number" ? `${card.mem_util}% memory traffic` : "",
-      card.watts == null ? ""
-        : `${Math.round(card.watts)} W${card.watt_limit ? ` of ${Math.round(card.watt_limit)} W` : ""}`,
       typeof card.temp === "number" ? `${card.temp}°C` : "",
+    ].filter(Boolean).join(" · ");
+    graphs[4].box.style.display = typeof card.watts === "number" && card.watt_limit ? "" : "none";
+    graphs[4].detail.textContent = [
+      card.watt_limit ? `${Math.round(card.watts)} W of ${Math.round(card.watt_limit)} W limit` : "",
+      card.watt_limit ? `${Math.round((card.watts / card.watt_limit) * 100)}% of limit` : "",
     ].filter(Boolean).join(" · ");
     orb.tell(latest.activity);
     const cores = latest.cores?.length;
@@ -863,7 +1060,7 @@ function openMemoryPanel() {
 
   const onReading = (reading) => {
     latest = reading;
-    paint();
+    paint(true);
   };
   readingHooks.add(onReading);
 
@@ -992,6 +1189,7 @@ function openMemoryPanel() {
   paint();
 
   const shutDown = () => {
+    cancelAnimationFrame(slide);
     tdrCard.close();
     readingHooks.delete(onReading);
     document.removeEventListener("visibilitychange", wake);

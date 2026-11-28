@@ -34,7 +34,7 @@ const link = {
 
 const MEMORY_HISTORY = 240;
 
-const memoryHistory = { cpu: [], ram: [], gpu: [], vram: [] };
+const memoryHistory = { cpu: [], ram: [], gpu: [], power: [], vram: [] };
 
 const READING_QUIET = 6000;
 
@@ -71,6 +71,9 @@ function recordReading(reading) {
   push("cpu", reading.cpu);
   if (reading.ram?.total) push("ram", (reading.ram.used / reading.ram.total) * 100);
   push("gpu", reading.vram?.util);
+  if (reading.vram?.watt_limit && typeof reading.vram.watts === "number") {
+    push("power", (reading.vram.watts / reading.vram.watt_limit) * 100);
+  }
   if (reading.vram?.total) push("vram", (reading.vram.used / reading.vram.total) * 100);
 }
 

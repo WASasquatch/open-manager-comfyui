@@ -39,9 +39,15 @@ A column in either vertical style runs the full height of the strip.
 
 ## The Memory panel
 
-- **Live graphs** for CPU, system memory and graphics memory, on a fixed nought-to-hundred
-  scale so they can be compared by eye. Four minutes of history, kept even while the panel is
-  closed. Fold any graph away by its header bar.
+- **Live graphs** for CPU, system memory, GPU load, GPU power and graphics memory, on a fixed
+  nought-to-hundred scale so they can be compared by eye. GPU power is drawn as a share of the
+  card's power limit, with the watts beside it; GPU load and power appear where NVML reports
+  them. Four minutes of history, kept even while the panel is closed. Each graph marks its
+  peak over that window, and hovering one reads the value at that point. Fold any graph away
+  by its header bar.
+- **Rows or Cards**: the switch at the right of the toolbar. *Rows* stacks the graphs full
+  width; *Cards* sets them side by side in a grid that fits the window, with Models held at full
+  width. Drag a header to reorder either way. The layout and the order are remembered.
 - **Models held**: what ComfyUI is holding, how much of each is resident on the card, and how
   much is offloaded.
 - **Block maps**: for a model whose weights stream, a square per stretch of the model in the
