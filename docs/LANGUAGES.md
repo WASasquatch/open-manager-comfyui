@@ -1,3 +1,5 @@
+**English** · [Français](fr/LANGUAGES.md) · [Español](es/LANGUAGES.md) · [日本語](ja/LANGUAGES.md) · [中文](zh/LANGUAGES.md)
+
 # Languages
 
 Open Manager follows ComfyUI's **Settings > Comfy > Locale > Language**. It ships English, French
@@ -10,6 +12,7 @@ English.
 | Open Manager settings: names, tooltips, choices and group headings | Yes |
 | Quality of Life Patches toggles | Yes |
 | Open Manager commands in the command palette and keybindings | Yes |
+| This README and the docs | Yes |
 | Windows, panels and programs | In progress, English for now |
 | Messages from the server | Not yet |
 

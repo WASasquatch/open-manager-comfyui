@@ -1,3 +1,5 @@
+**English** · [Français](fr/MONITOR.md) · [Español](es/MONITOR.md) · [日本語](ja/MONITOR.md) · [中文](zh/MONITOR.md)
+
 # Resource Monitor
 
 A compact CPU, RAM, VRAM and GPU readout, and a Memory panel behind it. No nodes are added to

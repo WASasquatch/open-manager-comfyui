@@ -1,3 +1,5 @@
+**English** · [Français](fr/QOL-PATCHES.md) · [Español](es/QOL-PATCHES.md) · [日本語](ja/QOL-PATCHES.md) · [中文](zh/QOL-PATCHES.md)
+
 # Quality of Life Patches
 
 *Quality of Life Patches* fixes faults in, and adds to, ComfyUI's own interface from Open

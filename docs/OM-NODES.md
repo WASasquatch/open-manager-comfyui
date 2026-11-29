@@ -1,3 +1,5 @@
+**English** · [Français](fr/OM-NODES.md) · [Español](es/OM-NODES.md) · [日本語](ja/OM-NODES.md) · [中文](zh/OM-NODES.md)
+
 # OM Nodes
 
 ComfyUI's Nodes 2.0, laid out at classic node sizes. Every widget, menu and editor is ComfyUI's

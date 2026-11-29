@@ -1,3 +1,5 @@
+**English** · [Français](fr/CONFIG.md) · [Español](es/CONFIG.md) · [日本語](ja/CONFIG.md) · [中文](zh/CONFIG.md)
+
 # Configuring Open Manager
 
 | | |

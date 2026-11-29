@@ -1,3 +1,5 @@
+**English** · [Français](fr/INSTALL.md) · [Español](es/INSTALL.md) · [日本語](ja/INSTALL.md) · [中文](zh/INSTALL.md)
+
 # Installing Open Manager
 
 Two ways on your own machine, and a

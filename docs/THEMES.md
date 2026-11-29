@@ -1,3 +1,5 @@
+**English** · [Français](fr/THEMES.md) · [Español](es/THEMES.md) · [日本語](ja/THEMES.md) · [中文](zh/THEMES.md)
+
 # Theme reference
 
 A theme is a ComfyUI colour palette with an optional `extras` block. ComfyUI reads `colors` and

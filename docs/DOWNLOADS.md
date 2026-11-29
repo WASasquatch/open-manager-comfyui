@@ -1,3 +1,5 @@
+**English** · [Français](fr/DOWNLOADS.md) · [Español](es/DOWNLOADS.md) · [日本語](ja/DOWNLOADS.md) · [中文](zh/DOWNLOADS.md)
+
 # Download Manager
 
 Fetches the models a workflow needs, from a URL you paste or from the workflow itself.

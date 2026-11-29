@@ -9,6 +9,8 @@ Packs, models, downloads, memory, outputs and your own files · nothing added to
 
 ![Open Manager](https://img.shields.io/badge/Open-Manager-yellow) ![ComfyUI](https://img.shields.io/badge/ComfyUI-Custom_Node-blue) [![PyPI](https://img.shields.io/pypi/v/comfyui-open-manager?label=PyPI&color=yellow)](https://pypi.org/project/comfyui-open-manager/) ![License](https://img.shields.io/badge/License-MIT-green) [![Security: SkillsLLM](https://skillsllm.com/security-check/badge.svg?owner=WASasquatch&repo=open-manager-comfyui)](https://skillsllm.com/security-check/np9Y21IG35Fk) [![Discord](https://img.shields.io/badge/Discord-Open_Nodes-5865F2?logo=discord&logoColor=white)](https://discord.gg/y7FRDaNNun) [![Donate](https://img.shields.io/badge/Donate-PayPal-blue.svg)](https://paypal.me/ThompsonJordan?country.x=US&locale.x=en_US)
 
+**English** · [Français](README.fr.md) · [Español](README.es.md) · [日本語](README.ja.md) · [中文](README.zh.md)
+
 ### Join [Open Nodes on Discord](https://discord.gg/y7FRDaNNun) for help, release news and node development.
 
 **[Install](#install)** · **[What's inside](#whats-inside)** · **[Packs](docs/PACKS.md)** · **[Configuration](docs/CONFIG.md)** · **[Quality of Life Patches](docs/QOL-PATCHES.md)** · **[For pack authors](docs/PACK-AUTHORS.md)** · **[Vast.ai](VASTAI.md)**

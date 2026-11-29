@@ -1,3 +1,5 @@
+**English** · [Français](VASTAI.fr.md) · [Español](VASTAI.es.md) · [日本語](VASTAI.ja.md) · [中文](VASTAI.zh.md)
+
 # Open Manager on Vast.ai
 
 A ComfyUI image for [Vast.ai](https://vast.ai) with Open Manager as its manager. It is Vast's own

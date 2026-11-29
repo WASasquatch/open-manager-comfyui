@@ -1,3 +1,5 @@
+**English** · [Français](fr/DESKTOP.md) · [Español](es/DESKTOP.md) · [日本語](ja/DESKTOP.md) · [中文](zh/DESKTOP.md)
+
 # Desktop Mode
 
 A desktop on a tab of its own, beside your workflows. Windows, a taskbar, a Start menu, files,

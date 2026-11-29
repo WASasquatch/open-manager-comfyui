@@ -1,3 +1,5 @@
+**English** · [Français](fr/LINKS.md) · [Español](es/LINKS.md) · [日本語](ja/LINKS.md) · [中文](zh/LINKS.md)
+
 # Links
 
 *Link style*, under `Settings -> Open Manager -> Links`, draws the links between nodes on the

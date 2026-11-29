@@ -1,3 +1,5 @@
+**English** · [Français](fr/MODELS.md) · [Español](es/MODELS.md) · [日本語](ja/MODELS.md) · [中文](zh/MODELS.md)
+
 # Model Library
 
 Everything on disk, across every model folder ComfyUI registers, including the ones on

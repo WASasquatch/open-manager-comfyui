@@ -1,3 +1,5 @@
+**English** · [Français](fr/PACK-AUTHORS.md) · [Español](es/PACK-AUTHORS.md) · [日本語](ja/PACK-AUTHORS.md) · [中文](zh/PACK-AUTHORS.md)
+
 # For pack authors
 
 Declare a `[tool.open_manager]` table in `pyproject.toml` and every Open Manager user sees it.

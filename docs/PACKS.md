@@ -1,3 +1,5 @@
+**English** · [Français](fr/PACKS.md) · [Español](es/PACKS.md) · [日本語](ja/PACKS.md) · [中文](zh/PACKS.md)
+
 # Packs
 
 [![Installing packs tutorial, on YouTube](video-install.jpg)](https://youtu.be/W7xUrkimnPs)
