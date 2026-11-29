@@ -58,6 +58,8 @@ const state = {
   anchorPosFor: null,
   hidden: new Set(),
   pasting: false,
+  marquee: null,
+  marqueeShift: false,
   drag: null,
   slice: null,
   lastDown: { tie: null, at: 0 },
@@ -301,7 +303,7 @@ function followGroups(canvas, graph, ties, moved) {
     if (!dx && !dy) return;
     if (box.size[0] !== before.size[0] || box.size[1] !== before.size[1]) return;
     for (const tie of ties) {
-      if (moved.has(tie) || tie === state.drag?.tie || state.hidden.has(tie)) continue;
+      if (moved.has(tie) || tie === state.drag?.tie) continue;
       if (!insideBox(tie.pos, before)) continue;
       tie.pos = [tie.pos[0] + dx, tie.pos[1] + dy];
       moved.add(tie);
@@ -335,7 +337,7 @@ function followSelection(canvas, moved) {
   state.selectionPos = current;
   if (!state.selected.size || !same || !delta || (!delta[0] && !delta[1])) return;
   for (const tie of state.selected) {
-    if (moved.has(tie) || tie === state.drag?.tie || state.hidden.has(tie)) continue;
+    if (moved.has(tie) || tie === state.drag?.tie) continue;
     tie.pos = [tie.pos[0] + delta[0], tie.pos[1] + delta[1]];
     moved.add(tie);
   }
@@ -364,7 +366,7 @@ function followAnchors(graph, ties, moved) {
   };
   for (const tie of ties) {
     let delta = null;
-    let follow = tie !== state.drag?.tie && !moved.has(tie) && !state.hidden.has(tie);
+    let follow = tie !== state.drag?.tie && !moved.has(tie);
     for (const id of tie.links) {
       for (const anchor of anchorsOf(graph, id)) {
         const now = posOf(anchor);
@@ -417,6 +419,8 @@ function wrapDrawing(proto) {
       state.anchorPos.clear();
       state.anchorPosFor = null;
       state.hidden = new Set();
+      state.marquee = null;
+      state.marqueeShift = false;
     }
     state.index = prune(graph);
     state.hidden = foldHidden(graph);
@@ -805,6 +809,8 @@ function listen() {
   on("pointerdown", (event) => {
     const canvas = onCanvas(event);
     if (!canvas) return;
+    state.marquee = null;
+    state.marqueeShift = false;
     const graph = canvas.graph;
     const point = graphPoint(canvas, event);
     if (event.button === 0 && state.zHeld) {
@@ -839,10 +845,15 @@ function listen() {
       return;
     }
     if (event.button !== 0) return;
-    const picked = event.shiftKey ? new Set(state.selected) : new Set();
-    if (event.shiftKey && picked.has(tie)) picked.delete(tie);
-    else picked.add(tie);
-    state.selected = picked;
+    if (event.shiftKey) {
+      const picked = new Set(state.selected);
+      if (picked.has(tie)) picked.delete(tie);
+      else picked.add(tie);
+      state.selected = picked;
+    } else if (!state.selected.has(tie)) {
+      canvas.deselectAll?.();
+      state.selected = new Set([tie]);
+    }
     canvas.setDirty?.(true, true);
     const now = performance.now();
     if (state.lastDown.tie === tie && now - state.lastDown.at < DOUBLE_MS) {
@@ -885,8 +896,14 @@ function listen() {
       canvas.setDirty?.(true, true);
       return;
     }
+    const marqueeCanvas = onCanvas(event);
+    const rect = marqueeCanvas?.dragging_rectangle;
+    if (rect && rect.length >= 4) {
+      state.marquee = [rect[0], rect[1], rect[2], rect[3]];
+      state.marqueeShift = event.shiftKey;
+    }
     if (event.buttons) return;
-    const canvas = onCanvas(event);
+    const canvas = marqueeCanvas;
     if (!canvas) return;
     const ties = visibleTies(canvas.graph);
     if (!ties.length) {
@@ -908,6 +925,13 @@ function listen() {
 
   const finish = (event) => {
     const canvas = app.canvas;
+    const marquee = state.marquee;
+    const marqueeShift = state.marqueeShift;
+    state.marquee = null;
+    state.marqueeShift = false;
+    if (marquee && !state.drag && !state.slice && canvas?.graph) {
+      selectTiesInRect(canvas, event, marquee, marqueeShift ? new Set(state.selected) : new Set());
+    }
     if (state.slice && event.pointerId === state.slice.pointer) {
       event.stopImmediatePropagation();
       const slice = state.slice;
@@ -959,6 +983,8 @@ function listen() {
     state.anchorPos.clear();
     state.anchorPosFor = null;
     state.hidden = new Set();
+    state.marquee = null;
+    state.marqueeShift = false;
     hideCut();
     state.overlay?.svg.remove();
     state.overlay = null;
