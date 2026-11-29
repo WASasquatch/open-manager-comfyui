@@ -18,7 +18,8 @@ export default {
     + "Hovering a tie shows a dot for each link on its outgoing side; dragging from one connects "
     + "that link's output to another input, through the tie. Click to select ties, Shift-click to "
     + "add more, drag selected ties together; ties inside a native or Pixaroma group move with it, "
-    + "and those inside a folded Pixaroma group are hidden until it is unfolded.",
+    + "and those inside a folded Pixaroma group are hidden until it is unfolded. Copying selected "
+    + "nodes or groups copies their ties too, remapped to the pasted links.",
   issues: [],
   defaultValue: true,
   verified: "1.59.1",
@@ -29,6 +30,9 @@ export default {
     }
     if (typeof app.canvas?.ds?.convertCanvasToOffset !== "function") {
       return "ComfyUI's canvas has changed";
+    }
+    if (typeof proto?.deleteSelected !== "function") {
+      return "ComfyUI's selection has changed";
     }
     if ((app.extensions || []).some((one) => one?.name === ORIGINAL)) {
       return "comfyui-zip-ties draws the ties";
