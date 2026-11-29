@@ -17,7 +17,8 @@ export default {
     + "through every tie after, and cross only past the last one. They reorder as nodes move. "
     + "Hovering a tie shows a dot for each link on its outgoing side; dragging from one connects "
     + "that link's output to another input, through the tie. Click to select ties, Shift-click to "
-    + "add more, drag selected ties together; ties inside a group move with it.",
+    + "add more, drag selected ties together; ties inside a native or Pixaroma group move with it, "
+    + "and those inside a folded Pixaroma group are hidden until it is unfolded.",
   issues: [],
   defaultValue: true,
   verified: "1.59.1",

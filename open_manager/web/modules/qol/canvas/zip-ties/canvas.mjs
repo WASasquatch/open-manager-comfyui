@@ -51,6 +51,8 @@ const state = {
   hovered: null,
   selected: new Set(),
   groupMoves: new Set(),
+  pixPos: new Map(),
+  hidden: new Set(),
   drag: null,
   slice: null,
   lastDown: { tie: null, at: 0 },
@@ -119,9 +121,11 @@ function paintTies(ctx, ties, canvas) {
   ctx.lineWidth = 1;
   ctx.strokeStyle = OUTLINE;
   for (const tie of ties) {
+    if (state.hidden.has(tie)) continue;
     const plan = state.plans.get(tie);
     if (!plan) continue;
-    const chosen = state.selected.has(tie) || !!groupFor(canvas.graph, tie, true);
+    const chosen = state.selected.has(tie) || !!groupFor(canvas.graph, tie, true)
+      || !!pixFor(canvas.graph, tie, true);
     const active = tie === state.hovered || state.drag?.tie === tie || chosen;
     const colour = typeof tie.color === "string" && tie.color ? tie.color : PLAIN;
     ctx.save();
@@ -183,6 +187,96 @@ function groupFor(graph, tie, selectedOnly) {
   return found;
 }
 
+function pixGroups(graph) {
+  const groups = graph?.extra?.pixaromaGroups;
+  return Array.isArray(groups) ? groups : [];
+}
+
+function pixBox(group) {
+  const w = group.folded ? (group.wOpen || group.w) : group.w;
+  const h = group.folded ? (group.hOpen || group.h) : group.h;
+  return [Number(group.x) || 0, Number(group.y) || 0, Number(w) || 0, Number(h) || 0];
+}
+
+function pixInside(box, tie) {
+  return tie.pos[0] >= box[0] && tie.pos[0] <= box[0] + box[2]
+    && tie.pos[1] >= box[1] && tie.pos[1] <= box[1] + box[3];
+}
+
+function pixFor(graph, tie, selectedOnly) {
+  const chosen = selectedOnly
+    ? new Set((window.PixaromaPixGroup?.getSelectedGroups?.() || []).map((group) => group.id))
+    : null;
+  let found = null;
+  let box = null;
+  for (const group of pixGroups(graph)) {
+    if (chosen && !chosen.has(group.id)) continue;
+    const next = pixBox(group);
+    if (!pixInside(next, tie)) continue;
+    if (!found || next[2] * next[3] < box[2] * box[3]) {
+      found = group;
+      box = next;
+    }
+  }
+  return found;
+}
+
+function visibleTies(graph) {
+  const hidden = foldHidden(graph);
+  return tiesOf(graph).filter((tie) => !hidden.has(tie));
+}
+
+function foldHidden(graph) {
+  const folded = pixGroups(graph).filter((group) => group.folded);
+  const hidden = new Set();
+  if (!folded.length) return hidden;
+  for (const tie of tiesOf(graph)) {
+    let box = null;
+    for (const group of folded) {
+      const next = pixBox(group);
+      if (!pixInside(next, tie)) continue;
+      if (!box || next[2] * next[3] < box[2] * box[3]) box = next;
+    }
+    if (box) hidden.add(tie);
+  }
+  return hidden;
+}
+
+function syncPixMoves(graph) {
+  const bridge = window.PixaromaPixGroup;
+  if (typeof bridge?.isDragging !== "function") return;
+  const moving = bridge.isDragging();
+  const seen = new Set();
+  const changed = [];
+  for (const group of pixGroups(graph)) {
+    if (group.id == null) continue;
+    seen.add(group.id);
+    const box = pixBox(group);
+    const before = state.pixPos.get(group.id);
+    state.pixPos.set(group.id, box);
+    if (!moving || !before) continue;
+    const dx = box[0] - before[0];
+    const dy = box[1] - before[1];
+    if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) changed.push({ before, dx, dy });
+  }
+  for (const id of [...state.pixPos.keys()]) if (!seen.has(id)) state.pixPos.delete(id);
+  if (!changed.length) return;
+  for (const tie of tiesOf(graph)) {
+    let pick = null;
+    for (const item of changed) {
+      if (!pixInside(item.before, tie)) continue;
+      if (!pick || item.before[2] * item.before[3] < pick.before[2] * pick.before[3]) pick = item;
+    }
+    if (!pick) continue;
+    let native = false;
+    for (const group of state.groupMoves) {
+      if (holds(group, tie)) { native = true; break; }
+    }
+    if (native) continue;
+    tie.pos = [tie.pos[0] + pick.dx, tie.pos[1] + pick.dy];
+  }
+}
+
 function standInFor(canvas, id, a, b) {
   const view = canvas.visible_area;
   if (!view || !state.index.has(id)) return null;
@@ -206,9 +300,27 @@ function wrapDrawing(proto) {
       state.hovered = null;
       state.selected = new Set();
       state.groupMoves.clear();
+      state.pixPos.clear();
+      state.hidden = new Set();
     }
     state.index = prune(graph);
-    const ties = tiesOf(graph);
+    state.hidden = foldHidden(graph);
+    let dropped = false;
+    for (const tie of state.hidden) {
+      state.selected.delete(tie);
+      if (state.hovered === tie) state.hovered = null;
+      if (state.drag?.tie === tie) { state.drag = null; dropped = true; }
+    }
+    if (state.hidden.size) {
+      for (const [id, held] of state.index) {
+        const kept = held.filter((tie) => !state.hidden.has(tie));
+        if (kept.length) state.index.set(id, kept);
+        else state.index.delete(id);
+      }
+    }
+    if (dropped && this.canvas) this.canvas.style.cursor = "";
+    syncPixMoves(graph);
+    const ties = visibleTies(graph);
     if (!ties.length && !wantsAll()) {
       state.sequence = new Map();
       state.plans = new Map();
@@ -337,7 +449,7 @@ function tap(canvas, event) {
   const graph = canvas.graph;
   const point = [event.canvasX, event.canvasY];
   if (!graph || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) return false;
-  const hit = outletAt(state, tiesOf(graph), point, HIT_PX / (canvas.ds?.scale || 1));
+  const hit = outletAt(state, visibleTies(graph), point, HIT_PX / (canvas.ds?.scale || 1));
   if (!hit) return false;
   const link = linkOf(graph, hit.id);
   const node = link ? graph.getNodeById?.(link.origin_id) : null;
@@ -591,8 +703,9 @@ function listen() {
       return;
     }
     const pad = HIT_PX / (canvas.ds?.scale || 1);
-    if (event.button === 0 && tapsOn(canvas) && outletAt(state, tiesOf(graph), point, pad)) return;
-    const tie = tieAt(state, tiesOf(graph), point, pad);
+    const ties = visibleTies(graph);
+    if (event.button === 0 && tapsOn(canvas) && outletAt(state, ties, point, pad)) return;
+    const tie = tieAt(state, ties, point, pad);
     if (!tie) {
       if (state.selected.size) {
         state.selected = new Set();
@@ -624,8 +737,9 @@ function listen() {
       return;
     }
     state.lastDown = { tie, at: now };
-    const ties = state.selected.has(tie) ? [...state.selected] : [tie];
-    state.drag = { tie, ties, starts: new Map(ties.map((one) => [one, [one.pos[0], one.pos[1]]])),
+    const dragged = state.selected.has(tie) ? [...state.selected] : [tie];
+    state.drag = { tie, ties: dragged,
+                   starts: new Map(dragged.map((one) => [one, [one.pos[0], one.pos[1]]])),
                    origin: point, pointer: event.pointerId, moved: false, turning: event.altKey };
     canvas.canvas.style.cursor = event.altKey ? TURN : "grabbing";
   });
@@ -660,7 +774,7 @@ function listen() {
     if (event.buttons) return;
     const canvas = onCanvas(event);
     if (!canvas) return;
-    const ties = tiesOf(canvas.graph);
+    const ties = visibleTies(canvas.graph);
     if (!ties.length) {
       if (state.outlet) pointAt(canvas, null);
       if (state.hovered) hovered(canvas, null);
@@ -727,6 +841,8 @@ function listen() {
     state.drag = null;
     state.selected = new Set();
     state.groupMoves.clear();
+    state.pixPos.clear();
+    state.hidden = new Set();
     hideCut();
     state.overlay?.svg.remove();
     state.overlay = null;
@@ -786,6 +902,8 @@ function start() {
     state.ends = new Map();
     state.plans = new Map();
     state.sequence = new Map();
+    state.pixPos.clear();
+    state.hidden = new Set();
     unlisten();
     unwrap();
     app.canvas?.setDirty?.(true, true);
