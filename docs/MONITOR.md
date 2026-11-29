@@ -19,8 +19,15 @@ By default a share of a total is drawn as a bar left to right, and a temperature
 like a thermometer. `LOAD` is the card's utilisation and `PWR` its power draw in watts, the
 bar filled as a share of the card's power limit; neither turns red at full use, as a full
 `VRAM` or `RAM` does. A machine with four cards gets four of each, labelled `VRAM:0`,
-`LOAD:0`, `PWR:0`, `GPU:0` and so on. A single card is named without an index. A processor temperature is labelled with
-the first eight characters of its sensor's name, and an index where two would read the same.
+`LOAD:0`, `PWR:0`, `GPU:0` and so on. A single card is named without an index. A processor
+temperature is labelled with the first eight characters of its sensor's name, and an index
+where two would read the same.
+
+Cards are numbered as `nvidia-smi` numbers them, and each card's readings are matched to it by
+its UUID, then its PCI address, so `--cuda-device` and `--default-device` neither renumber nor
+swap them. Cards NVML sees that `--cuda-device` hides from ComfyUI are listed too, from NVML
+alone, and their hover says so. The Memory panel follows the card ComfyUI runs on and lists the
+others at the foot of each GPU graph.
 
 Six styles, under *How the resource monitor strip is drawn*:
 
@@ -51,7 +58,10 @@ A column in either vertical style runs the full height of the strip.
 - **Models held**: what ComfyUI is holding, how much of each is resident on the card, and how
   much is offloaded.
 - **Block maps**: for a model whose weights stream, a square per stretch of the model in the
-  order it is written, coloured by where that stretch currently is. The figures step in whole
+  order it is written, coloured by where that stretch currently is: on the card in the graphics
+  memory colour, in host memory in the system memory colour, and pages not yet allocated drawn
+  faint. A square glows while the run is using it and pulses in a running wave while it changes
+  place. Hovering a square names its pages and where they are. The figures step in whole
   pages, so they sit slightly off the byte figure above them; the key says which is which.
 
 ## Giving memory back

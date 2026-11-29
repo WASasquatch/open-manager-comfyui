@@ -25,7 +25,7 @@ the drawn path.
 |---|---|
 | Link Render Mode | ComfyUI's Spline, Linear or Straight. The default |
 | Circuit board | Traces with cut corners that run around nodes and each other, never under or over them. Links running close together gather side by side. Routes are laid again a moment after nodes stop moving |
-| Physics | Links hang under gravity and swing when a node moves |
+| Physics | Links hang under gravity and swing when a node moves. When frames come slower than 40 a second, Chain and Rusty chain draw simpler links while they swing, and full links again once they hang still |
 
 *Ghost links* fades each link along its own length a short way from the slots it joins, under a
 slowly drifting glow. A selected node's links show in full.

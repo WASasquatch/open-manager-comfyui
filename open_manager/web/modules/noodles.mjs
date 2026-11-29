@@ -31,6 +31,9 @@ const FRAME_MS = 1000 / 30;
 const SLOWEST_MS = 250;
 const IDLE_MS = 500;
 const SHARE = 0.25;
+const LEAN_MS = 1000 / 40;
+const PACE_SAMPLES = 4;
+const PACE_WEIGHT = 0.3;
 
 const READY_TRIES = 120;
 
@@ -50,6 +53,10 @@ const state = {
   painted: 0,
   busy: 0,
   busyFrame: -1,
+  lean: false,
+  beat: 0,
+  pace: 0,
+  paced: 0,
   drawn: new Map(),
   drawnFrame: -1,
 };
@@ -185,15 +192,33 @@ function remember(link, extras, track) {
 
 function shapeFor(segment, context, a, b, sd, ed, sc, ec, now, live) {
   if (state.path === CIRCUIT) {
-    return circuitTrack(segment, a, b, sd, ed, sc, ec)
-      ?? trackFor(segment, STRAIGHT, a, b, sd, ed, sc, ec);
+    return {
+      track: circuitTrack(segment, a, b, sd, ed, sc, ec) ?? trackFor(segment, STRAIGHT, a, b, sd, ed, sc, ec),
+      busy: false,
+    };
   }
   if (state.path === PHYSICS) {
     const hung = ropeTrack(segment, a, b, sd, ed, sc, ec, now, live, app.canvas?.frame ?? now);
     if (hung.busy) state.busy += 1;
-    return hung.track;
+    return hung;
   }
-  return trackFor(segment, context.renderMode, a, b, sd, ed, sc, ec);
+  return { track: trackFor(segment, context.renderMode, a, b, sd, ed, sc, ec), busy: false };
+}
+
+function pace(wasBusy) {
+  const now = performance.now();
+  const gap = state.beat ? Math.min(SLOWEST_MS, now - state.beat) : 0;
+  state.beat = now;
+  if (!wasBusy) {
+    state.lean = false;
+    state.pace = 0;
+    state.paced = 0;
+    return;
+  }
+  if (!gap) return;
+  state.pace = state.paced ? state.pace + (gap - state.pace) * PACE_WEIGHT : gap;
+  state.paced += 1;
+  if (state.paced >= PACE_SAMPLES && state.pace > LEAN_MS) state.lean = true;
 }
 
 function wrapAdapter(proto) {
@@ -235,7 +260,7 @@ function wrapAdapter(proto) {
       target.shadowColor = "rgba(0,0,0,0)";
       if (extras?.disabled) target.globalAlpha *= FLOATING_ALPHA;
       const now = performance.now();
-      const track = shapeFor(segment, context, a, b, sd || RIGHT, ed || LEFT,
+      const { track, busy } = shapeFor(segment, context, a, b, sd || RIGHT, ed || LEFT,
         extras?.startControl, extras?.endControl, now, move);
       if (state.path !== COMFY) {
         claim(segment, track);
@@ -256,6 +281,7 @@ function wrapAdapter(proto) {
           scale: Number(context.scale) || 1,
           time: move ? now / 1000 : 0,
           moving: move,
+          lean: busy && state.lean,
           view: app.canvas?.visible_area,
           seed: ((Number(link?.id) || 0) * 31 + (Number(extras?.reroute?.id) || 0)) | 0,
         });
@@ -291,6 +317,7 @@ function wrapCanvas(proto) {
   proto.drawConnections = function (ctx, ...rest) {
     if (this !== app.canvas || !state.installed || state.broken) return inner.call(this, ctx, ...rest);
     if (this.frame !== state.busyFrame) {
+      if (state.path === PHYSICS) pace(state.busy);
       state.busy = 0;
       state.busyFrame = this.frame;
     }

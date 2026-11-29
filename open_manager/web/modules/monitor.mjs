@@ -587,7 +587,8 @@ function paintMonitor(reading) {
           ["Temperature",
            typeof device.temp === "number" ? `${Math.round(device.temp)} °C` : ""],
         ],
-        lines: [share >= 90 ? "Nearly full." : ""],
+        lines: [share >= 90 ? "Nearly full." : "",
+                device.own === false ? "Not visible to this ComfyUI." : ""],
       });
     } else if (part.kind === "gpu-load") {
       const device = byIndex.get(part.index);

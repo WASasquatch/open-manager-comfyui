@@ -270,16 +270,51 @@ function chainParts(track, plan, span, seed, rusty) {
   return { rings, bars, shine, flakes, pits };
 }
 
+function phase(at, period) {
+  return ((at % period) + period) % period;
+}
+
+function dashed(ctx, line, length, period, centre, style, width) {
+  ctx.setLineDash([length, period - length]);
+  ctx.lineDashOffset = phase(length / 2 - centre, period);
+  stroke(ctx, line, style, width);
+}
+
+function leanChain(ctx, track, k, p) {
+  const long = 11 * k;
+  const wide = 7 * k;
+  const pitch = 7.4 * k;
+  const wire = 1.9 * k;
+  const bar = 2.8 * k;
+  const count = Math.max(1, Math.floor((track.length - long * 0.5) / pitch) + 1);
+  const start = (track.length - (count - 1) * pitch) / 2;
+  const period = 2 * pitch;
+  const ring = Math.max(0.5 * k, long - wide);
+  const line = lineOf(track);
+  ctx.lineCap = "butt";
+  stroke(ctx, line, p.dark, bar + 1.5 * k);
+  ctx.lineCap = "round";
+  dashed(ctx, line, ring, period, start, p.metal, wide);
+  dashed(ctx, line, ring, period, start, p.dark, wide - 2 * wire);
+  dashed(ctx, line, Math.max(0.5 * k, long - 2 * bar), period, start + pitch, p.metal, bar);
+  ctx.setLineDash([]);
+  ctx.lineDashOffset = 0;
+}
+
 function chainOf(ctx, track, look, p, rusty) {
   const k = look.k;
-  const plan = chainPlan(track, k);
   ctx.lineCap = "round";
-  if (!fine(look, plan.pitch * 0.5)) {
+  if (!fine(look, 7.4 * k * 0.5)) {
     const line = lineOf(track);
     stroke(ctx, line, p.dark, 5 * k);
     stroke(ctx, line, p.metal, 3 * k);
     return;
   }
+  if (look.lean) {
+    leanChain(ctx, track, k, p);
+    return;
+  }
+  const plan = chainPlan(track, k);
   if (plan.rusty !== rusty) {
     for (const span of plan.spans) span.parts = null;
     plan.rusty = rusty;

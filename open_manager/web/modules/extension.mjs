@@ -34,6 +34,7 @@ import { pushStallConfig, watchStalls } from "./stall.mjs";
 import { watchManagerBridge } from "./manager-bridge.mjs";
 import { presetCommand, presetToolboxCommands } from "./node-presets.mjs";
 import { labelOwnCommands } from "./command-labels.mjs";
+import { watchLanguage, labelHostSettings } from "./i18n.mjs";
 import { warnUseEverywhere } from "./use-everywhere.mjs";
 import { snapshotCommands, watchSnapshots, applySnapshotSetting } from "./snapshots.mjs";
 import {
@@ -1216,6 +1217,7 @@ app.registerExtension({
     restorePauseForGraph();
   },
   setup() {
+    const languageReady = watchLanguage();
     app.extensionManager.registerSidebarTab({
       id: "openmanager",
       icon: "om-tab-icon",
@@ -1277,6 +1279,7 @@ app.registerExtension({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ policy, stale_days: staleDays, ...syncOptions() }),
     }).catch(() => {});
+    Promise.all([qolStarted, languageReady]).then(() => labelHostSettings()).catch(() => {});
     return qolStarted;
   },
 });

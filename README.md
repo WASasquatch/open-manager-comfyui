@@ -240,7 +240,8 @@ git clone https://github.com/WASasquatch/open-manager-comfyui.git
 <div align="center">
 
 Startup checks, uv, updating and logs: **[docs/INSTALL.md](docs/INSTALL.md)**.<br>
-Switches, launch files and access keys: **[docs/CONFIG.md](docs/CONFIG.md)**.
+Switches, launch files and access keys: **[docs/CONFIG.md](docs/CONFIG.md)**.<br>
+English, French, Spanish, Japanese and Chinese: **[docs/LANGUAGES.md](docs/LANGUAGES.md)**.
 
 <sub>**Open Manager** is not affiliated with ComfyUI-Manager or the Comfy Registry.</sub>
 

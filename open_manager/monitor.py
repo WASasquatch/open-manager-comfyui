@@ -74,6 +74,59 @@ def _nvml_handles():
     return _nvml_cards
 
 
+def _uuid_key(text: str) -> str:
+    """A card's UUID as NVML and torch can both be compared on."""
+    return text.strip().lower().removeprefix("gpu-")
+
+
+def _bus_key(text: str) -> tuple | None:
+    """``(domain, bus, device)`` from an NVML bus id such as ``00000000:01:00.0``."""
+    try:
+        domain, bus, rest = text.strip().split(":")
+        return (int(domain, 16), int(bus, 16), int(rest.split(".")[0], 16))
+    except Exception:
+        return None
+
+
+def _torch_identity(mm, device) -> tuple[str, tuple | None]:
+    """The UUID and PCI address torch reports for a card, either empty where it reports none."""
+    try:
+        props = mm.torch.cuda.get_device_properties(device)
+    except Exception:
+        return "", None
+    uuid = ""
+    try:
+        raw = getattr(props, "uuid", None)
+        uuid = _uuid_key(str(raw)) if raw is not None else ""
+    except Exception:
+        uuid = ""
+    bus = None
+    try:
+        bus = (int(props.pci_domain_id), int(props.pci_bus_id), int(props.pci_device_id))
+    except Exception:
+        bus = None
+    return uuid, bus
+
+
+def _match_nvml(mm, device, index: int, name: str, readings: list, taken: set) -> dict | None:
+    """The NVML reading for one torch device: by UUID, then PCI address, then position and name."""
+    free = [one for one in readings if one.get("index") not in taken]
+    if device.type == "cuda":
+        uuid, bus = _torch_identity(mm, device)
+        if uuid:
+            for one in free:
+                if one.get("uuid") == uuid:
+                    return one
+        if bus:
+            for one in free:
+                if one.get("bus") == bus:
+                    return one
+    for one in free:
+        if one.get("index") == index and (not one.get("name") or one["name"] in name):
+            return one
+    return None
+
+
 def _nvml_readings() -> list[dict]:
     """Temperature and utilisation per NVIDIA device, indexed as NVML orders them."""
     found = []
@@ -83,6 +136,16 @@ def _nvml_readings() -> list[dict]:
         try:
             name = _nvml.nvmlDeviceGetName(handle)
             entry["name"] = name.decode() if isinstance(name, bytes) else str(name)
+        except Exception:
+            pass
+        try:
+            uuid = _nvml.nvmlDeviceGetUUID(handle)
+            entry["uuid"] = _uuid_key(uuid.decode() if isinstance(uuid, bytes) else str(uuid))
+        except Exception:
+            pass
+        try:
+            bus = _nvml.nvmlDeviceGetPciInfo(handle).busId
+            entry["bus"] = _bus_key(bus.decode() if isinstance(bus, bytes) else str(bus))
         except Exception:
             pass
         try:
@@ -175,6 +238,49 @@ def _card_memory(mm, device, extra: dict | None) -> tuple[int, int]:
     return total, total - mm.get_free_memory(device)
 
 
+_CARD_KEYS = ("temp", "util", "mem_util", "watts", "watt_limit", "clock_events")
+
+
+def _other_cards(readings: list, taken: set, used: set) -> list[dict]:
+    """Cards NVML sees that this ComfyUI does not, such as those ``--cuda-device`` leaves out."""
+    found = []
+    for one in readings:
+        index = one.get("index")
+        if index in taken or index in used or not one.get("mem_total"):
+            continue
+        total = int(one["mem_total"])
+        used_bytes = int(one.get("mem_used") or 0)
+        entry = {
+            "name": one.get("name") or f"GPU {index}",
+            "type": "cuda",
+            "index": index,
+            "nvml": index,
+            "own": False,
+            "total": total,
+            "free": total - used_bytes,
+            "used": used_bytes,
+        }
+        for key in _CARD_KEYS:
+            if key in one:
+                entry[key] = one[key]
+        found.append(entry)
+    return found
+
+
+def _main_card(mm, devices: list) -> dict:
+    """The card ComfyUI runs on, or the first it can use."""
+    own = [one for one in devices if one.get("own")]
+    try:
+        wanted = mm.get_torch_device()
+        index = wanted.index if wanted.index is not None else 0
+        for one in own:
+            if one.get("type") == wanted.type and one.get("torch") == index:
+                return one
+    except Exception:
+        pass
+    return own[0] if own else devices[0]
+
+
 def sample() -> dict:
     """One reading of the machine.
 
@@ -204,34 +310,42 @@ def sample() -> dict:
         free = mm.get_free_memory(cpu_device)
         reading["ram"] = {"total": total, "free": free, "used": total - free}
 
-        extras = {one.get("index"): one for one in _nvml_readings()}
+        readings = _nvml_readings()
+        taken: set = set()
         devices = []
         for device in mm.get_all_torch_devices():
             if device.type == "cpu":
                 continue
             name = mm.get_torch_device_name(device)
             index = device.index if device.index is not None else 0
-            extra = extras.get(index)
-            if extra and extra.get("name") and extra["name"] not in name:
-                extra = None
+            extra = _match_nvml(mm, device, index, name, readings, taken)
+            if extra:
+                taken.add(extra.get("index"))
             vram_total, vram_used = _card_memory(mm, device, extra)
             entry = {
                 "name": name,
                 "type": device.type,
-                "index": index,
+                "index": extra.get("index", index) if extra else index,
+                "torch": index,
+                "own": True,
                 "total": vram_total,
                 "free": vram_total - vram_used,
                 "used": vram_used,
             }
             if extra:
-                for key in ("temp", "util", "mem_util", "watts", "watt_limit",
-                            "clock_events"):
+                entry["nvml"] = extra.get("index")
+                for key in _CARD_KEYS:
                     if key in extra:
                         entry[key] = extra[key]
             devices.append(entry)
+        if len({one["index"] for one in devices}) != len(devices):
+            for one in devices:
+                one["index"] = one["torch"]
+        devices += _other_cards(readings, taken, {one["index"] for one in devices})
+        devices.sort(key=lambda one: one["index"])
         if devices:
             reading["devices"] = devices
-            reading["vram"] = devices[0]
+            reading["vram"] = _main_card(mm, devices)
     except Exception:
         pass
 
@@ -784,7 +898,7 @@ def _recent_oom(now: float) -> tuple[int, str] | None:
 
 def _busiest(reading: dict) -> dict:
     """The device doing the most, which is the one worth describing."""
-    devices = reading.get("devices") or []
+    devices = [one for one in reading.get("devices") or [] if one.get("own", True)]
     if not devices:
         return {}
     return max(devices, key=lambda one: (one.get("util") or 0, one.get("used") or 0))
@@ -801,7 +915,8 @@ def _run_device(reading: dict) -> dict:
         wanted = mm.get_torch_device()
         index = wanted.index if wanted.index is not None else 0
         for one in devices:
-            if one.get("type") == wanted.type and one.get("index") == index:
+            if (one.get("own", True) and one.get("type") == wanted.type
+                    and one.get("torch", one.get("index")) == index):
                 return one
     except Exception:  # noqa: BLE001
         pass
@@ -930,7 +1045,7 @@ def _resident_step(now: float, prompt: str) -> tuple | None:
 
 def _pid_share(device: dict, now: float) -> float | None:
     """This process's share of a card's utilisation, or ``None`` where it cannot be said."""
-    index = device.get("index")
+    index = device.get("nvml")
     handles = _nvml_handles()
     if not isinstance(index, int) or index >= len(handles):
         return None

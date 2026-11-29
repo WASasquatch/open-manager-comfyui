@@ -301,44 +301,73 @@ function sectionDraggable(section, handle) {
 
 const BLOCK_COLOURS = ["#a371f7", "#3fb950", "#58a6ff", "#d29922", "#db61a2", "#39c5cf"];
 
-function keyItem(device, seat) {
+const BLOCK_PLACES = [
+  [/^on device, pinned$/i, "#39c5cf"],
+  [/^on device$|^(cuda|xpu|mps|npu|mlu|privateuseone)\b/i, "#a371f7"],
+  [/^pinned$/i, "#58a6ff"],
+  [/^(host|cpu)\b/i, "#3fb950"],
+];
+
+const BLOCK_EMPTY = /^not allocated|^meta\b/i;
+
+function blockInks(devices) {
+  const used = new Set();
+  const inks = devices.map((device) => {
+    const name = String(device?.device || "");
+    if (BLOCK_EMPTY.test(name)) return null;
+    const wanted = BLOCK_PLACES.find(([test]) => test.test(name))?.[1];
+    if (!wanted || used.has(wanted)) return undefined;
+    used.add(wanted);
+    return wanted;
+  });
+  return inks.map((ink) => {
+    if (ink !== undefined) return ink;
+    const spare = BLOCK_COLOURS.find((one) => !used.has(one))
+      || BLOCK_COLOURS[used.size % BLOCK_COLOURS.length];
+    used.add(spare);
+    return spare;
+  });
+}
+
+function paintSwatch(swatch, ink) {
+  swatch.classList.toggle("om-mem-swatch-empty", !ink);
+  if (ink) swatch.style.setProperty("--om-mem-ink", ink);
+  else swatch.style.removeProperty("--om-mem-ink");
+}
+
+function keyItem(device, ink) {
   const item = el("span", "om-mem-key-item");
   const swatch = el("span", "om-mem-swatch");
-  swatch.style.background = blockColour(seat);
+  paintSwatch(swatch, ink);
   item.appendChild(swatch);
   item.appendChild(el("span", null, `${device.device} · ${bytesText(device.bytes)}`));
   return item;
 }
 
-function heatKeyItem() {
-  const item = el("span", "om-mem-key-item om-mem-key-hot");
-  const swatch = el("span", "om-mem-swatch");
-  swatch.style.background = `rgba(${BLOCK_HOT}, .8)`;
-  item.appendChild(swatch);
-  item.appendChild(el("span", null, "in use now"));
-  item.title = "Pages the run has just faulted in, fading as they go quiet.";
+function flagKeyItem(kind, text, title) {
+  const item = el("span", `om-mem-key-item om-mem-key-flag om-mem-key-${kind}`);
+  item.appendChild(el("span", `om-mem-swatch om-mem-swatch-${kind}`));
+  item.appendChild(el("span", null, text));
+  item.title = title;
   return item;
 }
-
-function blockColour(seat) {
-  return seat < 0 ? "transparent" : BLOCK_COLOURS[seat % BLOCK_COLOURS.length];
-}
-
-const BLOCK_GAP = 1;
 
 const BLOCK_CELL_MAX = 14;
 
 const BLOCK_ROWS_LIMIT = 10;
 
+const BLOCK_PAD = 3;
+
 function blockGrid(canvas, count) {
   const width = canvas.clientWidth;
   if (!width || !count) return null;
   const ratio = window.devicePixelRatio || 1;
-  const gap = Math.max(1, Math.round(BLOCK_GAP * ratio));
+  const pad = Math.round(BLOCK_PAD * ratio);
   const deviceWidth = Math.max(1, Math.round(width * ratio));
+  const inner = Math.max(1, deviceWidth - pad * 2);
   const pick = (rows) => {
     const columns = Math.max(1, Math.ceil(count / rows));
-    return { rows, columns, step: deviceWidth / columns };
+    return { rows, columns, step: inner / columns };
   };
   let best = pick(1);
   for (let rows = 2; rows <= BLOCK_ROWS_LIMIT; rows += 1) {
@@ -347,63 +376,202 @@ function blockGrid(canvas, count) {
     best = candidate;
   }
   const step = Math.min(best.step, BLOCK_CELL_MAX * ratio);
-  const deviceHeight = Math.max(1, Math.round(best.rows * step));
-  return { width, ratio, gap, step, columns: best.columns, rows: best.rows,
+  const gap = step >= 6 * ratio ? Math.max(1, Math.round(step * .16))
+    : Math.max(1, Math.round(ratio * .75));
+  const deviceHeight = Math.max(1, Math.round(best.rows * step) + pad * 2);
+  return { width, ratio, pad, gap, step, count, columns: best.columns, rows: best.rows,
            deviceWidth, deviceHeight, height: Math.round(deviceHeight / ratio) };
 }
 
 function blockRect(grid, index) {
   const column = index % grid.columns;
   const row = Math.floor(index / grid.columns);
-  const left = Math.round(column * grid.step);
-  const top = Math.round(row * grid.step);
+  const left = grid.pad + Math.round(column * grid.step);
+  const top = grid.pad + Math.round(row * grid.step);
   return [left, top,
-          Math.max(1, Math.round((column + 1) * grid.step) - left - grid.gap),
-          Math.max(1, Math.round((row + 1) * grid.step) - top - grid.gap)];
+          Math.max(1, grid.pad + Math.round((column + 1) * grid.step) - left - grid.gap),
+          Math.max(1, grid.pad + Math.round((row + 1) * grid.step) - top - grid.gap)];
 }
 
-function paintBlockMap(canvas, cells) {
-  const grid = blockGrid(canvas, cells.length);
-  if (!grid) return;
+function blockAt(grid, event) {
+  if (!grid) return -1;
+  const x = event.offsetX * grid.ratio - grid.pad;
+  const y = event.offsetY * grid.ratio - grid.pad;
+  if (x < 0 || y < 0) return -1;
+  const column = Math.floor(x / grid.step);
+  const row = Math.floor(y / grid.step);
+  const index = row * grid.columns + column;
+  return column < grid.columns && row < grid.rows && index < grid.count ? index : -1;
+}
+
+function tileShape(pen, size, radius, inset = 0) {
+  pen.beginPath();
+  const side = Math.max(0, size - inset * 2);
+  if (radius && pen.roundRect) pen.roundRect(inset, inset, side, side, radius);
+  else pen.rect(inset, inset, side, side);
+}
+
+function blockTile(canvas, grid, kind, ink = "") {
+  const tiles = canvas._omTiles;
+  const key = `${kind}|${ink || ""}`;
+  let tile = tiles.get(key);
+  if (tile) return tile;
+  const size = Math.max(1, Math.ceil(grid.step - grid.gap));
+  const reach = kind === "glow" ? Math.ceil(size * 1.2) + 2 : 0;
+  tile = document.createElement("canvas");
+  tile.width = size + reach * 2;
+  tile.height = size + reach * 2;
+  tile._omReach = reach;
+  const pen = tile.getContext("2d");
+  const radius = size >= 5 * grid.ratio ? Math.min(size * .3, 3 * grid.ratio) : 0;
+  const line = Math.max(1, Math.round(grid.ratio));
+  const shades = canvas._omShades;
+  if (kind === "glow") {
+    const middle = tile.width / 2;
+    const halo = pen.createRadialGradient(middle, middle, size * .2, middle, middle, middle);
+    halo.addColorStop(0, `${ink}cc`);
+    halo.addColorStop(.45, `${ink}40`);
+    halo.addColorStop(1, `${ink}00`);
+    pen.fillStyle = halo;
+    pen.fillRect(0, 0, tile.width, tile.height);
+  } else if (kind === "lit") {
+    tileShape(pen, size, radius);
+    pen.fillStyle = "#ffffff";
+    pen.fill();
+  } else if (kind === "ring") {
+    pen.lineWidth = line;
+    pen.strokeStyle = ink;
+    tileShape(pen, size, radius, line / 2);
+    pen.stroke();
+  } else if (!ink) {
+    tileShape(pen, size, radius);
+    pen.globalAlpha = .12;
+    pen.fillStyle = shades.muted;
+    pen.fill();
+    if (size >= 4) {
+      pen.globalAlpha = .3;
+      pen.lineWidth = 1;
+      pen.strokeStyle = shades.muted;
+      tileShape(pen, size, radius, .5);
+      pen.stroke();
+    }
+  } else {
+    tileShape(pen, size, radius);
+    pen.fillStyle = ink;
+    pen.fill();
+    if (size >= 4) {
+      const shine = pen.createLinearGradient(0, 0, 0, size);
+      shine.addColorStop(0, "rgba(255, 255, 255, .34)");
+      shine.addColorStop(.5, "rgba(255, 255, 255, .04)");
+      shine.addColorStop(1, "rgba(0, 0, 0, .24)");
+      pen.fillStyle = shine;
+      pen.fill();
+    }
+  }
+  tiles.set(key, tile);
+  return tile;
+}
+
+function blockInk(look, index) {
+  const seat = look.cells[index];
+  return seat >= 0 ? look.inks[seat] ?? null : null;
+}
+
+function paintBlockBase(canvas, look) {
+  const grid = blockGrid(canvas, look.cells.length);
+  if (!grid) return null;
   canvas.style.height = `${grid.height}px`;
-  canvas.width = grid.deviceWidth;
-  canvas.height = grid.deviceHeight;
-  const pen = canvas.getContext("2d");
-  pen.setTransform(1, 0, 0, 1, 0, 0);
-  pen.clearRect(0, 0, grid.deviceWidth, grid.deviceHeight);
-
-  cells.forEach((seat, index) => {
-    pen.fillStyle = blockColour(seat);
-    pen.fillRect(...blockRect(grid, index));
-  });
+  if (canvas.width !== grid.deviceWidth) canvas.width = grid.deviceWidth;
+  if (canvas.height !== grid.deviceHeight) canvas.height = grid.deviceHeight;
+  let base = canvas._omBase;
+  if (!base) { base = document.createElement("canvas"); canvas._omBase = base; }
+  base.width = grid.deviceWidth;
+  base.height = grid.deviceHeight;
+  canvas._omShades = graphInk(canvas, true);
+  canvas._omTiles = new Map();
   canvas._omGrid = grid;
+  const pen = base.getContext("2d");
+  pen.clearRect(0, 0, base.width, base.height);
+  for (let index = 0; index < look.cells.length; index += 1) {
+    const [x, y, w, h] = blockRect(grid, index);
+    pen.drawImage(blockTile(canvas, grid, "cell", blockInk(look, index)), x, y, w, h);
+  }
+  return grid;
 }
-
-const BLOCK_HOT = "255, 255, 255";
 
 const HEAT_FRAME = 60;
 
 const HEAT_FADE = 2500;
 
-function paintBlockHeat(canvas, heat, at) {
+const BLOCK_MOVE_MS = 2400;
+
+const BLOCK_MARCH_MS = 130;
+
+const BLOCK_MARCH_FRAME = 33;
+
+const BLOCK_FRAME_BUDGET = 4;
+
+const BLOCK_STILL = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+function paintBlockFrame(canvas, look, now) {
   const grid = canvas._omGrid;
-  if (!grid || !heat?.length) return false;
   const base = canvas._omBase;
-  if (!base) return false;
+  if (!grid || !base) return false;
   const pen = canvas.getContext("2d");
   pen.setTransform(1, 0, 0, 1, 0, 0);
+  pen.clearRect(0, 0, canvas.width, canvas.height);
   pen.drawImage(base, 0, 0);
-  const fade = Math.max(0, 1 - (performance.now() - at) / HEAT_FADE);
-  if (!fade) return false;
-  let lit = false;
-  for (let index = 0; index < heat.length; index += 1) {
-    const value = heat[index];
-    if (!value) continue;
-    lit = true;
-    pen.fillStyle = `rgba(${BLOCK_HOT}, ${(value / 100) * 0.75 * fade})`;
-    pen.fillRect(...blockRect(grid, index));
+  let alive = false;
+
+  const fade = look.heat.length ? Math.max(0, 1 - (now - look.heatAt) / HEAT_FADE) : 0;
+  if (fade) {
+    const lit = blockTile(canvas, grid, "lit");
+    pen.save();
+    pen.globalCompositeOperation = "lighter";
+    for (let index = 0; index < look.heat.length && index < grid.count; index += 1) {
+      const value = look.heat[index];
+      if (!value) continue;
+      alive = true;
+      const glow = blockTile(canvas, grid, "glow", blockInk(look, index) || "#ffffff");
+      const reach = glow._omReach;
+      const [x, y, w, h] = blockRect(grid, index);
+      pen.globalAlpha = (value / 100) * fade;
+      pen.drawImage(glow, x - reach, y - reach, w + reach * 2, h + reach * 2);
+    }
+    pen.globalCompositeOperation = "source-over";
+    for (let index = 0; index < look.heat.length && index < grid.count; index += 1) {
+      const value = look.heat[index];
+      if (!value) continue;
+      pen.globalAlpha = (value / 100) * fade * .3;
+      pen.drawImage(lit, ...blockRect(grid, index));
+    }
+    pen.restore();
   }
-  return lit;
+
+  if (look.moving.size) {
+    const still = !!BLOCK_STILL?.matches;
+    const lit = blockTile(canvas, grid, "lit");
+    const ring = blockTile(canvas, grid, "ring", canvas._omShades.text);
+    pen.save();
+    for (const [index, at] of look.moving) {
+      const life = 1 - (now - at) / BLOCK_MOVE_MS;
+      if (life <= 0 || index >= grid.count) { look.moving.delete(index); continue; }
+      alive = true;
+      const wave = still ? .6 : (Math.sin(now / BLOCK_MARCH_MS - index * .8) + 1) / 2;
+      const rect = blockRect(grid, index);
+      pen.globalAlpha = life * wave * wave * .3;
+      pen.drawImage(lit, ...rect);
+      pen.globalAlpha = life * (.25 + .75 * wave);
+      pen.drawImage(ring, ...rect);
+    }
+    pen.restore();
+  }
+
+  if (look.hover >= 0 && look.hover < grid.count) {
+    pen.drawImage(blockTile(canvas, grid, "ring", canvas._omShades.text),
+                  ...blockRect(grid, look.hover));
+  }
+  return alive;
 }
 
 function buildBlockMap(map) {
@@ -412,53 +580,88 @@ function buildBlockMap(map) {
   const canvas = el("canvas", "om-mem-grid");
   frame.appendChild(canvas);
   box.appendChild(frame);
-  let cells = map.cells || [];
-  let heat = map.heat || [];
-  let heatAt = 0;
-  let beating = 0;
-
-  const snapshot = () => {
-    if (!canvas.width || !canvas.height) return;
-    let base = canvas._omBase;
-    if (!base) { base = document.createElement("canvas"); canvas._omBase = base; }
-    if (base.width !== canvas.width || base.height !== canvas.height) {
-      base.width = canvas.width;
-      base.height = canvas.height;
-    }
-    const pen = base.getContext("2d");
-    pen.setTransform(1, 0, 0, 1, 0, 0);
-    pen.clearRect(0, 0, base.width, base.height);
-    pen.drawImage(canvas, 0, 0);
+  const devicesOf = (found) => found.devices || [];
+  const look = {
+    cells: map.cells || [],
+    heat: map.heat || [],
+    heatAt: 0,
+    devices: devicesOf(map),
+    inks: blockInks(devicesOf(map)),
+    moving: new Map(),
+    hover: -1,
   };
+  let source = map.source;
+  let modules = map.modules;
+  let ticking = 0;
+  let noteText = `${map.modules} ${map.unit || "blocks"}`;
 
-  const draw = () => { paintBlockMap(canvas, cells); snapshot(); };
+  const frameNow = () => paintBlockFrame(canvas, look, performance.now());
 
-  const beat = () => {
-    beating = 0;
+  const tick = () => {
+    ticking = 0;
     if (!canvas.isConnected || document.hidden) return;
-    if (paintBlockHeat(canvas, heat, heatAt)) {
-      beating = setTimeout(() => requestAnimationFrame(beat), HEAT_FRAME);
-    } else {
-      draw();
-    }
+    const start = performance.now();
+    const alive = frameNow();
+    move.hidden = !(look.heat.length || look.moving.size);
+    if (!alive) return;
+    const fast = look.moving.size && performance.now() - start < BLOCK_FRAME_BUDGET;
+    ticking = setTimeout(() => requestAnimationFrame(tick), fast ? BLOCK_MARCH_FRAME : HEAT_FRAME);
   };
-  const warm = () => {
-    if (beating || !heat.some(Boolean)) return;
-    beating = setTimeout(() => requestAnimationFrame(beat), HEAT_FRAME);
+  const wake = () => {
+    if (ticking) return;
+    ticking = setTimeout(() => requestAnimationFrame(tick), BLOCK_MARCH_FRAME);
+  };
+
+  const draw = () => {
+    if (paintBlockBase(canvas, look) && frameNow()) wake();
   };
 
   const watcher = new ResizeObserver(draw);
   watcher.observe(canvas);
   box._redraw = draw;
 
+  const whereText = (index) => {
+    const seat = look.cells[index];
+    const name = seat >= 0 ? look.devices[seat]?.device || "unknown" : "empty";
+    const count = look.cells.length;
+    let span;
+    if (source === "pages" && modules) {
+      const low = Math.floor((index * modules) / count);
+      const high = Math.max(low + 1, Math.floor(((index + 1) * modules) / count));
+      span = high - low > 1 ? `Pages ${low + 1}-${high}` : `Page ${low + 1}`;
+    } else {
+      span = `${Math.round((index / count) * 100)}-${Math.round(((index + 1) / count) * 100)}% `
+        + "of the weights";
+    }
+    const flags = [];
+    if (look.heat[index] && performance.now() - look.heatAt < HEAT_FADE) flags.push("in use");
+    if (look.moving.has(index)) flags.push("moving");
+    return [span, name, ...flags].join(" · ");
+  };
+  const sayNote = () => {
+    note.textContent = look.hover >= 0 ? whereText(look.hover) : noteText;
+  };
+  const hoverAt = (index) => {
+    if (index === look.hover) return;
+    look.hover = index;
+    sayNote();
+    if (!ticking && frameNow()) wake();
+  };
+  canvas.addEventListener("pointermove", (event) => hoverAt(blockAt(canvas._omGrid, event)));
+  canvas.addEventListener("pointerleave", () => hoverAt(-1));
+
   const key = el("div", "om-mem-key");
-  for (const [seat, device] of (map.devices || []).entries()) {
-    key.appendChild(keyItem(device, seat));
+  for (const [seat, device] of look.devices.entries()) {
+    key.appendChild(keyItem(device, look.inks[seat]));
   }
-  const hot = heatKeyItem();
+  const hot = flagKeyItem("hot", "in use now",
+    "Pages the run has just faulted in, fading as they go quiet.");
   hot.hidden = !map.heat;
   key.appendChild(hot);
-  const note = el("span", "om-mem-key-note", `${map.modules} ${map.unit || "blocks"}`);
+  const move = flagKeyItem("move", "moving", "Squares that changed place at the last reading.");
+  move.hidden = !map.heat;
+  key.appendChild(move);
+  const note = el("span", "om-mem-key-note", noteText);
   note.title = (map.source === "pages"
     ? "Read from the streaming library, a page at a time. The shares here step in whole "
       + "pages and differ slightly from the byte figure above."
@@ -472,27 +675,47 @@ function buildBlockMap(map) {
   return {
     el: box,
     update: (next) => {
-      const shape = (next.cells || []).join(",");
-      const moved = shape !== cells.join(",");
-      cells = next.cells || [];
-      heat = next.heat || [];
-      heatAt = performance.now();
+      const cells = next.cells || [];
+      const devices = devicesOf(next);
+      const now = performance.now();
+      const named = (list) => list.map((one) => one.device).join("|");
+      const nameAt = (list, seat) => (seat >= 0 ? list[seat]?.device ?? null : null);
+      const moved = cells.join(",") !== look.cells.join(",")
+        || named(devices) !== named(look.devices);
+      if (cells.length === look.cells.length) {
+        for (let index = 0; index < cells.length; index += 1) {
+          if (nameAt(look.devices, look.cells[index]) !== nameAt(devices, cells[index])) {
+            look.moving.set(index, now);
+          }
+        }
+      } else {
+        look.moving.clear();
+      }
+      look.cells = cells;
+      look.devices = devices;
+      look.inks = blockInks(devices);
+      look.heat = next.heat || [];
+      look.heatAt = now;
+      source = next.source;
+      modules = next.modules;
       if (moved || !canvas._omBase) draw();
-      warm();
+      if (look.heat.some(Boolean) || look.moving.size) wake();
       const rate = Number.isFinite(next.faults)
         ? ` · ${Math.round(next.faults)} faults/s`
           + (next.refaults >= 1 ? `, ${Math.round(next.refaults)} back` : "")
         : "";
-      note.textContent = `${next.modules} ${next.unit || "blocks"}${rate}`;
+      noteText = `${next.modules} ${next.unit || "blocks"}${rate}`;
+      sayNote();
       hot.hidden = !next.heat;
-      const items = [...key.querySelectorAll(".om-mem-key-item:not(.om-mem-key-hot)")];
-      const devices = next.devices || [];
+      move.hidden = !(next.heat || look.moving.size);
+      const items = [...key.querySelectorAll(".om-mem-key-item:not(.om-mem-key-flag)")];
       if (items.length !== devices.length) {
-        key.replaceChildren(...devices.map((device, seat) => keyItem(device, seat)), hot, note);
+        key.replaceChildren(...devices.map((device, seat) => keyItem(device, look.inks[seat])),
+                            hot, move, note);
       } else {
         devices.forEach((device, seat) => {
           items[seat].lastChild.textContent = `${device.device} · ${bytesText(device.bytes)}`;
-          items[seat].firstChild.style.background = blockColour(seat);
+          paintSwatch(items[seat].firstChild, look.inks[seat]);
         });
       }
     },
@@ -1026,26 +1249,37 @@ function openMemoryPanel() {
       graphs[1].detail.textContent =
         `${bytesText(latest.ram.used)} of ${bytesText(latest.ram.total)} · ${bytesText(latest.ram.free)} free`;
     }
-    if (latest.vram?.total) {
-      const others = (latest.devices || []).slice(1)
-        .map((one) => `GPU${one.index} ${meterText(one.used, one.total)}`
-                      + (typeof one.temp === "number" ? ` ${one.temp}°` : ""))
-        .join(" · ");
-      graphs[2].detail.textContent =
-        `${bytesText(latest.vram.used)} of ${bytesText(latest.vram.total)} · ${bytesText(latest.vram.free)} free · ${latest.vram.name}`
-        + (others ? `. Also ${others}` : "");
-    }
     const card = latest.vram || {};
+    const others = (latest.devices || []).filter((one) => one.index !== card.index);
+    const lead = others.length ? `GPU${card.index}` : "";
+    const also = (pick) => {
+      const said = others.map(pick).filter(Boolean).join(" · ");
+      return said ? `. Also ${said}` : "";
+    };
+    const footer = (graph, text) => {
+      graph.detail.textContent = text;
+      graph.detail.title = text;
+    };
+    if (card.total) {
+      footer(graphs[2],
+        `${bytesText(card.used)} of ${bytesText(card.total)} · ${bytesText(card.free)} free · ${card.name}`
+        + also((one) => `GPU${one.index} ${meterText(one.used, one.total)}`
+                        + (typeof one.temp === "number" ? ` ${one.temp}°` : "")));
+    }
     graphs[3].box.style.display = typeof card.util === "number" ? "" : "none";
-    graphs[3].detail.textContent = [
+    footer(graphs[3], [
+      lead,
       typeof card.mem_util === "number" ? `${card.mem_util}% memory traffic` : "",
       typeof card.temp === "number" ? `${card.temp}°C` : "",
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(" · ")
+      + also((one) => (typeof one.util === "number" ? `GPU${one.index} ${one.util}%` : "")));
     graphs[4].box.style.display = typeof card.watts === "number" && card.watt_limit ? "" : "none";
-    graphs[4].detail.textContent = [
+    footer(graphs[4], [
+      lead,
       card.watt_limit ? `${Math.round(card.watts)} W of ${Math.round(card.watt_limit)} W limit` : "",
       card.watt_limit ? `${Math.round((card.watts / card.watt_limit) * 100)}% of limit` : "",
-    ].filter(Boolean).join(" · ");
+    ].filter(Boolean).join(" · ")
+      + also((one) => (typeof one.watts === "number" ? `GPU${one.index} ${Math.round(one.watts)} W` : "")));
     orb.tell(latest.activity);
     const cores = latest.cores?.length;
     const hottest = (latest.cpu_temps || [])[0];

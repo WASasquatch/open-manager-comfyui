@@ -15,7 +15,9 @@ const MAX_POINTS = 40;
 const GRAVITY = 1400;
 const STEP = 1 / 120;
 const MAX_STEPS = 8;
-const MAX_GAP = 0.05;
+const MAX_GAP = 0.25;
+const MAX_STRIDE = 4;
+const EASE_DOWN = 0.5;
 const DAMP = 0.982;
 const ITERATIONS = 10;
 const CALM = 0.02;
@@ -77,6 +79,9 @@ function make(n) {
     by: 0,
     last: 0,
     acc: 0,
+    stride: 1,
+    easing: 0,
+    carry: 1,
     calm: 0,
     still: false,
     seen: 0,
@@ -106,7 +111,7 @@ function resample(rope, n) {
     fresh.px[i] = fresh.x[i] - vx;
     fresh.py[i] = fresh.y[i] - vy;
   }
-  for (const key of ["ax", "ay", "bx", "by", "last", "acc", "seen"]) fresh[key] = old[key];
+  for (const key of ["ax", "ay", "bx", "by", "last", "acc", "stride", "easing", "carry", "seen"]) fresh[key] = old[key];
   return fresh;
 }
 
@@ -133,20 +138,40 @@ function settle(rope) {
   }
 }
 
+function strideFor(rope, gap) {
+  let wanted = 1;
+  while (wanted < MAX_STRIDE && rope.acc > MAX_STEPS * wanted * STEP) wanted *= 2;
+  if (wanted >= rope.stride) {
+    rope.easing = 0;
+    return wanted;
+  }
+  rope.easing += gap;
+  if (rope.easing < EASE_DOWN) return rope.stride;
+  rope.easing = 0;
+  return rope.stride / 2;
+}
+
 function advance(rope, now) {
   const gap = rope.last ? Math.min(MAX_GAP, (now - rope.last) / 1000) : 0;
   rope.last = now;
-  if (rope.still) return;
+  if (rope.still || gap <= 0) return;
   rope.acc += gap;
-  const steps = Math.min(MAX_STEPS, Math.floor(rope.acc / STEP));
-  rope.acc = Math.min(STEP, rope.acc - steps * STEP);
+  const stride = strideFor(rope, gap);
+  rope.carry *= stride / rope.stride;
+  rope.stride = stride;
+  const dt = stride * STEP;
+  const steps = Math.min(MAX_STEPS, Math.floor(rope.acc / dt));
+  rope.acc = Math.min(dt, rope.acc - steps * dt);
+  const damp = Math.pow(DAMP, stride);
+  const calmBy = CALM * stride;
   const { n, x, y, px, py } = rope;
-  const fall = GRAVITY * STEP * STEP;
+  const fall = GRAVITY * dt * dt;
   for (let s = 0; s < steps; s += 1) {
     let moved = 0;
+    const keep = damp * (s ? 1 : rope.carry);
     for (let i = 1; i < n - 1; i += 1) {
-      const vx = (x[i] - px[i]) * DAMP;
-      const vy = (y[i] - py[i]) * DAMP;
+      const vx = (x[i] - px[i]) * keep;
+      const vy = (y[i] - py[i]) * keep;
       px[i] = x[i];
       py[i] = y[i];
       x[i] += vx;
@@ -162,8 +187,9 @@ function advance(rope, now) {
     px[n - 1] = x[n - 1];
     py[n - 1] = y[n - 1];
     settle(rope);
-    rope.calm = moved < CALM ? rope.calm + 1 : 0;
-    if (rope.calm > CALM_STEPS) {
+    rope.carry = 1;
+    rope.calm = moved < calmBy ? rope.calm + dt : 0;
+    if (rope.calm > CALM_STEPS * STEP) {
       rope.still = true;
       break;
     }
