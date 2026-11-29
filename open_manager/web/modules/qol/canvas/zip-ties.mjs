@@ -16,7 +16,8 @@ export default {
     + "colour from its right-click menu. Links enter a tie in the order they arrive, keep it "
     + "through every tie after, and cross only past the last one. They reorder as nodes move. "
     + "Hovering a tie shows a dot for each link on its outgoing side; dragging from one connects "
-    + "that link's output to another input, through the tie.",
+    + "that link's output to another input, through the tie. Click to select ties, Shift-click to "
+    + "add more, drag selected ties together; ties inside a group move with it.",
   issues: [],
   defaultValue: true,
   verified: "1.59.1",
