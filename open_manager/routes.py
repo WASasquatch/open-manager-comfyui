@@ -2506,6 +2506,20 @@ def register_routes() -> None:
         removed = await asyncio.to_thread(run_pause.discard, workflow_id)
         return web.json_response({"ok": True, "removed": removed})
 
+    @PromptServer.instance.routes.post(f"{PREFIX}/pause/open")
+    @_json_body
+    async def pause_open(_request: web.Request, body: dict) -> web.Response:
+        """Record the workflows a page has open, clean up old saves, and say what went."""
+        page = str(body.get("page") or "").strip()[:80]
+        workflows = body.get("workflows")
+        if not page or not isinstance(workflows, list):
+            return web.json_response({"ok": False, "reason": "no page or workflows given"},
+                                     status=400)
+        notices = await asyncio.to_thread(
+            run_pause.report_open, page, [str(one) for one in workflows[:1000]],
+            body.get("complete") is True)
+        return web.json_response({"ok": True, "notices": notices})
+
     @PromptServer.instance.routes.post(f"{PREFIX}/pause/live")
     @_json_body
     async def pause_live(_request: web.Request, body: dict) -> web.Response:

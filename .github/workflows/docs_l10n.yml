@@ -1,0 +1,49 @@
+name: Docs translations
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "README*.md"
+      - "VASTAI*.md"
+      - "docs/**"
+      - ".github/scripts/check-docs-l10n.mjs"
+      - ".github/workflows/docs_l10n.yml"
+  pull_request:
+    paths:
+      - "README*.md"
+      - "VASTAI*.md"
+      - "docs/**"
+      - ".github/scripts/check-docs-l10n.mjs"
+      - ".github/workflows/docs_l10n.yml"
+
+jobs:
+  check:
+    name: English docs mirrored in fr, es, ja and zh
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check changed docs and every translation
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            node .github/scripts/check-docs-l10n.mjs --range "$PR_BASE...$AFTER"
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            node .github/scripts/check-docs-l10n.mjs --range "$BEFORE..$AFTER"
+          else
+            node .github/scripts/check-docs-l10n.mjs
+          fi

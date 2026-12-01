@@ -36,6 +36,8 @@ Open Manager は、ComfyUI の **設定 > Comfy > ロケール > 言語** に従
 
 新しい言語を追加するには、ComfyUI がその言語に使うコードでファイルを追加し、そのコードを `open_manager/web/modules/i18n.mjs` の `LANGUAGES` に追加します。
 
+README とドキュメントも翻訳されています（`README.<code>.md`、`VASTAI.<code>.md`、`docs/<code>/`）。英語のドキュメントを変更するときは、4 つの翻訳すべてに同じ変更を加えます。`node .github/scripts/check-docs-l10n.mjs` がこれを確認します。`.githooks/` の pre-commit フック（`git config core.hooksPath .githooks` で有効化）と Docs translations ワークフローは、翻訳を伴わずに英語のドキュメントを変更するコミットやプッシュを拒否します。
+
 <a id="in-code"></a>
 ## コード内での使用
 

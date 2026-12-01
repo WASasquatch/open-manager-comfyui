@@ -4,12 +4,24 @@ import { API } from "./base.mjs";
 import { el, toast, notify, openRowMenu } from "./ui.mjs";
 import { panelSetting } from "./settings.mjs";
 import { dlPost, bytesText } from "./net.mjs";
-import { workflowGraph, workflowGraphById, workflowOfJob, openWorkflowByPath } from "./workflows.mjs";
+import { workflowGraph, workflowGraphById, workflowOfJob, openWorkflowByPath, openWorkflows,
+         activeWorkflow, workflowDocument, workflowStore } from "./workflows.mjs";
+import { t } from "./i18n.mjs";
 
 const pauseState = {
   running: false, busy: false, fixed: null, queued: new Set(), wired: false, resumable: null,
   prompts: new Map(), edited: false, checkTimer: 0,
 };
+
+const openState = { page: "", sent: "", timer: 0, askedAt: 0, ids: new WeakMap() };
+
+const PAGE_KEY = "om-pause-page";
+
+const OPEN_DEBOUNCE = 1500;
+
+const OPEN_FIRST = 4000;
+
+const NOTICE_GAP = 2000;
 
 const RUN_MENU_WAIT = 1500;
 
@@ -473,9 +485,97 @@ function mountPauseButton() {
   return true;
 }
 
+function pageId() {
+  if (openState.page) return openState.page;
+  const made = () => (crypto.randomUUID ? crypto.randomUUID()
+    : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`);
+  try {
+    openState.page = sessionStorage.getItem(PAGE_KEY) || made();
+    sessionStorage.setItem(PAGE_KEY, openState.page);
+  } catch {
+    openState.page = made();
+  }
+  return openState.page;
+}
+
+async function tabWorkflowId(flow, active) {
+  if (active) {
+    const root = String(app.rootGraph?.id || app.graph?.id || "");
+    if (root) return root;
+  }
+  const state = String(flow?.activeState?.id || "");
+  if (state) return state;
+  if (openState.ids.has(flow)) return openState.ids.get(flow);
+  let found = "";
+  const content = flow?.content || flow?.originalContent;
+  if (content) {
+    try { found = String(JSON.parse(content)?.id || ""); } catch {}
+  }
+  if (!found && flow?.path && !flow.isTemporary) {
+    found = String((await workflowDocument(flow, false).catch(() => null))?.id || "");
+  }
+  if (found) openState.ids.set(flow, found);
+  return found;
+}
+
+async function openWorkflowIds() {
+  const active = activeWorkflow();
+  const ids = new Set();
+  let complete = true;
+  for (const flow of openWorkflows()) {
+    const id = await tabWorkflowId(flow, flow === active);
+    if (id) ids.add(id);
+    else complete = false;
+  }
+  return { ids: [...ids].sort(), complete };
+}
+
+function showNotices(notices) {
+  for (const one of notices || []) {
+    if (!one?.saves) continue;
+    toast(t("Old run saves removed: {count}, {size} freed.",
+            { count: one.saves, size: bytesText(one.bytes) }));
+  }
+}
+
+async function reportOpen(force = false) {
+  const { ids, complete } = await openWorkflowIds();
+  const key = `${complete}|${ids.join(",")}`;
+  if (!force && key === openState.sent) return;
+  openState.sent = key;
+  openState.askedAt = Date.now();
+  const answer = await dlPost("/pause/open", { page: pageId(), workflows: ids, complete })
+    .catch(() => null);
+  if (answer?.ok) showNotices(answer.notices);
+  else openState.sent = "";
+}
+
+function reportOpenSoon(delay = OPEN_DEBOUNCE, force = false) {
+  clearTimeout(openState.timer);
+  openState.timer = setTimeout(() => {
+    openState.timer = 0;
+    reportOpen(force).catch(() => {});
+  }, delay);
+}
+
+function wireOpenReports() {
+  reportOpenSoon(OPEN_FIRST, true);
+  try {
+    workflowStore()?.$subscribe?.(() => reportOpenSoon(), { detached: true });
+  } catch {
+  }
+  api.addEventListener("reconnected", () => reportOpenSoon(OPEN_DEBOUNCE, true));
+}
+
+function askAfterRun() {
+  if (Date.now() - openState.askedAt < NOTICE_GAP) return;
+  reportOpenSoon(OPEN_DEBOUNCE, true);
+}
+
 function wirePause() {
   if (pauseState.wired) return;
   pauseState.wired = true;
+  wireOpenReports();
   wireRunMenu();
   const settle = (running) => {
     const ended = pauseState.running && !running;
@@ -493,6 +593,7 @@ function wirePause() {
   api.addEventListener("status", (event) => {
     if (event.detail?.exec_info?.queue_remaining !== 0) return;
     settle(false);
+    askAfterRun();
     if (liveOn()) restorePauseForGraph();
   });
   api.addEventListener("reconnected", () => restorePauseForGraph());

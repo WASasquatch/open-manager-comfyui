@@ -18,7 +18,7 @@ from pathlib import Path
 from . import log, paths, settingsfile
 
 __all__ = ["available", "discard", "install", "listing", "live_widgets", "prompt_of", "read",
-           "request"]
+           "report_open", "request", "sweep"]
 
 logger = log.get_logger("pause")
 
@@ -32,7 +32,30 @@ WAIT_SECONDS = 600.0
 
 LIVE_KEEP_FREE = 20 * 1024 ** 3
 
+CLOSED_SETTING = "openManager.pauseKeepClosed"
+
+LIMIT_SETTING = "openManager.pauseLimit"
+
+CLOSED_DAYS = 3
+
+LIMIT_GB = 50
+
+RECENT_SECONDS = 600.0
+
+STARTUP_DELAY = 15.0
+
+STATE_NAME = "pauses.json"
+
+NOTICES_KEPT = 20
+
 _lock = threading.Lock()
+_sweep_lock = threading.Lock()
+_notice_lock = threading.Lock()
+_reported = False
+_notices: list = []
+_seen: dict = {}
+_seq = 0
+_known: dict = {}
 _executor_ref: "weakref.ReferenceType | None" = None
 _provider = None
 _installed = False
@@ -611,6 +634,8 @@ def _prompt_start(prompt_id: str) -> None:
             _armed.update(prompt_id=prompt_id, workflow_id=workflow_id, nodes=saved)
             logger.info("pause: resuming %s with %d saved nodes", workflow_id, len(saved))
         _want_provider(bool(saved) or live is not None)
+    if saved:
+        _later(_stamp_used, workflow_id)
 
 
 def _prompt_end(prompt_id: str) -> None:
@@ -650,6 +675,7 @@ def _prompt_end(prompt_id: str) -> None:
                 _pending["event"].set()
     elif armed is not None and succeeded:
         discard(armed["workflow_id"])
+    _later(_sweep_quietly)
 
 
 def _wrap_lifecycle(executor_class) -> bool:
@@ -707,6 +733,7 @@ def install() -> bool:
     if not _lifecycle:
         register_cache_provider(_provider)
     _installed = True
+    _later(_sweep_quietly, STARTUP_DELAY)
     return True
 
 
@@ -835,3 +862,262 @@ def discard(workflow_id: str) -> bool:
             shutil.rmtree(folder, ignore_errors=True)
             removed = True
     return removed
+
+
+def _number(key: str, default: float, low: float, high: float) -> float:
+    try:
+        number = float(settingsfile.value(key, default))
+    except (TypeError, ValueError):
+        return float(default)
+    return min(high, max(low, number)) if math.isfinite(number) else float(default)
+
+
+def _state_path() -> Path:
+    return paths.store() / STATE_NAME
+
+
+def _state() -> dict:
+    """When each saved workflow was last run, since when no tab holds it, and each page's tabs."""
+    try:
+        held = json.loads(_state_path().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        held = {}
+    held = held if isinstance(held, dict) else {}
+    return {key: dict(held[key]) if isinstance(held.get(key), dict) else {}
+            for key in ("pages", "closed", "used")}
+
+
+def _keep_state(state: dict) -> None:
+    try:
+        _replace_text(_state_path(), json.dumps(state))
+    except OSError as error:
+        logger.warning("pause: cleanup state not written: %s", error)
+
+
+def _folder_bytes(folder: Path) -> int:
+    total = 0
+    try:
+        with os.scandir(folder) as entries:
+            for entry in entries:
+                try:
+                    if entry.is_file(follow_symlinks=False):
+                        total += entry.stat(follow_symlinks=False).st_size
+                except OSError:
+                    continue
+    except OSError:
+        return 0
+    return total
+
+
+def _identity(folder: Path) -> tuple[str, float] | None:
+    """The workflow id and save time a folder's manifest names, read once per change."""
+    path = folder / "manifest.json"
+    try:
+        stamp = path.stat().st_mtime_ns
+    except OSError:
+        _known.pop(str(folder), None)
+        return None
+    held = _known.get(str(folder))
+    if held is not None and held[0] == stamp:
+        return held[1]
+    manifest = _manifest_at(folder)
+    found = None if manifest is None else (str(manifest.get("workflow_id") or folder.name),
+                                           float(manifest.get("created_at") or 0))
+    _known[str(folder)] = (stamp, found)
+    return found
+
+
+def _saves() -> dict[str, dict]:
+    """Every workflow with a pause or a live save: ``{bytes, created_at}``."""
+    found: dict[str, dict] = {}
+    for subdir in (SUBDIR, LIVE_SUBDIR):
+        try:
+            folders = list(paths.store(subdir).iterdir())
+        except OSError:
+            continue
+        for folder in folders:
+            if not folder.is_dir() or folder.name.endswith(".writing"):
+                continue
+            named = _identity(folder)
+            if named is None:
+                continue
+            one = found.setdefault(named[0], {"bytes": 0, "created_at": 0.0})
+            one["bytes"] += _folder_bytes(folder)
+            one["created_at"] = max(one["created_at"], named[1])
+    return found
+
+
+def _busy() -> set[str]:
+    with _lock:
+        busy = set(_settling)
+        for held in (_running, _armed):
+            if held.get("workflow_id"):
+                busy.add(held["workflow_id"])
+        live = _running.get("live")
+        if live is not None:
+            busy.add(live["workflow_id"])
+    return busy
+
+
+def _idle() -> bool:
+    with _lock:
+        return not _running and not _pending and not _settling
+
+
+def _leftovers() -> tuple[int, int]:
+    """Delete what a crash left half written: staging folders, folders without a manifest and
+    ``.writing`` files. Only while nothing runs."""
+    removed = freed = 0
+    for subdir in (SUBDIR, LIVE_SUBDIR):
+        try:
+            folders = list(paths.store(subdir).iterdir())
+        except OSError:
+            continue
+        for folder in folders:
+            if not _idle():
+                return removed, freed
+            if not folder.is_dir():
+                continue
+            if folder.name.endswith(".writing") or not (folder / "manifest.json").is_file():
+                freed += _folder_bytes(folder)
+                shutil.rmtree(folder, ignore_errors=True)
+                removed += 1
+                continue
+            for child in folder.glob("*.writing"):
+                try:
+                    freed += child.stat().st_size
+                    child.unlink()
+                except OSError:
+                    continue
+    return removed, freed
+
+
+def _note(removed: int, freed: int) -> None:
+    global _seq
+    logger.info("pause: removed %d old run save%s, %.2f GB freed",
+                removed, "" if removed == 1 else "s", freed / 1024 ** 3)
+    with _notice_lock:
+        _seq += 1
+        _notices.append({"seq": _seq, "saves": removed, "bytes": freed, "at": time.time()})
+        del _notices[:-NOTICES_KEPT]
+
+
+def notices_for(page: str) -> list[dict]:
+    """What cleanup removed since this page last asked."""
+    with _notice_lock:
+        last = _seen.get(page, 0)
+        _seen[page] = _seq
+        return [dict(one) for one in _notices if one["seq"] > last]
+
+
+def sweep() -> dict:
+    """Remove half-written leftovers, saves of workflows closed longer than the setting allows,
+    then the least recently used saves while all of them take more than the space setting.
+
+    Saves of the running workflow, and saves made or run in the last few minutes, are kept.
+
+    Returns:
+        ``{saves, bytes}`` removed.
+    """
+    with _sweep_lock:
+        removed, freed = _leftovers() if _idle() else (0, 0)
+        state = _state()
+        saves = _saves()
+        now = time.time()
+        keep = _busy() | {workflow_id for workflow_id, one in saves.items()
+                          if now - max(one["created_at"],
+                                       float(state["used"].get(workflow_id) or 0))
+                          < RECENT_SECONDS}
+        gone: list[str] = []
+        days = _number(CLOSED_SETTING, CLOSED_DAYS, 0, 3650)
+        if _reported:
+            gone += [workflow_id for workflow_id, since in state["closed"].items()
+                     if workflow_id in saves and workflow_id not in keep
+                     and now - float(since or now) >= days * 86400]
+        limit = _number(LIMIT_SETTING, LIMIT_GB, 0, 1_000_000) * 1024 ** 3
+        total = sum(one["bytes"] for workflow_id, one in saves.items() if workflow_id not in gone)
+        if limit > 0 and total > limit:
+            order = sorted(
+                (workflow_id for workflow_id in saves
+                 if workflow_id not in gone and workflow_id not in keep),
+                key=lambda workflow_id: (
+                    workflow_id not in state["closed"],
+                    float(state["closed"].get(workflow_id)
+                          or state["used"].get(workflow_id)
+                          or saves[workflow_id]["created_at"])))
+            for workflow_id in order:
+                if total <= limit:
+                    break
+                gone.append(workflow_id)
+                total -= saves[workflow_id]["bytes"]
+        for workflow_id in gone:
+            if discard(workflow_id):
+                freed += saves[workflow_id]["bytes"]
+                removed += 1
+        stale = [(key, workflow_id) for key in ("closed", "used") for workflow_id in state[key]
+                 if workflow_id not in saves or workflow_id in gone]
+        for key, workflow_id in stale:
+            del state[key][workflow_id]
+        if stale:
+            _keep_state(state)
+    if removed:
+        _note(removed, freed)
+    return {"saves": removed, "bytes": freed}
+
+
+def _sweep_quietly(delay: float = 0.0) -> None:
+    if delay:
+        time.sleep(delay)
+    try:
+        sweep()
+    except Exception:  # noqa: BLE001
+        logger.exception("pause: cleanup failed")
+
+
+def _later(job, *args) -> None:
+    threading.Thread(target=job, args=args, daemon=True, name="open_manager-pause-cleanup").start()
+
+
+def _stamp_used(workflow_id: str) -> None:
+    with _sweep_lock:
+        state = _state()
+        state["used"][workflow_id] = time.time()
+        state["closed"].pop(workflow_id, None)
+        _keep_state(state)
+
+
+def report_open(page: str, workflow_ids: list, complete: bool) -> list[dict]:
+    """Record which workflows a page has open, then clean up.
+
+    A workflow no open page holds counts as closed from then on. A page that could not read every
+    tab's workflow closes nothing. A page silent for longer than the closed-days setting stops
+    counting.
+
+    Args:
+        page: The reporting page's id.
+        workflow_ids: The workflow ids its tabs hold.
+        complete: Whether every tab's workflow id was read.
+
+    Returns:
+        What cleanup removed since this page last asked.
+    """
+    global _reported
+    now = time.time()
+    ids = sorted({str(one) for one in workflow_ids if str(one or "").strip()})
+    window = max(_number(CLOSED_SETTING, CLOSED_DAYS, 0, 3650), 1) * 86400
+    with _sweep_lock:
+        state = _state()
+        state["pages"][page] = {"at": now, "ids": ids}
+        state["pages"] = {key: one for key, one in state["pages"].items()
+                          if isinstance(one, dict) and now - float(one.get("at") or 0) < window}
+        held = set().union(*(set(one.get("ids") or []) for one in state["pages"].values()))
+        for workflow_id in _saves():
+            if workflow_id in held:
+                state["closed"].pop(workflow_id, None)
+            elif complete:
+                state["closed"].setdefault(workflow_id, now)
+        _keep_state(state)
+        if complete:
+            _reported = True
+    sweep()
+    return notices_for(page)

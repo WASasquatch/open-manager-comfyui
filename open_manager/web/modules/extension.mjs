@@ -957,6 +957,26 @@ app.registerExtension({
         + "resumed a Pause.",
     },
     {
+      id: "openManager.pauseKeepClosed",
+      name: "Days a closed workflow keeps its save",
+      category: ["Open Manager", "Snapshots", "pauseKeepClosed"],
+      type: "number",
+      defaultValue: 3,
+      tooltip: "A Pause or live save is removed once no open tab has held its workflow for this "
+        + "many days. A workflow open in a tab keeps its save. 0 removes it at the next check. "
+        + "Clamped to 0-3650.",
+    },
+    {
+      id: "openManager.pauseLimit",
+      name: "Space for run saves (GB)",
+      category: ["Open Manager", "Snapshots", "pauseLimit"],
+      type: "number",
+      defaultValue: 50,
+      tooltip: "Pause and live saves together stay under this. Past it, saves of closed "
+        + "workflows go first, longest closed first, then the least recently run. The running "
+        + "workflow's save and saves from the last 10 minutes stay. 0 is no limit.",
+    },
+    {
       id: "openManager.runBar",
       onChange: () => remountTopbar(),
       name: "Run progress bar above the header",

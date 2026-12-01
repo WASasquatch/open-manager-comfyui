@@ -1,0 +1,3 @@
+#!/bin/sh
+command -v node >/dev/null 2>&1 || { echo "pre-commit: node not found, docs translation check skipped (CI still runs it)" >&2; exit 0; }
+exec node "$(git rev-parse --show-toplevel)/.github/scripts/check-docs-l10n.mjs" --staged

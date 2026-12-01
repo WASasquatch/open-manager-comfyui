@@ -47,6 +47,12 @@ traduction.
 Pour une nouvelle langue, ajoutez son fichier sous le code qu’utilise ComfyUI pour elle, et
 ajoutez le code à `LANGUAGES` dans `open_manager/web/modules/i18n.mjs`.
 
+Le README et la documentation sont aussi traduits : `README.<code>.md`, `VASTAI.<code>.md` et
+`docs/<code>/`. Toute modification d’un document anglais s’accompagne de la même modification
+dans les quatre traductions. `node .github/scripts/check-docs-l10n.mjs` le vérifie. Le hook
+pre-commit de `.githooks/` (activé avec `git config core.hooksPath .githooks`) et le workflow
+Docs translations refusent un commit ou un push qui modifie un document anglais sans elles.
+
 <a id="in-code"></a>
 ## Dans le code
 

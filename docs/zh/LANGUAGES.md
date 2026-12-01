@@ -36,6 +36,8 @@ Open Manager 跟随 ComfyUI 的**设置 > Comfy > 区域设置 > 语言**。它�
 
 添加新语言时，以 ComfyUI 对该语言使用的代码命名并添加其文件，然后将该代码添加到 `open_manager/web/modules/i18n.mjs` 中的 `LANGUAGES`。
 
+README 与文档同样有翻译版本：`README.<code>.md`、`VASTAI.<code>.md` 和 `docs/<code>/`。修改英文文档时，四个翻译版本都要做同样的修改。`node .github/scripts/check-docs-l10n.mjs` 负责检查这一点。`.githooks/` 中的 pre-commit 钩子（通过 `git config core.hooksPath .githooks` 启用）和 Docs translations 工作流会拒绝只修改英文文档而未同步翻译的提交或推送。
+
 <a id="in-code"></a>
 ## 在代码中
 
