@@ -58,8 +58,6 @@ const state = {
   anchorPosFor: null,
   hidden: new Set(),
   pasting: false,
-  marquee: null,
-  marqueeShift: false,
   drag: null,
   slice: null,
   lastDown: { tie: null, at: 0 },
@@ -419,8 +417,6 @@ function wrapDrawing(proto) {
       state.anchorPos.clear();
       state.anchorPosFor = null;
       state.hidden = new Set();
-      state.marquee = null;
-      state.marqueeShift = false;
     }
     state.index = prune(graph);
     state.hidden = foldHidden(graph);
@@ -809,8 +805,7 @@ function listen() {
   on("pointerdown", (event) => {
     const canvas = onCanvas(event);
     if (!canvas) return;
-    state.marquee = null;
-    state.marqueeShift = false;
+    state.liveSelectBase = null;
     const graph = canvas.graph;
     const point = graphPoint(canvas, event);
     if (event.button === 0 && state.zHeld) {
@@ -827,7 +822,10 @@ function listen() {
     if (event.button === 0 && tapsOn(canvas) && outletAt(state, ties, point, pad)) return;
     const tie = tieAt(state, ties, point, pad);
     if (!tie) {
-      if (state.selected.size) {
+      const held = itemsOf(canvas).some((item) => item?.boundingRect
+        && overlaps(boxOf([point]), item.boundingRect));
+      const sticky = event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || held;
+      if (!sticky && state.selected.size) {
         state.selected = new Set();
         canvas.setDirty?.(true, true);
       }
@@ -896,14 +894,8 @@ function listen() {
       canvas.setDirty?.(true, true);
       return;
     }
-    const marqueeCanvas = onCanvas(event);
-    const rect = marqueeCanvas?.dragging_rectangle;
-    if (rect && rect.length >= 4) {
-      state.marquee = [rect[0], rect[1], rect[2], rect[3]];
-      state.marqueeShift = event.shiftKey;
-    }
+    const canvas = onCanvas(event);
     if (event.buttons) return;
-    const canvas = marqueeCanvas;
     if (!canvas) return;
     const ties = visibleTies(canvas.graph);
     if (!ties.length) {
@@ -925,13 +917,7 @@ function listen() {
 
   const finish = (event) => {
     const canvas = app.canvas;
-    const marquee = state.marquee;
-    const marqueeShift = state.marqueeShift;
-    state.marquee = null;
-    state.marqueeShift = false;
-    if (marquee && !state.drag && !state.slice && canvas?.graph) {
-      selectTiesInRect(canvas, event, marquee, marqueeShift ? new Set(state.selected) : new Set());
-    }
+    state.liveSelectBase = null;
     if (state.slice && event.pointerId === state.slice.pointer) {
       event.stopImmediatePropagation();
       const slice = state.slice;
@@ -983,8 +969,6 @@ function listen() {
     state.anchorPos.clear();
     state.anchorPosFor = null;
     state.hidden = new Set();
-    state.marquee = null;
-    state.marqueeShift = false;
     hideCut();
     state.overlay?.svg.remove();
     state.overlay = null;
@@ -1016,9 +1000,11 @@ function installSelection(canvas) {
     return origDeselect.apply(this, args);
   } : null;
   const ourLive = typeof origLive === "function" ? function (e, dragRect, ...rest) {
-    const result = origLive.call(this, e, dragRect, ...rest);
     if (this === canvas && this.graph && dragRect) {
       state.liveSelectBase ??= new Set(state.selected);
+    }
+    const result = origLive.call(this, e, dragRect, ...rest);
+    if (this === canvas && this.graph && dragRect) {
       selectTiesInRect(this, e, dragRect, state.liveSelectBase);
     }
     return result;
