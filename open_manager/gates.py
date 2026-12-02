@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 
-__all__ = ["APPROVED_ONLY", "DESKTOP", "DOWNLOADS", "FILES", "GITHUB", "GRANTS", "INSTALL",
+__all__ = ["APPROVED_ONLY", "DESKTOP", "DOWNLOADS", "FILES", "GITHUB", "GRANTS", "HOST", "INSTALL",
            "NAMES", "RESTART", "WRITES", "refuse", "state"]
 
 NAMES = {
@@ -28,11 +28,31 @@ def _set(name: str) -> bool:
     return str(os.environ.get(name, "")).strip().lower() in _TRUE
 
 
-FILES = _set(NAMES["files"])
+def _host() -> str:
+    """The product this server says it is. OpenNodes UI ships an ``opennodes`` package naming itself."""
+    try:
+        import opennodes
+    except Exception:
+        return ""
+    return str(getattr(opennodes, "PRODUCT", "") or "")
 
-WRITES = _set(NAMES["writes"])
 
-DESKTOP = _set(NAMES["desktop"])
+HOST = _host()
+
+
+def _granted(name: str) -> bool:
+    """Whether a grant is open: what the variable says when set, the host's default when not."""
+    said = str(os.environ.get(name, "")).strip().lower()
+    if said:
+        return said in _TRUE
+    return bool(HOST)
+
+
+FILES = _granted(NAMES["files"])
+
+WRITES = _granted(NAMES["writes"])
+
+DESKTOP = _granted(NAMES["desktop"])
 
 
 INSTALL = not _set(NAMES["install"])
@@ -69,5 +89,6 @@ def state() -> dict:
         "downloads": DOWNLOADS,
         "restart": RESTART,
         "approved": APPROVED_ONLY,
+        "host": HOST,
         "names": dict(NAMES),
     }

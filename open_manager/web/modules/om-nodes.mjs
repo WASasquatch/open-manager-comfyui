@@ -11,6 +11,8 @@ import { refreshOmGrips, startOmGrips, stopOmGrips } from "./om-nodes/grips.mjs"
 import { startScrub, stopScrub } from "./om-nodes/scrub.mjs";
 import { startGallery, stopGallery } from "./om-nodes/gallery.mjs";
 import { selectedNodes } from "./selection.mjs";
+import { inOpenNodes } from "./host.mjs";
+import { nativeReady, setNative } from "./om-nodes/native.mjs";
 
 export { refreshOmGrips };
 
@@ -98,7 +100,9 @@ function checkLayout() {
     return;
   }
   probed = true;
-  if (found) standDown(found);
+  if (!found) return;
+  if (nativeReady()) apply();
+  else standDown(found);
 }
 
 function scheduleProbe() {
@@ -108,8 +112,11 @@ function scheduleProbe() {
 }
 
 function apply() {
-  const want = omNodesOn() && vueOn() && !stoodDown;
+  const asked = omNodesOn() && vueOn() && !stoodDown;
+  const native = asked && nativeReady();
+  const want = asked && !native;
   const root = document.documentElement;
+  setNative(native);
   if (want) {
     mountSheets(SKIN);
     syncOmPalette();
@@ -141,9 +148,11 @@ async function switched(on, was) {
     probed = false;
     if (!vueOn()) {
       await write(RESTORE, true);
-      mountSheets(SKIN);
-      syncOmPalette();
-      document.documentElement.setAttribute("data-om-nodes", "");
+      if (!nativeReady()) {
+        mountSheets(SKIN);
+        syncOmPalette();
+        document.documentElement.setAttribute("data-om-nodes", "");
+      }
       await write(VUE, true);
     } else {
       await write(RESTORE, false);
@@ -170,7 +179,7 @@ export const omNodeSettings = [
     name: "OM Nodes",
     category: ["Open Manager", "Nodes", "omNodes"],
     type: "boolean",
-    defaultValue: false,
+    defaultValue: inOpenNodes,
     tooltip: "Nodes 2.0 at classic node sizes and layout. Turns Nodes 2.0 on.",
     onChange: (value, was) => switched(value === true, was),
   },

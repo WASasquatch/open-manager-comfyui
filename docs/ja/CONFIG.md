@@ -58,6 +58,19 @@ ComfyUI の起動時に一度だけ読み込まれる環境変数です。`1` �
 デスクトップモードは ComfyUI 自身のサーバーで提供されます：2つ目のポートも2つ目のログインもありません。Vast.ai では、[VASTAI.md](../../VASTAI.ja.md) にこれをオンにしたイメージがあります。
 
 <a id="launch-files"></a>
+<a id="inside-opennodes-ui"></a>
+## OpenNodes UI の中では
+
+OpenNodes UI は Open Manager を同梱した ComfyUI のフォークです。そこでは、最初からオンになっているものが増えます：
+
+| | 通常の ComfyUI | OpenNodes UI |
+|---|---|---|
+| `OPEN_MANAGER_ENABLE_DESKTOP`、`OPEN_MANAGER_ENABLE_FILES`、`OPEN_MANAGER_FILE_WRITES` | `1` にするまでオフ | `0` にするまでオン |
+| デスクトップモード、タスクバー、ファイルブラウザー | オフ | オン |
+| [OM Nodes](OM-NODES.md) | オフ | オン |
+
+自分で変更した設定は、その選択が保たれます。
+
 ## 起動ファイル
 
 各変数は、ComfyUI を起動するファイルの、それを実行する行より上に書きます。以下の例は、デスクトップモードとファイルブラウザーを開き、Hugging Face のキーを渡し、Open Manager をマネージャーとして ComfyUI を起動します。カスタムノードとして使う場合は `--enable-manager` を省きます。

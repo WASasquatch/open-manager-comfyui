@@ -58,6 +58,19 @@
 桌面模式由 ComfyUI 自己的服务器提供：无需第二个端口，无需第二次登录。在 Vast.ai 上，[VASTAI.md](../../VASTAI.zh.md) 提供已开启该功能的镜像。
 
 <a id="launch-files"></a>
+<a id="inside-opennodes-ui"></a>
+## 在 OpenNodes UI 中
+
+OpenNodes UI 是随附 Open Manager 的 ComfyUI 分支。在那里，更多功能一开始就是开启的：
+
+| | 原版 ComfyUI | OpenNodes UI |
+|---|---|---|
+| `OPEN_MANAGER_ENABLE_DESKTOP`、`OPEN_MANAGER_ENABLE_FILES`、`OPEN_MANAGER_FILE_WRITES` | 设为 `1` 之前关闭 | 设为 `0` 之前开启 |
+| 桌面模式、任务栏、文件浏览器 | 关闭 | 开启 |
+| [OM Nodes](OM-NODES.md) | 关闭 | 开启 |
+
+你改过的设置会保留你的选择。
+
 ## 启动文件
 
 每个变量都写在启动 ComfyUI 的文件中、运行它的那一行之上。以下示例开启桌面模式和文件浏览器，提供 Hugging Face 密钥，并以 Open Manager 作为管理器启动 ComfyUI。作为自定义节点安装时，请去掉 `--enable-manager`。

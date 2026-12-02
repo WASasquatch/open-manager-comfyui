@@ -72,6 +72,20 @@ Le Mode bureau est servi par le propre serveur de ComfyUI : pas de second port, 
 identifiant. Sur Vast.ai, [VASTAI.md](../../VASTAI.fr.md) propose une image où il est activé.
 
 <a id="launch-files"></a>
+<a id="inside-opennodes-ui"></a>
+## Dans OpenNodes UI
+
+OpenNodes UI est un fork de ComfyUI livré avec Open Manager. Davantage de fonctions y sont
+activées dès le départ :
+
+| | ComfyUI d’origine | OpenNodes UI |
+|---|---|---|
+| `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Désactivés tant qu’ils ne valent pas `1` | Activés tant qu’ils ne valent pas `0` |
+| Le Mode bureau, la barre des tâches, l’explorateur de fichiers | Désactivés | Activés |
+| [OM Nodes](OM-NODES.md) | Désactivé | Activé |
+
+Un paramètre que vous avez modifié garde votre choix.
+
 ## Fichiers de lancement
 
 Chaque variable va dans le fichier qui démarre ComfyUI, au-dessus de la ligne qui le lance. Ceux-ci

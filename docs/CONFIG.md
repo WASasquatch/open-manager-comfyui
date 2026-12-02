@@ -66,6 +66,19 @@ opens them.
 Desktop Mode is served by ComfyUI's own server: no second port, no second login. On Vast.ai,
 [VASTAI.md](../VASTAI.md) has an image with it switched on.
 
+## Inside OpenNodes UI
+
+OpenNodes UI is a ComfyUI fork that ships with Open Manager. There, more is on from the
+start:
+
+| | Stock ComfyUI | OpenNodes UI |
+|---|---|---|
+| `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Off until set to `1` | On until set to `0` |
+| Desktop Mode, the taskbar, the file browser | Off | On |
+| [OM Nodes](OM-NODES.md) | Off | On |
+
+A setting you have changed keeps your choice.
+
 ## Launch files
 
 Each variable goes in the file that starts ComfyUI, above the line that runs it. These open

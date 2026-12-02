@@ -69,6 +69,20 @@ Desktop Mode lo sirve el propio servidor de ComfyUI: sin segundo puerto, sin seg
 [VASTAI.md](../../VASTAI.es.md) tiene una imagen con él activado.
 
 <a id="launch-files"></a>
+<a id="inside-opennodes-ui"></a>
+## Dentro de OpenNodes UI
+
+OpenNodes UI es un fork de ComfyUI que incluye Open Manager. Allí hay más cosas activadas
+desde el principio:
+
+| | ComfyUI original | OpenNodes UI |
+|---|---|---|
+| `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Desactivados hasta que valen `1` | Activados hasta que valen `0` |
+| Desktop Mode, la barra de tareas, el explorador de archivos | Desactivados | Activados |
+| [OM Nodes](OM-NODES.md) | Desactivado | Activado |
+
+Un ajuste que hayas cambiado conserva tu elección.
+
 ## Archivos de inicio
 
 Cada variable va en el archivo que inicia ComfyUI, encima de la línea que lo ejecuta. Estos abren

@@ -8,6 +8,7 @@ import { loadInstalledIndex, loadTrustedAuthors, reportHeldInstalls } from "./in
 import { applyWindowLook, floatPanels, floatHooks, taskbarOn, applyHeaderHeight } from "./windows.mjs";
 import { openPack } from "./packs.mjs";
 import { loadKeys, migrateKeys, migrateEntryMode, panelSetting } from "./settings.mjs";
+import { inOpenNodes } from "./host.mjs";
 import { refreshPackThemes } from "./pack-extras.mjs";
 import { refreshMissingIfActive, openPanelWindow, togglePanelWindow, openManagerMenu, addLegacyMenuButton, renderSidebar } from "./discovery.mjs";
 import { watchNodeOrigins } from "./in-use.mjs";
@@ -237,7 +238,7 @@ app.registerExtension({
       name: "Desktop mode, on a tab of its own",
       category: ["Open Manager", "Desktop", "desktop"],
       type: "boolean",
-      defaultValue: false,
+      defaultValue: inOpenNodes,
       tooltip: "Adds a desktop tab at the left of the workflow tabs. Switches the "
         + "taskbar on. Has no effect unless OPEN_MANAGER_ENABLE_DESKTOP is set.",
     },
@@ -341,7 +342,7 @@ app.registerExtension({
       name: "Taskbar along the bottom, and a minimise button",
       category: ["Open Manager", "Windows", "taskbar"],
       type: "boolean",
-      defaultValue: false,
+      defaultValue: inOpenNodes,
       tooltip: "Lists open windows in a strip at the foot of the screen, and gives every "
         + "window a minimise button. Switching it off restores anything minimised at the time.",
     },
@@ -389,7 +390,7 @@ app.registerExtension({
       name: "ComfyUI file browser",
       category: ["Open Manager", "Desktop", "fileBrowser"],
       type: "boolean",
-      defaultValue: false,
+      defaultValue: inOpenNodes,
       tooltip: "A window onto ComfyUI's input, output, temp and model directories. Read-only "
         + "unless OPEN_MANAGER_FILE_WRITES is set. Has no effect unless "
         + "OPEN_MANAGER_ENABLE_FILES is set.",

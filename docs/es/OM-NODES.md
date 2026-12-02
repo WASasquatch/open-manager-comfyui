@@ -87,6 +87,18 @@ se desplace, y la tira mantiene visible la miniatura de la imagen mostrada.
 Los temas dan estilo a OM Nodes mediante `extras.om`: tokens, partes con nombre y CSS con ámbito. Consulta
 [OM Nodes en la referencia de temas](THEMES.md#om-nodes).
 
+<a id="comfyui-161-and-later"></a>
+## ComfyUI 1.61 y posteriores
+
+Desde el frontend 1.61, ComfyUI dimensiona sus propios Nodes 2.0 a partir de valores del tema e
+incluye un tema Classic con los tamaños de LiteGraph. Allí, OM Nodes activa esa geometría
+clásica para la paleta que uses, en lugar de cambiar él mismo el estilo de los nodos: el título
+mide 30 de alto, los widgets 20, y los enlaces llegan a los conectores donde se dibujan.
+
+El resto de esta página describe OM Nodes en 1.60 y anteriores. En 1.61 y posteriores, el
+cambio de tamaño, las imágenes y el menú del nodo son los de ComfyUI, **Fit to content** y los
+tiradores de los cuadros de texto no se añaden, y el `extras.om` de un tema no se aplica.
+
 <a id="when-comfyui-changes"></a>
 ## Cuando ComfyUI cambia
 
