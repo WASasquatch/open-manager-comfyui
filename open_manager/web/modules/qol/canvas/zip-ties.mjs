@@ -17,9 +17,11 @@ export default {
     + "through every tie after, and cross only past the last one. They reorder as nodes move. "
     + "Hovering a tie shows a dot for each link on its outgoing side; dragging from one connects "
     + "that link's output to another input, through the tie. Click to select ties, Shift-click to "
-    + "add more, drag selected ties together; ties inside a native or Pixaroma group move with it, "
-    + "and those inside a folded Pixaroma group are hidden until it is unfolded. Copying selected "
-    + "nodes or groups copies their ties too, remapped to the pasted links.",
+    + "add more, drag selected ties and canvas items together; right-clicking a selected tie removes, recolours or "
+    + "auto-angles the whole selection, while double-click removes only the tie under the pointer. "
+    + "Ties inside a native or Pixaroma group move with it, and those inside a folded Pixaroma "
+    + "group are hidden until it is unfolded. Copying selected nodes or groups copies their ties "
+    + "too, remapped to the pasted links.",
   issues: [],
   defaultValue: true,
   verified: "1.59.1",
