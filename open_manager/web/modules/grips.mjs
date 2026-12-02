@@ -31,6 +31,34 @@ function gripClamp(height) {
   return Math.min(Math.max(Math.round(height), GRIP_MIN), GRIP_MAX);
 }
 
+function gripLayout(widget) {
+  if (widget.omGripLayout) return;
+  const own = Object.getOwnPropertyDescriptor(widget, "computeLayoutSize");
+  const first = own ? (own.get ? own.get.call(widget) : own.value) : undefined;
+  const held = { own, first, base: first };
+  const pinned = function (node) {
+    const base = held.base ?? Object.getPrototypeOf(widget)?.computeLayoutSize;
+    const size = typeof base === "function" ? base.call(this, node) : null;
+    return { ...(size || { minWidth: 0 }), minHeight: widget.omGripLow, maxHeight: widget.omHeight };
+  };
+  widget.omGripLayout = held;
+  Object.defineProperty(widget, "computeLayoutSize", {
+    configurable: true,
+    enumerable: own ? own.enumerable : true,
+    get: () => pinned,
+    set: (value) => { held.base = value; },
+  });
+}
+
+function gripLayoutRelease(widget) {
+  const held = widget.omGripLayout;
+  if (!held) return;
+  delete widget.omGripLayout;
+  delete widget.computeLayoutSize;
+  if (held.own && held.base === held.first) Object.defineProperty(widget, "computeLayoutSize", held.own);
+  else if (held.base !== undefined) widget.computeLayoutSize = held.base;
+}
+
 function gripPin(widget, height) {
   if (!("omGripMin" in widget)) {
     widget.omGripMin = widget.options.getMinHeight;
@@ -38,8 +66,10 @@ function gripPin(widget, height) {
   }
   widget.omHeight = height;
   const low = gripTail(widget) ? Math.max(1, height - GRIP_TRAIL) : height;
+  widget.omGripLow = low;
   widget.options.getMinHeight = () => low;
   widget.options.getMaxHeight = () => height;
+  gripLayout(widget);
 }
 
 function gripUnpin(widget) {
@@ -49,6 +79,8 @@ function gripUnpin(widget) {
     delete widget.omGripMin;
     delete widget.omGripMax;
   }
+  gripLayoutRelease(widget);
+  delete widget.omGripLow;
   delete widget.omHeight;
 }
 
