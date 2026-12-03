@@ -109,10 +109,35 @@ function deskAsked() {
   return query.has("share") || query.has("template");
 }
 
+function deskLid() {
+  const host = deskCanvasBox();
+  if (!host) return null;
+  const strip = document.querySelector('[data-testid="topbar-workflow-tabs"]');
+  const side = deskSidebar();
+  for (const child of host.children) {
+    if (child === deskLayer) continue;
+    if ((strip && child.contains(strip)) || (side && child.contains(side))) return child;
+  }
+  return null;
+}
+
+function deskMount() {
+  if (!deskLayer) return;
+  const lid = deskLid();
+  if (lid) {
+    if (deskLayer.nextElementSibling !== lid) lid.before(deskLayer);
+    deskLayer.style.zIndex = "0";
+    return;
+  }
+  if (deskLayer.parentElement !== document.body) document.body.appendChild(deskLayer);
+  deskLayer.style.zIndex = "";
+}
+
 function deskFit() {
   if (!deskLayer) return;
   const box = deskCanvasBox()?.getBoundingClientRect();
   if (!box || !box.width || !box.height) return;
+  deskMount();
   const floor = taskBar?.isConnected
     ? taskBar.getBoundingClientRect().top
     : window.innerHeight;
@@ -201,7 +226,7 @@ function buildDesk() {
     if (event.target === deskLayer || event.target === grid) deskSelect(null);
   });
   dropDocsInto(deskLayer, () => DOC_DESKTOP, () => {});
-  document.body.appendChild(deskLayer);
+  deskMount();
   const box = deskCanvasBox();
   if (box && window.ResizeObserver) {
     deskRoom?.disconnect();
