@@ -43,6 +43,7 @@ from . import (
     localnodes,
     monitor,
     nodeaudit,
+    paths,
     nodemap,
     optional as optional_groups,
     pause as run_pause,
@@ -67,6 +68,7 @@ from . import (
     stall,
     tdr,
     templatemedia,
+    templatepreviews,
     timing,
     usertheme,
     wallpaper,
@@ -1870,6 +1872,56 @@ def register_routes() -> None:
         return web.json_response({
             "ok": ran["ok"],
             "groups": ran["groups"],
+            "output": ran["output"],
+            "requirements": ran["requirements"],
+            "errors": ran["errors"],
+            "held": ran.get("held", []),
+            "locked": ran.get("locked", []),
+            "later": ran.get("later", ""),
+            "installer": ran.get("installer", ""),
+            "environment": diff,
+            "environment_id": record,
+            "restart_required": bool(diff.get("total")),
+        })
+
+    @PromptServer.instance.routes.get(f"{PREFIX}/template-previews")
+    async def template_previews(_request: web.Request) -> web.Response:
+        """The template media packages ComfyUI asks for that are not installed."""
+        return web.json_response({"ok": True, "install": bool(gates.INSTALL),
+                                  "missing": await asyncio.to_thread(templatepreviews.missing)})
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/template-previews-impact")
+    @_json_body
+    async def template_previews_impact(request: web.Request, body: dict) -> web.Response:
+        """Answer what installing the missing template media packages would change here."""
+        policy = str((body or {}).get("policy") or "")
+        lines = await asyncio.to_thread(templatepreviews.missing)
+
+        async def start() -> tuple[int, dict]:
+            report = await _impact_report(lines, policy)
+            return 200, {"ok": True, "missing": lines, **report}
+
+        return await _impact_answer(("template-previews", tuple(lines), policy), start, {"ok": True})
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/install-template-previews")
+    @_json_body
+    async def install_template_previews(request: web.Request, body: dict) -> web.Response:
+        """Install the template media packages ComfyUI asks for that are not installed."""
+        if not gates.INSTALL:
+            return web.json_response(gates.refuse('install'), status=403)
+        lines = await asyncio.to_thread(templatepreviews.missing)
+        if not lines:
+            return web.json_response({"ok": True, "output": "Nothing to install.", "requirements": [],
+                                      "errors": [], "restart_required": False})
+        policy = installer.install_policy((body or {}).get("policy", "all"))
+        before = await asyncio.to_thread(environment.snapshot)
+        ran = await asyncio.to_thread(installer._pip_install, paths.store("template-previews"), "",
+                                      policy, lines, "template previews")
+        after = await asyncio.to_thread(environment.snapshot)
+        diff = environment.compare(before, after)
+        record = await asyncio.to_thread(environment.record, "template-previews", "template previews", diff)
+        return web.json_response({
+            "ok": ran["ok"],
             "output": ran["output"],
             "requirements": ran["requirements"],
             "errors": ran["errors"],

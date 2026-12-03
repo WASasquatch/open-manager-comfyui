@@ -407,5 +407,19 @@
   "A Pause or live save is removed once no open tab has held its workflow for this many days. A workflow open in a tab keeps its save. 0 removes it at the next check. Clamped to 0-3650.": "Un guardado de Pausa o en vivo se elimina cuando ninguna pestaña abierta ha tenido su flujo de trabajo durante estos días. Un flujo de trabajo abierto en una pestaña conserva su guardado. 0 lo elimina en la siguiente comprobación. Limitado a 0-3650.",
   "Space for run saves (GB)": "Espacio para guardados de ejecución (GB)",
   "Pause and live saves together stay under this. Past it, saves of closed workflows go first, longest closed first, then the least recently run. The running workflow's save and saves from the last 10 minutes stay. 0 is no limit.": "Los guardados de Pausa y en vivo juntos se mantienen por debajo de esto. Al superarlo, primero se van los de flujos de trabajo cerrados, empezando por los que llevan más tiempo cerrados, y luego los ejecutados hace más tiempo. El guardado del flujo de trabajo en ejecución y los de los últimos 10 minutos se quedan. 0 es sin límite.",
-  "Old run saves removed: {count}, {size} freed.": "Guardados de ejecución antiguos eliminados: {count}, {size} liberados."
+  "Old run saves removed: {count}, {size} freed.": "Guardados de ejecución antiguos eliminados: {count}, {size} liberados.",
+  "Offer missing template previews": "Ofrecer las vistas previas de plantillas que faltan",
+  "The template library offers to install the preview packages this install lacks.": "La biblioteca de plantillas ofrece instalar los paquetes de vistas previas que faltan en esta instalación.",
+  "Template previews": "Vistas previas de plantillas",
+  "Previews not installed": "Vistas previas no instaladas",
+  "Install": "Instalar",
+  "Restart": "Reiniciar",
+  "Restart to show previews": "Reiniciar para mostrar las vistas previas",
+  "Cancel": "Cancelar",
+  "Close": "Cerrar",
+  "Requirements": "Requisitos",
+  "What this would change here": "Lo que esto cambiaría aquí",
+  "Installing template previews...": "Instalando vistas previas de plantillas...",
+  "Template previews installed.": "Vistas previas de plantillas instaladas.",
+  "Template previews did not install.": "Las vistas previas de plantillas no se instalaron."
 }

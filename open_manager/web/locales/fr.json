@@ -407,5 +407,19 @@
   "A Pause or live save is removed once no open tab has held its workflow for this many days. A workflow open in a tab keeps its save. 0 removes it at the next check. Clamped to 0-3650.": "Une sauvegarde de Pause ou en continu est supprimée quand aucun onglet ouvert n’a contenu son workflow depuis ce nombre de jours. Un workflow ouvert dans un onglet garde sa sauvegarde. 0 la supprime à la prochaine vérification. Limité à 0-3650.",
   "Space for run saves (GB)": "Espace pour les sauvegardes d’exécution (Go)",
   "Pause and live saves together stay under this. Past it, saves of closed workflows go first, longest closed first, then the least recently run. The running workflow's save and saves from the last 10 minutes stay. 0 is no limit.": "Les sauvegardes de Pause et en continu restent ensemble sous cette taille. Au-delà, celles des workflows fermés partent d’abord, les plus anciennement fermées en premier, puis les moins récemment exécutées. La sauvegarde du workflow en cours et celles des 10 dernières minutes restent. 0 signifie sans limite.",
-  "Old run saves removed: {count}, {size} freed.": "Anciennes sauvegardes d’exécution supprimées : {count}, {size} libérés."
+  "Old run saves removed: {count}, {size} freed.": "Anciennes sauvegardes d’exécution supprimées : {count}, {size} libérés.",
+  "Offer missing template previews": "Proposer les aperçus de modèles manquants",
+  "The template library offers to install the preview packages this install lacks.": "La bibliothèque de modèles propose d'installer les paquets d'aperçus qui manquent à cette installation.",
+  "Template previews": "Aperçus des modèles",
+  "Previews not installed": "Aperçus non installés",
+  "Install": "Installer",
+  "Restart": "Redémarrer",
+  "Restart to show previews": "Redémarrer pour afficher les aperçus",
+  "Cancel": "Annuler",
+  "Close": "Fermer",
+  "Requirements": "Dépendances",
+  "What this would change here": "Ce que cela changerait ici",
+  "Installing template previews...": "Installation des aperçus des modèles...",
+  "Template previews installed.": "Aperçus des modèles installés.",
+  "Template previews did not install.": "Les aperçus des modèles ne se sont pas installés."
 }

@@ -407,5 +407,19 @@
   "A Pause or live save is removed once no open tab has held its workflow for this many days. A workflow open in a tab keeps its save. 0 removes it at the next check. Clamped to 0-3650.": "開いているタブがこの日数のあいだそのワークフローを保持していないと、一時停止または随時保存のデータを削除します。タブで開いているワークフローの保存は残ります。0 にすると次の確認時に削除します。0-3650 の範囲に制限されます。",
   "Space for run saves (GB)": "実行保存に使う容量 (GB)",
   "Pause and live saves together stay under this. Past it, saves of closed workflows go first, longest closed first, then the least recently run. The running workflow's save and saves from the last 10 minutes stay. 0 is no limit.": "一時停止と随時保存のデータを合わせてこの容量以内に保ちます。超えた場合は、閉じたワークフローの保存から閉じた時期が古い順に削除し、次に最後の実行が古いものを削除します。実行中のワークフローの保存と直近 10 分の保存は残ります。0 は無制限です。",
-  "Old run saves removed: {count}, {size} freed.": "古い実行保存を削除しました: {count} 件、{size} を解放。"
+  "Old run saves removed: {count}, {size} freed.": "古い実行保存を削除しました: {count} 件、{size} を解放。",
+  "Offer missing template previews": "不足しているテンプレートのプレビューを提案",
+  "The template library offers to install the preview packages this install lacks.": "このインストールにないプレビューパッケージのインストールをテンプレートライブラリで提案します。",
+  "Template previews": "テンプレートのプレビュー",
+  "Previews not installed": "プレビューが未インストール",
+  "Install": "インストール",
+  "Restart": "再起動",
+  "Restart to show previews": "再起動するとプレビューが表示されます",
+  "Cancel": "キャンセル",
+  "Close": "閉じる",
+  "Requirements": "依存関係",
+  "What this would change here": "ここで変わること",
+  "Installing template previews...": "テンプレートのプレビューをインストール中...",
+  "Template previews installed.": "テンプレートのプレビューをインストールしました。",
+  "Template previews did not install.": "テンプレートのプレビューをインストールできませんでした。"
 }

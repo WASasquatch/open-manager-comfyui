@@ -407,5 +407,19 @@
   "A Pause or live save is removed once no open tab has held its workflow for this many days. A workflow open in a tab keeps its save. 0 removes it at the next check. Clamped to 0-3650.": "当没有任何打开的标签页持有其工作流达到此天数时，暂停或实时保存会被删除。在标签页中打开的工作流会保留其保存。0 表示在下次检查时删除。限制在 0-3650。",
   "Space for run saves (GB)": "运行保存可用空间 (GB)",
   "Pause and live saves together stay under this. Past it, saves of closed workflows go first, longest closed first, then the least recently run. The running workflow's save and saves from the last 10 minutes stay. 0 is no limit.": "暂停与实时保存合计不超过此大小。超出时，先删除已关闭工作流的保存，关闭最久的先删，然后删除最久未运行的。正在运行的工作流的保存以及最近 10 分钟内的保存会保留。0 表示不限制。",
-  "Old run saves removed: {count}, {size} freed.": "已删除旧的运行保存：{count} 个，释放 {size}。"
+  "Old run saves removed: {count}, {size} freed.": "已删除旧的运行保存：{count} 个，释放 {size}。",
+  "Offer missing template previews": "提供缺失的模板预览",
+  "The template library offers to install the preview packages this install lacks.": "模板库会提示安装此安装缺少的预览包。",
+  "Template previews": "模板预览",
+  "Previews not installed": "未安装预览",
+  "Install": "安装",
+  "Restart": "重启",
+  "Restart to show previews": "重启后显示预览",
+  "Cancel": "取消",
+  "Close": "关闭",
+  "Requirements": "依赖项",
+  "What this would change here": "此处将发生的变化",
+  "Installing template previews...": "正在安装模板预览...",
+  "Template previews installed.": "模板预览已安装。",
+  "Template previews did not install.": "模板预览未能安装。"
 }
