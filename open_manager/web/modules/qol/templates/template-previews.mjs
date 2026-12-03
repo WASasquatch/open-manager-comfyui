@@ -3,7 +3,7 @@ import { API } from "../../base.mjs";
 import { t } from "../../i18n.mjs";
 import { el, closeOn, toast } from "../../ui.mjs";
 import { INSTALL_POLICIES, paintImpact, installPolicyDefault, showInstallFailure, offerRestore,
-         restartServer } from "../../installs.mjs";
+         restartServer, remindRestart } from "../../installs.mjs";
 import { canWatchMounts, watchMounts } from "../shared.mjs";
 
 const COMPONENT = "WorkflowTemplateSelectorDialog";
@@ -21,50 +21,34 @@ const CSS = `
 .om-tpl-host > .om-backdrop > .om-dialog { max-width: calc(100% - 32px); max-height: calc(100% - 32px); }
 `;
 
-const SEEN = "om-template-previews-missing";
-
-const SWEEP_LANES = 6;
+const THUMBNAIL = /-\d+\.[a-z0-9]+$/i;
 
 let known = null;
 
 let installed = false;
 
-function markSeen() {
-  try { localStorage.setItem(SEEN, "1"); } catch {}
-}
-
-function seenMissing() {
-  try { return localStorage.getItem(SEEN) === "1"; } catch { return false; }
-}
-
-async function sweep() {
-  if (!seenMissing()) return;
-  const state = await getState();
-  if (state.missing?.length || state.ok !== true) return;
-  let groups;
-  try {
-    groups = await (await fetch(api.fileURL("/templates/index.json"), { cache: "no-store" })).json();
-  } catch {
-    return;
-  }
-  const urls = [];
-  for (const group of Array.isArray(groups) ? groups : []) {
-    if (group?.moduleName && group.moduleName !== "default") continue;
-    for (const template of Array.isArray(group?.templates) ? group.templates : []) {
-      if (!template?.name || !template.mediaSubtype) continue;
-      for (const at of ["1", "2"]) {
-        urls.push(api.fileURL(`/templates/${template.name}-${at}.${template.mediaSubtype}`));
-      }
-    }
-  }
-  const next = async () => {
-    for (let url = urls.pop(); url; url = urls.pop()) {
-      const held = await fetch(url, { cache: "only-if-cached", mode: "same-origin" }).catch(() => null);
-      if (held && !held.ok) await fetch(url, { cache: "reload" }).catch(() => {});
+function freshFailures() {
+  const original = window.fetch;
+  const folder = new URL(api.fileURL("/templates/"), location.href).pathname;
+  const thumbnail = (input) => {
+    if (typeof input !== "string") return false;
+    try {
+      const path = new URL(input, location.href).pathname;
+      return path.startsWith(folder) && THUMBNAIL.test(path);
+    } catch {
+      return false;
     }
   };
-  await Promise.all(Array.from({ length: SWEEP_LANES }, next));
-  try { localStorage.removeItem(SEEN); } catch {}
+  const fetch = function fetch(input, init) {
+    if (init?.cache === "force-cache" && thumbnail(input)) {
+      return original.call(window, input, { ...init, cache: "default" });
+    }
+    return original.call(window, input, init);
+  };
+  window.fetch = fetch;
+  return () => {
+    if (window.fetch === fetch) window.fetch = original;
+  };
 }
 
 async function getState(fresh = false) {
@@ -188,8 +172,9 @@ async function reviewAndInstall() {
   }
   if (result.ok) {
     progress.settle(t("Template previews installed."), "ok", 6000);
-    installed = Boolean(result.restart_required);
-    await getState(true);
+    const state = await getState(true);
+    installed = Boolean(result.requirements?.length) || Boolean(state.pending?.length);
+    if (installed && state.restart !== false) remindRestart();
     return true;
   }
   progress.settle(t("Template previews did not install."), "warn", 9000);
@@ -211,8 +196,9 @@ async function reviewAndInstall() {
 
 function notice(state, root) {
   const box = el("div", "om-tpl-previews");
-  if (installed) {
+  if (installed || state.pending?.length) {
     box.appendChild(el("span", null, t("Restart to show previews")));
+    if (state.restart === false) return box;
     const go = el("button", "om-btn om-go", t("Restart"));
     go.onclick = () => restartServer(go);
     box.appendChild(go);
@@ -237,8 +223,7 @@ async function place(root) {
   if (!(root instanceof HTMLElement)) return;
   const state = await getState();
   root.querySelector(":scope .om-tpl-previews")?.remove();
-  if (!root.isConnected || (!installed && !state.missing?.length)) return;
-  if (state.missing?.length) markSeen();
+  if (!root.isConnected || (!installed && !state.missing?.length && !state.pending?.length)) return;
   const box = notice(state, root);
   const nav = root.querySelector("nav");
   if (nav) {
@@ -263,7 +248,7 @@ export default {
     document.head.appendChild(style);
     track(() => style.remove());
     track(watchMounts(COMPONENT, (instance) => { place(instance.$el); }));
-    sweep().catch(() => {});
+    track(freshFailures());
     track(() => document.querySelectorAll(".om-tpl-previews").forEach((node) => node.remove()));
   },
 };

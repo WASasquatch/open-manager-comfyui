@@ -1887,8 +1887,9 @@ def register_routes() -> None:
     @PromptServer.instance.routes.get(f"{PREFIX}/template-previews")
     async def template_previews(_request: web.Request) -> web.Response:
         """The template media packages ComfyUI asks for that are not installed."""
-        return web.json_response({"ok": True, "install": bool(gates.INSTALL),
-                                  "missing": await asyncio.to_thread(templatepreviews.missing)})
+        return web.json_response({"ok": True, "install": bool(gates.INSTALL), "restart": bool(gates.RESTART),
+                                  "missing": await asyncio.to_thread(templatepreviews.missing),
+                                  "pending": await asyncio.to_thread(templatepreviews.pending)})
 
     @PromptServer.instance.routes.post(f"{PREFIX}/template-previews-impact")
     @_json_body

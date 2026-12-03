@@ -8,7 +8,7 @@ from importlib import metadata
 
 from . import deps
 
-__all__ = ["MEDIA", "missing"]
+__all__ = ["MEDIA", "missing", "pending"]
 
 MEDIA = "comfyui-workflow-templates-media-"
 
@@ -61,3 +61,20 @@ def missing() -> list[str]:
         for name, spec in _through_meta().items():
             wanted.setdefault(name, spec)
     return sorted(f"{name}{spec}" for name, spec in wanted.items() if not _installed(name))
+
+
+def _at_start() -> list[str]:
+    """The lines :func:`missing` gave when the server started."""
+    try:
+        return missing()
+    except Exception:  # noqa: BLE001
+        return []
+
+
+AT_START = _at_start()
+
+
+def pending() -> list[str]:
+    """Template media packages installed since the server started, which ComfyUI serves only after a restart."""
+    now = set(missing())
+    return [line for line in AT_START if line not in now]
