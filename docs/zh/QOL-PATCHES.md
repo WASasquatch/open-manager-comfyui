@@ -58,3 +58,4 @@
 | 节点搜索等待输入停顿 | 开启 | 较慢的搜索在输入停顿后运行 |
 | Use Everywhere 快速查找节点 | 开启 | 在 Nodes 2.0 或 OM Nodes 上使用 Use Everywhere 8 时，它每一帧为每个节点对页面进行的搜索直接从已找到的节点中得出结果，这能在大型工作流上找回它所消耗的大部分帧率。Use Everywhere 停止这种搜索时自行退让。Open Manager 还会针对每个 Use Everywhere 版本提示一次它会拖慢 Nodes 2.0 |
 | 撤销可逐步回退每一次更改 | 开启 | 安装了 Use Everywhere 时，撤销和重做可逐步经过每一次更改。Use Everywhere 以及任何包装了 ComfyUI 图加载器却不传回其返回值的节点包，会让 ComfyUI 将每次撤销视为失败，因此 Ctrl+Z 在一步之后就停止了 |
+| KJNodes 的 Set 节点关闭其 Get 节点 | 静音时 | 静音的 Set 节点不会向其 Get 节点传递任何内容，无论在自身图中还是其下的每个子图中，因此它们连接的可选输入或开关（例如 rgthree 的 Any Switch）会转到下一个分支。*静音或绕过时*对绕过的 Set 也是如此。*从不*保持 KJNodes 原样，Get 仍会传递其 Set 的值 |

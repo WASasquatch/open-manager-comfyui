@@ -421,5 +421,9 @@
   "What this would change here": "此处将发生的变化",
   "Installing template previews...": "正在安装模板预览...",
   "Template previews installed.": "模板预览已安装。",
-  "Template previews did not install.": "模板预览未能安装。"
+  "Template previews did not install.": "模板预览未能安装。",
+  "KJNodes Set nodes switch off their Get nodes": "KJNodes 的 Set 节点关闭其 Get 节点",
+  "A switched off Set node gives its Get nodes nothing, in its own graph and in subgraphs, so the optional input or switch they feed takes the next branch.": "关闭的 Set 节点不会向其 Get 节点传递任何内容，无论在自身图中还是子图中，因此它们连接的可选输入或开关会转到下一个分支。",
+  "When muted": "静音时",
+  "When muted or bypassed": "静音或绕过时"
 }

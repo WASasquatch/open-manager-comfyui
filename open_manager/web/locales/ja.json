@@ -421,5 +421,9 @@
   "What this would change here": "ここで変わること",
   "Installing template previews...": "テンプレートのプレビューをインストール中...",
   "Template previews installed.": "テンプレートのプレビューをインストールしました。",
-  "Template previews did not install.": "テンプレートのプレビューをインストールできませんでした。"
+  "Template previews did not install.": "テンプレートのプレビューをインストールできませんでした。",
+  "KJNodes Set nodes switch off their Get nodes": "KJNodes の Set ノードが Get ノードを無効にする",
+  "A switched off Set node gives its Get nodes nothing, in its own graph and in subgraphs, so the optional input or switch they feed takes the next branch.": "無効になった Set ノードは、自身のグラフでもサブグラフでも Get ノードに何も渡しません。そのため、Get ノードがつながる任意入力やスイッチは次の分岐を使います。",
+  "When muted": "ミュート時",
+  "When muted or bypassed": "ミュートまたはバイパス時"
 }

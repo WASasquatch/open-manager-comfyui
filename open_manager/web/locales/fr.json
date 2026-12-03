@@ -421,5 +421,9 @@
   "What this would change here": "Ce que cela changerait ici",
   "Installing template previews...": "Installation des aperçus des modèles...",
   "Template previews installed.": "Aperçus des modèles installés.",
-  "Template previews did not install.": "Les aperçus des modèles ne se sont pas installés."
+  "Template previews did not install.": "Les aperçus des modèles ne se sont pas installés.",
+  "KJNodes Set nodes switch off their Get nodes": "Les nœuds Set de KJNodes désactivent leurs nœuds Get",
+  "A switched off Set node gives its Get nodes nothing, in its own graph and in subgraphs, so the optional input or switch they feed takes the next branch.": "Un nœud Set désactivé ne transmet rien à ses nœuds Get, dans son propre graphe et dans les sous-graphes, si bien que l’entrée facultative ou le commutateur qu’ils alimentent passe à la branche suivante.",
+  "When muted": "Quand il est mis en sourdine",
+  "When muted or bypassed": "Quand il est mis en sourdine ou contourné"
 }

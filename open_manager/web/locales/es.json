@@ -421,5 +421,9 @@
   "What this would change here": "Lo que esto cambiaría aquí",
   "Installing template previews...": "Instalando vistas previas de plantillas...",
   "Template previews installed.": "Vistas previas de plantillas instaladas.",
-  "Template previews did not install.": "Las vistas previas de plantillas no se instalaron."
+  "Template previews did not install.": "Las vistas previas de plantillas no se instalaron.",
+  "KJNodes Set nodes switch off their Get nodes": "Los nodos Set de KJNodes desactivan sus nodos Get",
+  "A switched off Set node gives its Get nodes nothing, in its own graph and in subgraphs, so the optional input or switch they feed takes the next branch.": "Un nodo Set desactivado no entrega nada a sus nodos Get, en su propio grafo y en los subgrafos, así que la entrada opcional o el interruptor que alimentan pasa a la siguiente rama.",
+  "When muted": "Cuando está silenciado",
+  "When muted or bypassed": "Cuando está silenciado u omitido"
 }
