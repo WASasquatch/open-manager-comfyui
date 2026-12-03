@@ -77,14 +77,15 @@ const PALETTE = [
 
 const NODE_PARTS = {
   node: ".lg-node",
-  selected: ".lg-node:is(.outline-node-component-outline, .outline-foreground)",
-  running: ".lg-node:is(.outline-node-stroke-executing, .outline-primary)",
+  selected: ".lg-node:is(.outline-node-component-outline, .outline-foreground, [data-emphasized])",
+  running: ".lg-node:is(.outline-node-stroke-executing, .outline-primary, [data-executing])",
   collapsed: ".lg-node[data-collapsed]",
-  bypassed: '.lg-node:has(> [data-testid="node-inner-wrapper"][class*="before:bg-bypass"])',
-  muted: '.lg-node:has(> [data-testid="node-inner-wrapper"][class*="before:inset-0"]'
-    + ':not([class*="before:bg-bypass"]))',
-  errored: '.lg-node:has(> [data-testid="node-inner-wrapper"]:is([class*="ring-destructive"], '
-    + '[class*="ring-warning"]))',
+  bypassed: '.lg-node:is([data-mode="bypass"], '
+    + ':has(> [data-testid="node-inner-wrapper"][class*="before:bg-bypass"]))',
+  muted: '.lg-node:is([data-mode="muted"], :has(> [data-testid="node-inner-wrapper"]'
+    + '[class*="before:inset-0"]:not([class*="before:bg-bypass"])))',
+  errored: '.lg-node:is([data-error], :has(> [data-testid="node-inner-wrapper"]'
+    + ':is([class*="ring-destructive"], [class*="ring-warning"])))',
 };
 
 const INNER_PARTS = {
@@ -96,21 +97,23 @@ const INNER_PARTS = {
   slot: ".lg-slot:not(.lg-slot--dot-only)",
   input: ".lg-slot--input:not(.lg-slot--dot-only)",
   output: ".lg-slot--output",
-  "slot-label": ".lg-slot span.truncate",
+  "slot-label": ':is(.lg-slot span.truncate, [data-part="slot-label"])',
   dot: '[data-testid="slot-dot"]',
   widgets: '[data-testid="node-widgets"]',
   widget: '[data-testid="node-widget"]',
-  field: '[data-testid="node-widget"]:has(> .col-span-2 > [data-testid="widget-layout-field-label"], '
+  field: ':is([data-part="widget-field"], [data-part="widget-number"], [data-testid="node-widget"]'
+    + ':has(> .col-span-2 > [data-testid="widget-layout-field-label"], '
     + '> .col-span-2 > .col-span-2 > [data-testid="widget-layout-field-label"], '
-    + '> .col-span-2 > .col-span-2 > .col-span-2 > [data-testid="widget-layout-field-label"])',
+    + '> .col-span-2 > .col-span-2 > .col-span-2 > [data-testid="widget-layout-field-label"]))',
   label: '[data-testid="widget-layout-field-label"]',
-  value: '[data-testid="widget-layout-field-label"] + .min-w-0',
-  stepper: ':is([data-testid="decrement"], [data-testid="increment"])',
+  value: ':is([data-testid="widget-layout-field-label"] + .min-w-0, [data-part="widget-value"])',
+  stepper: ':is([data-testid="decrement"], [data-testid="increment"], [data-part="widget-stepper"])',
   textarea: "textarea",
-  badges: '[data-testid^="node-body-"] > .mt-auto',
-  tabs: '.box-border.isolate > :is([data-testid="advanced-inputs-button"], '
+  badges: ':is([data-testid^="node-body-"] > .mt-auto, .lg-node > .bottom-full)',
+  tabs: ':is(.box-border.isolate > :is([data-testid="advanced-inputs-button"], '
     + '[data-testid="subgraph-enter-button"], '
-    + "button:is(.bg-destructive-background, .bg-destructive, .bg-warning-background, .bg-warning))",
+    + "button:is(.bg-destructive-background, .bg-destructive, .bg-warning-background, .bg-warning)), "
+    + 'button[data-part="node-footer"], [data-part="node-footer"] > button)',
   outline: '[data-testid="node-state-outline-overlay"]',
   resize: "[data-corner]",
   thumbs: ".image-preview > [data-om-thumbs]",

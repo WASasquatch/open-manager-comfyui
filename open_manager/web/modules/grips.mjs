@@ -247,13 +247,14 @@ function applyGrips() {
   app.graph?.setDirtyCanvas(true, true);
 }
 
-function gripMenuItem(node) {
+function gripMenuItem(node, also) {
   if (!gripsOn()) return null;
   const held = gripHeld(node);
   if (!held || !Object.keys(held).length) return null;
   return {
     content: "Reset text box heights",
     callback: () => {
+      also?.(node);
       for (const widget of gripWidgets(node)) gripUnpin(widget);
       gripSave(node);
       app.graph?.setDirtyCanvas(true, true);
@@ -262,6 +263,6 @@ function gripMenuItem(node) {
 }
 
 export {
-  GRIP_BAR, GRIP_INSET, watchGrips, applyGrips, gripMenuItem,
+  GRIP_BAR, GRIP_INSET, GRIP_PROP, watchGrips, applyGrips, gripMenuItem,
   gripsOn, gripWidgets, gripHeld, gripClamp, gripPin, gripUnpin, gripSave,
 };

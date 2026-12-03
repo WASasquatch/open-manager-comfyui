@@ -1,3 +1,4 @@
+import { api } from "../../../../scripts/api.js";
 import { app } from "../../../../scripts/app.js";
 import { selectedNodes } from "../selection.mjs";
 
@@ -35,6 +36,27 @@ function thumbUrl(url) {
   if ((parsed.searchParams.get("filename") || "").toLowerCase().endsWith(".svg")) return url;
   parsed.searchParams.set("preview", THUMB_FORMAT);
   return /^https?:/i.test(url) ? parsed.href : `${parsed.pathname}${parsed.search}`;
+}
+
+function itemUrl(item) {
+  if (!item || typeof item !== "object") return "";
+  for (const key of ["previewUrl", "url"]) {
+    if (typeof item[key] === "string") return item[key];
+  }
+  if (!item.filename) return "";
+  const params = new URLSearchParams({
+    filename: item.filename,
+    type: item.type ?? "",
+    subfolder: item.subfolder ?? "",
+  });
+  return api.apiURL(`/view?${params}`);
+}
+
+function urlsOf(instance) {
+  const props = instance.props || {};
+  if (Array.isArray(props.imageUrls)) return props.imageUrls;
+  if (Array.isArray(props.items)) return props.items.map(itemUrl);
+  return [];
 }
 
 function dotRow(root) {
@@ -140,7 +162,7 @@ function decorate(instance) {
   if (!(root instanceof HTMLElement) || !root.classList.contains(PREVIEW) || !root.closest(".lg-node")) {
     return;
   }
-  const urls = Array.isArray(instance.props?.imageUrls) ? instance.props.imageUrls : [];
+  const urls = urlsOf(instance);
   const panel = root.querySelector(':scope > [role="region"]');
   if (panel) navButtons(panel, urls.length > 1);
   const row = dotRow(root);
@@ -179,7 +201,7 @@ function wrap(instance) {
   instance.render = mine;
 }
 
-function existing() {
+export function instancesOf(name) {
   const found = [];
   const stack = [document.querySelector("#vue-app")?._vnode].filter(Boolean);
   let steps = 0;
@@ -189,7 +211,7 @@ function existing() {
     if (!vnode || typeof vnode !== "object") continue;
     const instance = vnode.component;
     if (instance) {
-      if (instance.type?.__name === COMPONENT) found.push(instance);
+      if (instance.type?.__name === name) found.push(instance);
       if (instance.subTree) stack.push(instance.subTree);
       continue;
     }
@@ -264,7 +286,7 @@ export function startGallery() {
   };
   vue.mixin(mixin);
   vue._context.optionsCache = new WeakMap();
-  for (const instance of existing()) {
+  for (const instance of instancesOf(COMPONENT)) {
     wrap(instance);
     schedule(instance);
   }

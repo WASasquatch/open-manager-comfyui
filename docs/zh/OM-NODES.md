@@ -75,9 +75,9 @@ OM Nodes 开启时添加的节点会立即适应其各行，因此隐藏的高�
 <a id="comfyui-161-and-later"></a>
 ## ComfyUI 1.61 及更高版本
 
-从前端 1.61 起，ComfyUI 根据主题数值确定 Nodes 2.0 的尺寸，并自带一个采用 LiteGraph 尺寸的 Classic 主题。在那里，OM Nodes 不再自行重设节点样式，而是为你正在使用的调色板开启这套经典尺寸：标题高 30，控件高 20，连线接到插槽绘制的位置。
+从前端 1.61 起，ComfyUI 根据主题数值确定 Nodes 2.0 的尺寸。OM Nodes 为你正在使用的调色板把这些数值设为自己的尺寸，并像在 1.60 上一样绘制节点，因此本页所述内容在那里同样适用。
 
-本页其余部分说明的是 1.60 及更早版本上的 OM Nodes。在 1.61 及更高版本上，调整大小、图像和节点菜单都是 ComfyUI 自己的，不会添加 **Fit to content** 和文本框拖柄，也不会应用主题的 `extras.om`。
+文本框的拖柄是 ComfyUI 自己的手柄，按 OM Nodes 拖柄的样式绘制。高度会同时为 OM Nodes 和 ComfyUI 保存在工作流中。装有面板的文本框（例如列表编辑器）会保持你设定的高度并可滚动。
 
 <a id="when-comfyui-changes"></a>
 ## ComfyUI 变化时

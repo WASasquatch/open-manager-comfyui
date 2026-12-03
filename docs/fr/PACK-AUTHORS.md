@@ -114,8 +114,8 @@ Une palette de couleurs ComfyUI plus un bloc `extras` facultatif : en-têtes en 
 catégorie ou classe de nœud, une icône de titre, une image derrière le corps des nœuds, des corps
 transparents, un arrière-plan de graphe, des couleurs d’ombre, une lueur de sélection et un style de
 lien. Pour OM Nodes, des tokens, des parties nommées et du CSS ciblé
-restylent chaque partie d’un nœud. Les packs les livrent, les utilisateurs les ajoutent depuis la
-page du pack.
+restylent chaque partie d’un nœud. Les packs les livrent. Les thèmes d’un pack
+installé sont ajoutés au sélecteur de thèmes ; la page du pack les propose aussi.
 
 ```toml
 [tool.open_manager]

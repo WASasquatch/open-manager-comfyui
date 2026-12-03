@@ -1879,7 +1879,7 @@ async function settingsHealth() {
   return diskHealth;
 }
 
-async function settingsReady() {
+export async function settingsReady() {
   const health = await settingsHealth();
   if (health.present && health.readable === false) {
     console.warn("[Open Manager] settings file present but unreadable to ComfyUI; "

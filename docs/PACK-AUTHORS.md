@@ -108,7 +108,8 @@ the same way.
 A ComfyUI colour palette plus an optional `extras` block: gradient or flat headers per node
 category or class, a title icon, an image behind node bodies, see-through bodies, a graph
 backdrop, shadow colours, a selection glow and a link style. For OM Nodes, tokens, named parts and scoped CSS
-restyle every part of a node. Packs ship them, users add them from the pack page.
+restyle every part of a node. Packs ship them. An installed
+pack's themes are added to the theme picker; the pack page offers them too.
 
 ```toml
 [tool.open_manager]

@@ -360,6 +360,11 @@ function freshState(root) {
   const grid = root.querySelector('[data-testid="node-widgets"]');
   if (grid?.style.gridTemplateRows.includes("auto")) return "skip";
   if (root.querySelector('[data-testid^="node-body-"] :is(img, video, canvas)')) return "skip";
+  if (root.querySelector('[data-part="node-body"] :is(textarea, [data-media-region])')) return "skip";
+  const tall = (Number(window.LiteGraph?.NODE_WIDGET_HEIGHT) || 20) * 1.6 * scale();
+  for (const row of root.querySelectorAll('[data-part="widget-row"]')) {
+    if (row.getBoundingClientRect().height > tall) return "skip";
+  }
   for (const row of root.querySelectorAll('[data-testid="node-widget"]')) {
     const shown = [...row.children].some((part) => !part.classList.contains("z-10")
       && part.firstElementChild && part.offsetHeight > 0);

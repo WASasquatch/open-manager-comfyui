@@ -111,7 +111,7 @@ de la misma manera.
 Una paleta de colores de ComfyUI más un bloque `extras` opcional: cabeceras con degradado o planas por categoría
 o clase de nodo, un icono de título, una imagen detrás del cuerpo de los nodos, cuerpos translúcidos, un fondo
 del grafo, colores de sombra, un brillo de selección y un estilo de enlace. Para OM Nodes, los tokens, las partes con nombre y el CSS con ámbito
-cambian el estilo de cada parte de un nodo. Los paquetes los distribuyen, y los usuarios los añaden desde la página del paquete.
+cambian el estilo de cada parte de un nodo. Los paquetes los distribuyen. Los temas de un paquete instalado se añaden al selector de temas; la página del paquete también los ofrece.
 
 ```toml
 [tool.open_manager]

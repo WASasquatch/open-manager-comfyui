@@ -1,11 +1,13 @@
 const LABEL = '[data-testid="widget-layout-field-label"]';
 
 const SWIPE = ".cursor-ew-resize";
+const NUMBER = '[data-part="widget-number"]';
 
 let live = false;
 
 function swipeFor(label) {
-  const swipe = label.nextElementSibling?.querySelector(SWIPE);
+  const swipe = label.nextElementSibling?.querySelector(SWIPE)
+    || label.closest(NUMBER)?.querySelector(':scope > div[data-part="widget-value"]');
   return swipe && swipe.getClientRects().length ? swipe : null;
 }
 

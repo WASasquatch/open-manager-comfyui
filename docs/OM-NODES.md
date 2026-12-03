@@ -84,14 +84,13 @@ Themes style OM Nodes through `extras.om`: tokens, named parts and scoped CSS. S
 
 ## ComfyUI 1.61 and later
 
-From frontend 1.61, ComfyUI sizes its own Nodes 2.0 from theme values and ships a Classic
-theme at LiteGraph's sizes. There, OM Nodes switches that classic geometry on for whichever
-palette you use, instead of restyling the nodes itself: the title is 30 tall, widgets are 20,
-and links meet the slots where they are drawn.
+From frontend 1.61, ComfyUI sizes Nodes 2.0 from theme values. OM Nodes sets those values to its
+own geometry for whichever palette you use and styles the nodes as on 1.60, so everything on this
+page applies there too.
 
-The rest of this page describes OM Nodes on 1.60 and earlier. On 1.61 and later, resizing,
-images and the node menu are ComfyUI's own, **Fit to content** and the text box grips are not
-added, and a theme's `extras.om` is not applied.
+A text box's grip is ComfyUI's own handle, drawn as OM Nodes' grip. Heights are saved in the
+workflow both for OM Nodes and for ComfyUI. A box that holds a panel, such as a list editor, keeps
+the height you give it and scrolls.
 
 ## When ComfyUI changes
 

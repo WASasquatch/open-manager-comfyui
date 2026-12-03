@@ -2,19 +2,26 @@ import { app } from "../../../scripts/app.js";
 import { refreshExtras } from "../themes.js";
 import { toast } from "./ui.mjs";
 import { SKIN } from "./om-nodes/skin.mjs";
+import { SKIN_161 } from "./om-nodes/skin161.mjs";
 import { mountSheets, syncOmPalette } from "./om-nodes/theme.mjs";
 import {
   fitNodes, fitTargets, fitWhenShown, startResize, stopResize, watchConfigure,
 } from "./om-nodes/resize.mjs";
 import { refreshMenuRow, watchMenu } from "./om-nodes/menu.mjs";
-import { refreshOmGrips, startOmGrips, stopOmGrips } from "./om-nodes/grips.mjs";
+import { refreshOmGrips as refreshRowGrips, startOmGrips, stopOmGrips } from "./om-nodes/grips.mjs";
+import { dropGripHeights, refreshNativeGrips, startNativeGrips, stopNativeGrips } from "./om-nodes/grips161.mjs";
 import { startScrub, stopScrub } from "./om-nodes/scrub.mjs";
 import { startGallery, stopGallery } from "./om-nodes/gallery.mjs";
 import { selectedNodes } from "./selection.mjs";
 import { inOpenNodes } from "./host.mjs";
 import { nativeReady, setNative } from "./om-nodes/native.mjs";
 
-export { refreshOmGrips };
+export { dropGripHeights };
+
+export function refreshOmGrips() {
+  refreshRowGrips();
+  refreshNativeGrips();
+}
 
 const KEY = "openManager.omNodes";
 const RESTORE = "openManager.omNodesRestore";
@@ -114,27 +121,33 @@ function scheduleProbe() {
 function apply() {
   const asked = omNodesOn() && vueOn() && !stoodDown;
   const native = asked && nativeReady();
-  const want = asked && !native;
   const root = document.documentElement;
   setNative(native);
-  if (want) {
-    mountSheets(SKIN);
+  if (asked) {
+    mountSheets(native ? SKIN_161 : SKIN);
     syncOmPalette();
     root.setAttribute("data-om-nodes", "");
     startResize();
-    startOmGrips();
+    if (native) {
+      stopOmGrips();
+      startNativeGrips();
+    } else {
+      stopNativeGrips();
+      startOmGrips();
+    }
     startScrub();
     startGallery();
-    scheduleProbe();
+    if (!native) scheduleProbe();
   } else {
     root.removeAttribute("data-om-nodes");
     stopResize();
     stopOmGrips();
+    stopNativeGrips();
     stopScrub();
     stopGallery();
   }
-  if (want !== showing) {
-    showing = want;
+  if (asked !== showing) {
+    showing = asked;
     try { refreshExtras(); } catch {}
     app.canvas?.setDirty?.(true, true);
   }
@@ -148,11 +161,9 @@ async function switched(on, was) {
     probed = false;
     if (!vueOn()) {
       await write(RESTORE, true);
-      if (!nativeReady()) {
-        mountSheets(SKIN);
-        syncOmPalette();
-        document.documentElement.setAttribute("data-om-nodes", "");
-      }
+      mountSheets(nativeReady() ? SKIN_161 : SKIN);
+      syncOmPalette();
+      document.documentElement.setAttribute("data-om-nodes", "");
       await write(VUE, true);
     } else {
       await write(RESTORE, false);

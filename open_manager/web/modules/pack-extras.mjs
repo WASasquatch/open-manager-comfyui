@@ -8,6 +8,7 @@ import { docResolve, openPackDoc } from "./markdown.mjs";
 import { panelSetting } from "./settings.mjs";
 import { packQuery } from "./registry.mjs";
 import { openWorkflow } from "./workflows.mjs";
+import { settingsReady } from "../themes.js";
 
 const PACK_REF = /^pack:([A-Za-z0-9._-]+(\/[A-Za-z0-9._-]+){0,5})$/;
 const PACK_REF_DEPTH = 6;
@@ -34,6 +35,7 @@ function resolvePackAssets(value, repository, depth = 0) {
 }
 
 const THEME_REFRESH_CAP = 40;
+const THEMES_ADDED = "openManager.packThemesAdded";
 
 function themeIsNewer(candidate, current) {
   const one = Number(candidate);
@@ -43,44 +45,61 @@ function themeIsNewer(candidate, current) {
 }
 
 async function refreshPackThemes() {
+  const none = { updated: [], added: [] };
   let data;
   try {
     const answer = await api.fetchApi(`${API}/theme-updates`);
     data = await answer.json();
-    if (!answer.ok || !data.ok) return [];
+    if (!answer.ok || !data.ok) return none;
   } catch {
-    return [];
+    return none;
   }
   const setting = app.extensionManager?.setting;
   const service = app.extensionManager?.colorPalette;
-  if (!setting) return [];
+  if (!setting) return none;
+  if (!await settingsReady()) return none;
   let store;
+  let seen;
   try {
     store = setting.get("Comfy.CustomColorPalettes") || {};
+    seen = setting.get(THEMES_ADDED);
   } catch {
-    return [];
+    return none;
   }
+  const known = new Set(Array.isArray(seen) ? seen.filter((one) => typeof one === "string") : []);
+  const before = known.size;
   const next = { ...store };
   const updated = [];
+  const added = [];
   for (const entry of (data.themes || []).slice(0, THEME_REFRESH_CAP)) {
     const theme = resolvePackAssets(entry.theme, entry.repo);
     const id = theme?.id;
-    if (!id || !next[id]) continue;
+    if (!id) continue;
+    if (!next[id]) {
+      if (known.has(id)) continue;
+      known.add(id);
+      next[id] = theme;
+      added.push(theme.name || id);
+      continue;
+    }
+    known.add(id);
     if (!themeIsNewer(theme.version, next[id].version)) continue;
     next[id] = theme;
     updated.push(theme.name || id);
   }
-  if (!updated.length) return [];
   try {
-    await setting.set("Comfy.CustomColorPalettes", next);
+    if (updated.length || added.length) {
+      await setting.set("Comfy.CustomColorPalettes", next);
+    }
+    if (known.size !== before) await setting.set(THEMES_ADDED, [...known]);
     const active = service?.getActiveColorPalette?.()?.id;
-    if (active && next[active]) {
+    if (updated.length && active && next[active]) {
       try { await service.loadColorPalette(active); } catch {}
     }
   } catch {
-    return [];
+    return none;
   }
-  return updated;
+  return { updated, added };
 }
 
 const themeNames = new Map();

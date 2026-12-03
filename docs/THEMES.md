@@ -6,15 +6,17 @@ A theme is a ComfyUI colour palette with an optional `extras` block. ComfyUI rea
 ignores `extras`; Open Manager reads both. Copy one of the six in
 [`open_manager/themes/`](../open_manager/themes/) and change the id.
 
-Declare themes in your pack's `pyproject.toml`. They appear on the pack page with an Add button.
+Declare themes in your pack's `pyproject.toml`. An installed pack's themes are added to the theme
+picker when ComfyUI loads; the pack page lists them with an Add button.
 
 ```toml
 [tool.open_manager]
 themes = ["themes/my-theme/my-theme.json"]
 ```
 
-Subdirectories are fine. A theme a user has already added is re-read from the installed
-pack on load, so raising `version` updates their copy without pressing Add again.
+Subdirectories are fine. A theme is added once: remove it from the picker and it stays removed
+until Add is pressed. An added theme is re-read from the installed pack on load, so raising
+`version` updates the copy.
 
 ---
 

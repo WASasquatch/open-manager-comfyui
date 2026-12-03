@@ -97,15 +97,13 @@ Les thèmes stylent OM Nodes via `extras.om` : tokens, parties nommées et CSS c
 <a id="comfyui-161-and-later"></a>
 ## ComfyUI 1.61 et versions suivantes
 
-À partir du frontend 1.61, ComfyUI dimensionne lui-même Nodes 2.0 d’après des valeurs de thème
-et fournit un thème Classic aux dimensions de LiteGraph. Là, OM Nodes active cette géométrie
-classique pour la palette que vous utilisez, au lieu de restyler lui-même les nœuds : le titre
-fait 30 de haut, les widgets 20, et les liens rejoignent les connecteurs là où ils sont dessinés.
+À partir du frontend 1.61, ComfyUI dimensionne Nodes 2.0 d’après des valeurs de thème. OM Nodes
+règle ces valeurs sur sa propre géométrie pour la palette que vous utilisez et dessine les nœuds
+comme sur 1.60 : tout ce qui est décrit sur cette page s’y applique aussi.
 
-Le reste de cette page décrit OM Nodes sur 1.60 et les versions antérieures. Sur 1.61 et les
-versions suivantes, le redimensionnement, les images et le menu du nœud sont ceux de ComfyUI,
-**Fit to content** et les poignées des zones de texte ne sont pas ajoutés, et le `extras.om`
-d’un thème n’est pas appliqué.
+La poignée d’une zone de texte est celle de ComfyUI, dessinée comme la poignée d’OM Nodes. Les
+hauteurs sont enregistrées dans le workflow pour OM Nodes comme pour ComfyUI. Une zone qui contient
+un panneau, comme un éditeur de liste, garde la hauteur que vous lui donnez et défile.
 
 <a id="when-comfyui-changes"></a>
 ## Quand ComfyUI change

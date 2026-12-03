@@ -39,7 +39,7 @@ import { watchLanguage, labelHostSettings } from "./i18n.mjs";
 import { warnUseEverywhere } from "./use-everywhere.mjs";
 import { snapshotCommands, watchSnapshots, applySnapshotSetting } from "./snapshots.mjs";
 import {
-  omNodeCommands, omNodeCreated, omNodeMenuItems, omNodeSettings, refreshOmGrips, startOmNodes,
+  omNodeCommands, omNodeCreated, omNodeMenuItems, omNodeSettings, dropGripHeights, refreshOmGrips, startOmNodes,
 } from "./om-nodes.mjs";
 import { noodleSettings, startNoodles } from "./noodles.mjs";
 import { startNodesTab, syncNodesTab } from "./nodes-tab.mjs";
@@ -59,6 +59,13 @@ watchNodeOrigins();
 app.registerExtension({
   name: "openmanager.browser",
   settings: [
+    {
+      id: "openManager.packThemesAdded",
+      name: "Pack themes added",
+      category: ["Open Manager", "Internal", "packThemesAdded"],
+      type: "hidden",
+      defaultValue: [],
+    },
     {
       id: "openManager.linkModeRepair",
       name: "Link render mode repair",
@@ -1207,7 +1214,7 @@ app.registerExtension({
         callback: () => addModelUrlToNode(node),
       });
     }
-    const reset = gripMenuItem(node);
+    const reset = gripMenuItem(node, dropGripHeights);
     if (reset) {
       if (!items.length) items.push(null);
       items.push(reset);
@@ -1277,14 +1284,14 @@ app.registerExtension({
     labelOwnCommands([presetCommand, alignCommand]);
     warnUseEverywhere();
     watchSnapshots();
-    registerThemes().catch(() => {});
+    const themesHeld = registerThemes().catch(() => {});
     watchThemeExtras();
     startOmNodes();
     startNoodles();
-    refreshPackThemes().then((updated) => {
-      if (!updated.length) return;
-      toast(`Updated ${updated.length === 1 ? updated[0] : `${updated.length} themes`} `
-        + "from the installed pack.", { kind: "ok" });
+    themesHeld.then(() => refreshPackThemes()).then(({ updated, added }) => {
+      const named = (list) => (list.length === 1 ? list[0] : `${list.length} themes`);
+      if (added.length) toast(`Added ${named(added)} from installed packs.`, { kind: "ok" });
+      if (updated.length) toast(`Updated ${named(updated)} from installed packs.`, { kind: "ok" });
     }).catch(() => {});
     repairLinkMode().then((fixed) => {
       if (!fixed) return;

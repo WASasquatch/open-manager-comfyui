@@ -6,16 +6,18 @@ Un tema es una paleta de colores de ComfyUI con un bloque `extras` opcional. Com
 e ignora `extras`; Open Manager lee ambos. Copia uno de los seis de
 [`open_manager/themes/`](../../open_manager/themes/) y cambia el id.
 
-Declara los temas en el `pyproject.toml` de tu paquete. Aparecen en la página del paquete con un
-botón Add (añadir).
+Declara los temas en el `pyproject.toml` de tu paquete. Los temas de un paquete instalado se
+añaden al selector de temas cuando carga ComfyUI; la página del paquete los lista con un botón
+Add.
 
 ```toml
 [tool.open_manager]
 themes = ["themes/my-theme/my-theme.json"]
 ```
 
-Se admiten subdirectorios. Un tema que un usuario ya ha añadido se vuelve a leer del paquete
-instalado al cargar, así que subir `version` actualiza su copia sin volver a pulsar Add.
+Se admiten subdirectorios. Un tema se añade una sola vez: si lo quitas del selector, sigue quitado
+hasta que pulses Add. Un tema añadido se vuelve a leer del paquete instalado al cargar, así que
+subir `version` actualiza la copia.
 
 ---
 

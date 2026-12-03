@@ -4,14 +4,14 @@
 
 主题是一个带有可选 `extras` 块的 ComfyUI 色彩主题。ComfyUI 读取 `colors` 并忽略 `extras`；Open Manager 两者都读取。复制 [`open_manager/themes/`](../../open_manager/themes/) 中六个主题之一，并修改 id。
 
-在你的节点包的 `pyproject.toml` 中声明主题。它们会出现在节点包页面上，并带有 Add（添加）按钮。
+在你的节点包的 `pyproject.toml` 中声明主题。已安装节点包的主题会在 ComfyUI 加载时添加到主题选择器；节点包页面也会列出它们，并带有 Add（添加）按钮。
 
 ```toml
 [tool.open_manager]
 themes = ["themes/my-theme/my-theme.json"]
 ```
 
-可以使用子目录。用户已添加的主题会在加载时从已安装的节点包重新读取，因此提高 `version` 即可更新他们的副本，无需再次点击 Add。
+可以使用子目录。主题只会添加一次：从选择器中移除后，在点击 Add 之前不会再出现。已添加的主题会在加载时从已安装的节点包重新读取，因此提高 `version` 即可更新副本。
 
 ---
 
