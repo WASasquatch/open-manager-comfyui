@@ -17,7 +17,8 @@ const CSS = `
 .om-tpl-previews span { flex: 1; min-width: 0; }
 .om-tpl-previews.om-tpl-float { position: absolute; left: 16px; bottom: 16px; margin: 0; z-index: 5;
   background: var(--comfy-menu-bg, #222); }
-body.om-tpl-lift .om-backdrop { z-index: var(--om-tpl-lift) !important; }
+.om-tpl-host > .om-backdrop { position: absolute; inset: 0; z-index: 60; pointer-events: auto; }
+.om-tpl-host > .om-backdrop > .om-dialog { max-width: calc(100% - 32px); max-height: calc(100% - 32px); }
 `;
 
 const SEEN = "om-template-previews-missing";
@@ -141,37 +142,37 @@ function review() {
   });
 }
 
-function hostLayer(root) {
-  let top = 0;
-  for (let node = root; node && node !== document.body; node = node.parentElement) {
-    const z = Number.parseInt(getComputedStyle(node).zIndex, 10);
-    if (Number.isFinite(z)) top = Math.max(top, z);
-  }
-  return top;
-}
-
-function liftAbove(root) {
-  const probe = el("div", "om-backdrop");
-  probe.style.display = "none";
-  document.body.appendChild(probe);
-  const own = Number.parseInt(getComputedStyle(probe).zIndex, 10) || 0;
-  probe.remove();
-  const need = hostLayer(root) + 1;
-  if (need <= own) return () => {};
-  document.body.style.setProperty("--om-tpl-lift", String(need));
-  document.body.classList.add("om-tpl-lift");
+function hostInside(root) {
+  root.classList.add("om-tpl-host");
+  const move = (node) => {
+    if (node instanceof HTMLElement && node.classList.contains("om-backdrop")) root.appendChild(node);
+  };
+  const watch = new MutationObserver((records) => {
+    for (const record of records) record.addedNodes.forEach(move);
+  });
+  watch.observe(document.body, { childList: true });
+  const onKey = (event) => {
+    if (event.key !== "Escape") return;
+    const top = [...root.querySelectorAll(":scope > .om-backdrop")].pop();
+    if (!top) return;
+    event.stopPropagation();
+    event.preventDefault();
+    top.querySelector(".om-x")?.click();
+  };
+  window.addEventListener("keydown", onKey, true);
   return () => {
-    document.body.classList.remove("om-tpl-lift");
-    document.body.style.removeProperty("--om-tpl-lift");
+    watch.disconnect();
+    window.removeEventListener("keydown", onKey, true);
+    root.classList.remove("om-tpl-host");
   };
 }
 
 async function install(root) {
-  const drop = liftAbove(root);
+  const leave = hostInside(root);
   try {
     return await reviewAndInstall();
   } finally {
-    drop();
+    leave();
   }
 }
 
