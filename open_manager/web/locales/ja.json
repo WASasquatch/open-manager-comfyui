@@ -82,6 +82,8 @@
   "Hidden links between the selected nodes and the nodes they connect to are drawn while the nodes are selected.": "選択したノードとその接続先ノードの間の非表示リンクを、選択中は描画します。",
   "Hidden links as nubs": "非表示リンクを突起で表示",
   "A hidden link shows a small nub on each node's edge. Its type label appears on hover.": "非表示リンクは各ノードの端に小さな突起を表示します。タイプラベルはホバー時に表示されます。",
+  "Right-click menu for selected links": "選択したリンクの右クリックメニュー",
+  "With links selected, right-clicking the canvas, a group or a link keeps them selected, and the menu offers Hide Selected Links and Delete Selected Links.": "リンクを選択した状態でキャンバス、グループ、リンクを右クリックしても選択は保たれ、メニューに「選択したリンクを非表示」と「選択したリンクを削除」が表示されます。",
   "Node error and Enter buttons in the title bar": "ノードのエラーボタンとサブグラフに入るボタンをタイトルバーに",
   "On Nodes 2.0, the Error, Issues, Enter subgraph and advanced inputs buttons sit in the node's title bar in place of tabs hanging below the node.": "Nodes 2.0 で、エラー、問題、サブグラフに入る、詳細入力のボタンを、ノードの下に垂れ下がるタブの代わりにノードのタイトルバーに配置します。",
   "Previews hold still at the canvas edge": "キャンバス端でプレビューを静止",

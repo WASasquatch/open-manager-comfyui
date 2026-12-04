@@ -80,6 +80,8 @@
   "Hidden links between the selected nodes and the nodes they connect to are drawn while the nodes are selected.": "Los enlaces ocultos entre los nodos seleccionados y los nodos a los que se conectan se dibujan mientras los nodos están seleccionados.",
   "Hidden links as nubs": "Enlaces ocultos como salientes",
   "A hidden link shows a small nub on each node's edge. Its type label appears on hover.": "Un enlace oculto muestra un pequeño saliente en el borde de cada nodo. Su etiqueta de tipo aparece al pasar el cursor.",
+  "Right-click menu for selected links": "Menú contextual de enlaces seleccionados",
+  "With links selected, right-clicking the canvas, a group or a link keeps them selected, and the menu offers Hide Selected Links and Delete Selected Links.": "Con enlaces seleccionados, hacer clic derecho en el lienzo, un grupo o un enlace los mantiene seleccionados, y el menú ofrece Ocultar enlaces seleccionados y Eliminar enlaces seleccionados.",
   "Node error and Enter buttons in the title bar": "Botones de error y Entrar del nodo en la barra de título",
   "On Nodes 2.0, the Error, Issues, Enter subgraph and advanced inputs buttons sit in the node's title bar in place of tabs hanging below the node.": "En Nodes 2.0, los botones Error, Problemas, Entrar en subgrafo y entradas avanzadas se sitúan en la barra de título del nodo en lugar de pestañas colgando bajo el nodo.",
   "Previews hold still at the canvas edge": "Las vistas previas se quedan quietas en el borde del lienzo",

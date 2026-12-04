@@ -80,6 +80,8 @@
   "Hidden links between the selected nodes and the nodes they connect to are drawn while the nodes are selected.": "节点处于选中状态时，绘制选中节点与其相连节点之间的隐藏连线。",
   "Hidden links as nubs": "隐藏连线显示为凸点",
   "A hidden link shows a small nub on each node's edge. Its type label appears on hover.": "隐藏的连线在每个节点边缘显示一个小凸点。悬停时显示其类型标签。",
+  "Right-click menu for selected links": "选中连线的右键菜单",
+  "With links selected, right-clicking the canvas, a group or a link keeps them selected, and the menu offers Hide Selected Links and Delete Selected Links.": "选中连线后，右键单击画布、组或连线时连线保持选中，菜单中提供“隐藏选中的连线”和“删除选中的连线”。",
   "Node error and Enter buttons in the title bar": "节点错误和进入按钮位于标题栏",
   "On Nodes 2.0, the Error, Issues, Enter subgraph and advanced inputs buttons sit in the node's title bar in place of tabs hanging below the node.": "在 Nodes 2.0 上，“错误”、“问题”、“进入子图”和高级输入按钮位于节点标题栏中，而不是作为标签悬挂在节点下方。",
   "Previews hold still at the canvas edge": "预览在画布边缘保持稳定",

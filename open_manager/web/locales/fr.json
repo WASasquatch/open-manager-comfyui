@@ -76,6 +76,8 @@
   "Hidden links between the selected nodes and the nodes they connect to are drawn while the nodes are selected.": "Les liens masqués entre les nœuds sélectionnés et les nœuds auxquels ils sont connectés sont dessinés tant que les nœuds sont sélectionnés.",
   "Hidden links as nubs": "Liens masqués en amorces",
   "A hidden link shows a small nub on each node's edge. Its type label appears on hover.": "Un lien masqué affiche une petite amorce sur le bord de chaque nœud. Son libellé de type apparaît au survol.",
+  "Right-click menu for selected links": "Menu contextuel des liens sélectionnés",
+  "With links selected, right-clicking the canvas, a group or a link keeps them selected, and the menu offers Hide Selected Links and Delete Selected Links.": "Avec des liens sélectionnés, un clic droit sur le canevas, un groupe ou un lien les garde sélectionnés, et le menu propose Masquer les liens sélectionnés et Supprimer les liens sélectionnés.",
   "Node error and Enter buttons in the title bar": "Boutons d’erreur et d’entrée du nœud dans la barre de titre",
   "On Nodes 2.0, the Error, Issues, Enter subgraph and advanced inputs buttons sit in the node's title bar in place of tabs hanging below the node.": "Sous Nodes 2.0, les boutons Erreur, Problèmes, Entrer dans le sous-graphe et entrées avancées se placent dans la barre de titre du nœud au lieu d’onglets pendant sous le nœud.",
   "Previews hold still at the canvas edge": "Les aperçus restent stables au bord du canevas",
