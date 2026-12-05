@@ -1,6 +1,7 @@
 import { app } from "../../../../scripts/app.js";
 import { panelSetting } from "../settings.mjs";
 import { selectedNodes } from "../selection.mjs";
+import { instancesOf } from "./gallery.mjs";
 
 const EDGE_BAND = 8;
 const CORNER_SPAN = 15;
@@ -29,6 +30,9 @@ function blocked(target, event) {
   return dx * dx + dy * dy <= reach * reach;
 }
 
+const NODE_COMPONENT = "LGraphNode";
+
+const layouts = new WeakMap();
 const configured = new WeakSet();
 const fresh = new Map();
 
@@ -99,6 +103,45 @@ function minWidth(node) {
   return Math.max(Number(window.LiteGraph?.NODE_MIN_WIDTH) || 50, computed);
 }
 
+function bodyLayout(value) {
+  return !!value && value.rows instanceof Map && typeof value.slack === "number"
+    && typeof value.minBodyHeight === "number";
+}
+
+function layoutRef(instance) {
+  for (const effect of instance.scope?.effects || []) {
+    for (let link = effect.deps; link; link = link.nextDep) {
+      const ref = link.dep?.computed;
+      if (!ref) continue;
+      let value;
+      try { value = ref.value; } catch { continue; }
+      if (bodyLayout(value)) return ref;
+    }
+  }
+  return null;
+}
+
+function layoutOf(root) {
+  const held = layouts.get(root);
+  if (held && !held.instance?.isUnmounted) return held.ref;
+  let instance = null;
+  try {
+    instance = instancesOf(NODE_COMPONENT).find((one) => one.subTree?.el === root) || null;
+  } catch {}
+  const ref = instance ? layoutRef(instance) : null;
+  layouts.set(root, { instance, ref });
+  return ref;
+}
+
+function slackOf(root) {
+  try {
+    const value = layoutOf(root)?.value;
+    return bodyLayout(value) && value.slack > 0 ? value.slack : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function contentHeight(root, width) {
   const style = root.style;
   const keptWidth = style.getPropertyValue("--node-width");
@@ -110,7 +153,7 @@ export function contentHeight(root, width) {
   else style.removeProperty("--node-height");
   if (keptWidth) style.setProperty("--node-width", keptWidth);
   else style.removeProperty("--node-width");
-  return Math.max(0, height - titleHeight());
+  return Math.max(0, height - titleHeight() - slackOf(root));
 }
 
 function edgeAt(root, event) {
