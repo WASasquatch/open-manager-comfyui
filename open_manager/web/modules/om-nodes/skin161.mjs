@@ -49,6 +49,7 @@ const GALLERY = between(`${ROOT} :where(.lg-node .image-preview) > [data-om-thum
   `${ROOT} .lg-node [data-testid^="node-body-"] > .mt-auto {`);
 const GRIP = `${ROOT}[data-om-grips] .lg-node [data-testid="node-widget"]:has(textarea) > [data-testid="growable-region-handle"]`;
 const GRIP_HOVER = `${ROOT}[data-om-grips] .lg-node:hover [data-testid="node-widget"]:has(textarea) > [data-testid="growable-region-handle"]`;
+const GRIP_BOX = `${ROOT}[data-om-grips] .lg-node [data-testid="node-widget"]:has(textarea):has(> [data-testid="growable-region-handle"]) > .grid`;
 
 export const SKIN_161 = `
 ${DEFAULTS}
@@ -576,8 +577,18 @@ ${NODE} ${BUTTON} {
 ${NODE} ${BUTTON}:hover {
   background: ${HOVER};
 }
+${GRIP_BOX} {
+  margin-bottom: 4px;
+}
+${GRIP_BOX} ${AREA} {
+  min-height: 0 !important;
+}
+${GRIP_BOX} ${AREA} > textarea {
+  padding-bottom: 4px;
+}
 ${GRIP} {
   left: 10px;
+  bottom: -4px;
   cursor: ns-resize;
 }
 ${GRIP} > div {

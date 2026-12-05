@@ -34,6 +34,7 @@ const LIST_CELLS = ["right", "bottom"].map((way) => `linear-gradient(to ${way}, 
 const BUTTONS = SPAN.slice(0, 2).map((path) => `${ROW} ${path}.flex-col.gap-1 > button`).join(",\n");
 const LEGACIES = SPAN.slice(0, 2).map((path) => `${ROW} ${path}${LEGACY}`).join(",\n");
 const TEXTAREAS = SPAN.slice(0, 2).map((path) => `${ROW} ${path}`);
+const GRIP_BOX = `${ROOT}[data-om-grips] .lg-node .lg-node-widgets [data-testid="node-widget"] div:has(> div > textarea):not(:has(> .widget-text-preview))`;
 const OTHER = `${ROW}:not(:has(${HAS_LABEL})):not(:has(${HAS_BUTTON})):not(:has(${HAS_LEGACY})) > .col-span-2`;
 const BYPASSED = `${NODE}:has(> ${WRAP}[class*="before:bg-bypass"])`;
 const MUTED = `${NODE}:has(> ${WRAP}[class*="before:inset-0"]:not([class*="before:bg-bypass"]))`;
@@ -729,11 +730,17 @@ ${each(TEXTAREAS, " > label:has(+ textarea)")} {
 ${each(TEXTAREAS, " > label:has(+ textarea:not(:placeholder-shown))")} {
   display: none;
 }
+${GRIP_BOX} {
+  margin-bottom: 4px;
+}
+${GRIP_BOX} > div > textarea {
+  padding-bottom: 4px;
+}
 ${NODE} .om-row-grip {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -6px;
+  bottom: -8px;
   height: 8px;
   cursor: ns-resize;
   touch-action: none;

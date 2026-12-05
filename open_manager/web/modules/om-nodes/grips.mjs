@@ -7,6 +7,7 @@ const SECTION = "grid-rows-subgrid";
 const GRIP = "om-row-grip";
 const MARK = "data-om-rows";
 const RIGID = "data-om-rigid";
+const ON = "data-om-grips";
 
 const grids = new WeakMap();
 const floors = new WeakMap();
@@ -292,8 +293,13 @@ function clear() {
   hoveredRoot = null;
 }
 
+function mark() {
+  document.documentElement.toggleAttribute(ON, live && gripsOn());
+}
+
 export function refreshOmGrips() {
   if (!live) return;
+  mark();
   if (!gripsOn()) {
     clear();
     return;
@@ -308,6 +314,7 @@ export function startOmGrips() {
   document.addEventListener("pointerover", onOver, { capture: true, passive: true });
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("dblclick", onDouble, true);
+  mark();
   tick();
 }
 
@@ -319,4 +326,5 @@ export function stopOmGrips() {
   document.removeEventListener("pointerdown", onDown, true);
   document.removeEventListener("dblclick", onDouble, true);
   clear();
+  mark();
 }
