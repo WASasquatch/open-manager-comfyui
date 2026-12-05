@@ -11,6 +11,9 @@ Actívalo desde **OM Nodes** en **Nodes 2.0** del menú de ComfyUI, o en
 **Open Manager → Nodos**. Activa Nodes 2.0. Desactivarlo vuelve a desactivar Nodes 2.0 si
 fue OM Nodes lo que lo activó. Desactivar Nodes 2.0 desactiva OM Nodes.
 
+OM Nodes es un aspecto. [Redimensionar](#resizing), [ajustar al contenido](#fit-to-content) y los
+[widgets de número](#number-widgets) funcionan en cada nodo de Nodes 2.0, con OM Nodes activado o no.
+
 <a id="classic-geometry"></a>
 ## Geometría clásica
 
@@ -23,7 +26,6 @@ fue OM Nodes lo que lo activó. Desactivar Nodes 2.0 desactiva OM Nodes.
 | Widgets de texto y de archivo | 20 | 32 | 20 |
 | Etiqueta del widget | dentro del widget | su propia columna | dentro del widget |
 | Un valor demasiado largo para su widget | la etiqueta cede, y después el valor se corta | el valor se corta | la etiqueta cede, y después el valor se corta |
-| Arrastrar un número | en cualquier parte del widget | sobre su valor | en cualquier parte del widget, etiqueta incluida |
 | Nodo más estrecho | el mínimo propio del nodo | 225 | el mínimo propio del nodo |
 | Entradas avanzadas, Entrar en subgrafo | nada | una pestaña de 44 px bajo el nodo | un icono en la barra de título |
 | Insignias de ID de nodo y de fuente | encima del título | una fila dentro del nodo | encima del título |
@@ -43,7 +45,7 @@ valores de LiteGraph, así que un tema que los define para el clásico también 
 | Bordes izquierdo, derecho e inferior | Una dimensión, con *Redimensionar los nodos desde sus bordes laterales e inferior* activado |
 | Varios nodos seleccionados | El mismo cambio para cada uno, con *Redimensionar juntos todos los nodos seleccionados* activado |
 | Shift, o ajustar a la cuadrícula | Se ajusta al tamaño de la cuadrícula |
-| Tamaño mínimo | El ancho mínimo clásico del nodo, y la altura que necesitan sus filas |
+| Tamaño mínimo | El ancho mínimo del nodo, y la altura que necesitan sus filas |
 | Cuadros de texto | Un asa bajo cada cuadro define la altura de ese cuadro, con *Arrastrar los cuadros de texto multilínea para dimensionarlos* activado |
 
 Arrastrar el punto de una ranura sigue iniciando un enlace. Cada redimensionado es un solo paso de deshacer.
@@ -51,17 +53,23 @@ Arrastrar el punto de una ranura sigue iniciando un enlace. Cada redimensionado 
 Un cuadro de texto que has dimensionado conserva su altura cuando el nodo crece; los cuadros que no has dimensionado se reparten
 lo que queda. Cuando todos los cuadros de un nodo están dimensionados, el nodo solo crece desde un asa. Haz doble clic en un
 asa, o usa **Reset text box heights** (Restablecer alturas de los cuadros de texto) en el menú del nodo, para liberar un cuadro. Las alturas se guardan
-en el flujo de trabajo y son las mismas en los nodos clásicos.
+en el flujo de trabajo y son las mismas en los nodos clásicos, Nodes 2.0 y OM Nodes. Un nodo abierto con una altura
+demasiado baja para sus cuadros dimensionados crece hasta contenerlos.
 
 <a id="fit-to-content"></a>
 ## Ajustar al contenido
 
 **Fit to content** (Ajustar al contenido) en el menú de un nodo ajusta el nodo, o cada nodo seleccionado, a su ancho mínimo
-clásico y la altura que necesitan sus filas. El comando `Open Manager: fit selected nodes to content`
+y la altura que necesitan sus filas. El comando `Open Manager: fit selected nodes to content`
 hace lo mismo.
 
-Un nodo añadido mientras OM Nodes está activado ajusta sus filas al instante, así que las entradas avanzadas ocultas no dejan
+Un nodo añadido mientras Nodes 2.0 está activado ajusta sus filas al instante, así que las entradas avanzadas ocultas no dejan
 espacio vacío. Los nodos cargados desde un flujo de trabajo o pegados conservan su tamaño guardado.
+
+<a id="number-widgets"></a>
+## Widgets de número
+
+Arrastrar en cualquier parte de un widget de número, etiqueta incluida, cambia el valor, como en los nodos clásicos.
 
 <a id="images"></a>
 ## Imágenes
@@ -94,8 +102,9 @@ Desde el frontend 1.61, ComfyUI dimensiona Nodes 2.0 a partir de valores del tem
 esos valores a su propia geometría para la paleta que uses y dibuja los nodos como en 1.60, así
 que todo lo descrito en esta página también se aplica allí.
 
-El tirador de un cuadro de texto es el de ComfyUI, dibujado como el tirador de OM Nodes. Las
-alturas se guardan en el workflow tanto para OM Nodes como para ComfyUI. Un cuadro que contiene un
+El tirador de un cuadro de texto es el de ComfyUI, dibujado como el tirador de OM Nodes cuando
+OM Nodes está activado. Las alturas se guardan en el workflow tanto para Open Manager como para
+ComfyUI. Un cuadro que contiene un
 panel, como un editor de listas, conserva la altura que le des y se desplaza.
 
 <a id="when-comfyui-changes"></a>

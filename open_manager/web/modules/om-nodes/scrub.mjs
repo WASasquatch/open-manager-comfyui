@@ -12,9 +12,7 @@ function swipeFor(label) {
 }
 
 function onDown(event) {
-  if (event.button !== 0 || !event.isTrusted || !document.documentElement.hasAttribute("data-om-nodes")) {
-    return;
-  }
+  if (event.button !== 0 || !event.isTrusted || !live) return;
   const label = event.target instanceof Element ? event.target.closest(LABEL) : null;
   if (!label?.closest(".lg-node")) return;
   const swipe = swipeFor(label);

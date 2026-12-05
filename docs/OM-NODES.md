@@ -11,6 +11,9 @@ Switch it on from **OM Nodes** under **Nodes 2.0** in the ComfyUI menu, or under
 **Open Manager → Nodes**. It turns Nodes 2.0 on. Switching it off turns Nodes 2.0 back off if
 OM Nodes was what turned it on. Switching Nodes 2.0 off switches OM Nodes off.
 
+OM Nodes is a look. [Resizing](#resizing), [fit to content](#fit-to-content) and
+[number widgets](#number-widgets) work on every Nodes 2.0 node, with OM Nodes on or off.
+
 ## Classic geometry
 
 | | Classic | Nodes 2.0 | OM Nodes |
@@ -22,7 +25,6 @@ OM Nodes was what turned it on. Switching Nodes 2.0 off switches OM Nodes off.
 | Text and file widgets | 20 | 32 | 20 |
 | Widget label | inside the widget | its own column | inside the widget |
 | A value too long for its widget | the label gives way, then the value is cut | the value is cut | the label gives way, then the value is cut |
-| Dragging a number | anywhere on the widget | on its value | anywhere on the widget, label included |
 | Narrowest node | the node's own minimum | 225 | the node's own minimum |
 | Advanced inputs, Enter subgraph | none | a 44 px tab under the node | an icon in the title bar |
 | Node ID and source badges | above the title | a row inside the node | above the title |
@@ -41,7 +43,7 @@ values, so a theme that sets them for classic sets them here too.
 | Left, right and bottom edges | One dimension, with *Resize nodes from their side and bottom edges* on |
 | Several selected nodes | The same change for each, with *Resize every selected node together* on |
 | Shift, or snap to grid | Snaps to the grid size |
-| Smallest size | The node's classic minimum width, and the height its rows need |
+| Smallest size | The node's minimum width, and the height its rows need |
 | Text boxes | A grip under each box sets that box's height, with *Drag multiline text boxes to size them* on |
 
 A drag on a slot's dot still starts a link. Each resize is one undo step.
@@ -49,16 +51,21 @@ A drag on a slot's dot still starts a link. Each resize is one undo step.
 A text box you have sized keeps its height when the node grows; boxes you have not sized share
 what is left. When every box on a node is sized, the node grows only from a grip. Double-click a
 grip, or use **Reset text box heights** in the node's menu, to give a box back. Heights are saved
-in the workflow and are the same in classic nodes.
+in the workflow and are the same in classic nodes, Nodes 2.0 and OM Nodes. A node opened at a
+height too short for its sized boxes grows to fit them.
 
 ## Fit to content
 
-**Fit to content** in a node's menu sets the node, or every selected node, to its classic
-minimum width and the height its rows need. The `Open Manager: fit selected nodes to content`
-command does the same.
+**Fit to content** in a node's menu sets the node, or every selected node, to its minimum width
+and the height its rows need. The `Open Manager: fit selected nodes to content` command does the
+same.
 
-A node added while OM Nodes is on fits its rows at once, so hidden advanced inputs leave no
+A node added while Nodes 2.0 is on fits its rows at once, so hidden advanced inputs leave no
 empty space. Nodes loaded from a workflow or pasted keep their saved size.
+
+## Number widgets
+
+A drag anywhere on a number widget, its label included, changes the value, as in classic nodes.
 
 ## Images
 
@@ -88,8 +95,8 @@ From frontend 1.61, ComfyUI sizes Nodes 2.0 from theme values. OM Nodes sets tho
 own geometry for whichever palette you use and styles the nodes as on 1.60, so everything on this
 page applies there too.
 
-A text box's grip is ComfyUI's own handle, drawn as OM Nodes' grip. Heights are saved in the
-workflow both for OM Nodes and for ComfyUI. A box that holds a panel, such as a list editor, keeps
+A text box's grip is ComfyUI's own handle, drawn as OM Nodes' grip when OM Nodes is on. Heights
+are saved in the workflow both for Open Manager and for ComfyUI. A box that holds a panel, such as a list editor, keeps
 the height you give it and scrolls.
 
 ## When ComfyUI changes

@@ -32,6 +32,9 @@ const PROBE_TRIES = 240;
 
 let started = false;
 let showing = false;
+let behaving = false;
+let nativeTimer = 0;
+let nativeTries = 0;
 let stoodDown = "";
 let probeTimer = 0;
 let probeTries = 0;
@@ -118,15 +121,31 @@ function scheduleProbe() {
   probeTimer = setTimeout(checkLayout, PROBE_EVERY);
 }
 
+function checkNative() {
+  nativeTimer = 0;
+  if (!behaving) return;
+  if (nativeReady()) {
+    apply();
+    return;
+  }
+  nativeTries += 1;
+  if (nativeTries < PROBE_TRIES) nativeTimer = setTimeout(checkNative, PROBE_EVERY);
+}
+
+function watchNative() {
+  if (nativeTimer) return;
+  nativeTries = 0;
+  nativeTimer = setTimeout(checkNative, PROBE_EVERY);
+}
+
 function apply() {
-  const asked = omNodesOn() && vueOn() && !stoodDown;
-  const native = asked && nativeReady();
+  const vue = vueOn();
+  const asked = omNodesOn() && vue && !stoodDown;
+  const native = vue && nativeReady();
   const root = document.documentElement;
-  setNative(native);
-  if (asked) {
-    mountSheets(native ? SKIN_161 : SKIN);
-    syncOmPalette();
-    root.setAttribute("data-om-nodes", "");
+  setNative(asked && native);
+  behaving = vue;
+  if (vue) {
     startResize();
     if (native) {
       stopOmGrips();
@@ -134,16 +153,23 @@ function apply() {
     } else {
       stopNativeGrips();
       startOmGrips();
+      watchNative();
     }
     startScrub();
-    startGallery();
-    if (!native) scheduleProbe();
   } else {
-    root.removeAttribute("data-om-nodes");
     stopResize();
     stopOmGrips();
     stopNativeGrips();
     stopScrub();
+  }
+  if (asked) {
+    mountSheets(native ? SKIN_161 : SKIN);
+    syncOmPalette();
+    root.setAttribute("data-om-nodes", "");
+    startGallery();
+    if (!native) scheduleProbe();
+  } else {
+    root.removeAttribute("data-om-nodes");
     stopGallery();
   }
   if (asked !== showing) {
@@ -214,19 +240,19 @@ export const omNodeCommands = [
     label: "Open Manager: fit selected nodes to content",
     function: () => {
       const picked = selectedNodes();
-      if (!showing || !picked.length) return;
+      if (!behaving || !picked.length) return;
       fitNodes(picked);
     },
   },
 ];
 
 export function omNodeMenuItems(node) {
-  if (!showing || !node || node.flags?.collapsed) return [];
+  if (!behaving || !node || node.flags?.collapsed) return [];
   return [{ content: "Fit to content", callback: () => fitNodes(fitTargets(node)) }];
 }
 
 export function omNodeCreated(node) {
-  if (showing) fitWhenShown(node);
+  if (behaving) fitWhenShown(node);
 }
 
 export function startOmNodes() {

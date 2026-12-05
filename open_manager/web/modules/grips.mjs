@@ -13,6 +13,10 @@ function gripsOn() {
   return panelSetting("openManager.textareaGrips", true) !== false;
 }
 
+function gripVue() {
+  return window.LiteGraph?.vueNodesMode === true;
+}
+
 function gripWidgets(node) {
   return (node?.widgets || []).filter((widget) => widget?.element?.tagName === "TEXTAREA");
 }
@@ -117,7 +121,7 @@ function gripGuard(node) {
   const before = node.onResize;
   node.onResize = function (size) {
     before?.call(this, size);
-    if (!gripsOn() || !gripFitted(this)) return;
+    if (!gripsOn() || gripVue() || !gripFitted(this)) return;
     const fit = this.computeSize()[1];
     if (size[1] > fit) size[1] = fit;
   };
@@ -195,6 +199,11 @@ function gripAttach(widget) {
   gripPlace(widget);
   gripRestore(widget);
   gripGuard(widget.node);
+  if (typeof widget.omHeight === "number") {
+    const node = widget.node;
+    const fit = node.computeSize()[1];
+    if (fit > node.size[1]) node.setSize([node.size[0], fit]);
+  }
 }
 
 function gripDetach(widget) {
@@ -209,10 +218,15 @@ function gripTick() {
   const nodes = app.canvas?.visible_nodes;
   if (!nodes?.length) return;
   const on = gripsOn();
+  const vue = gripVue();
   for (const node of nodes) {
     for (const widget of gripWidgets(node)) {
       if (!on) {
         if (widget.omGrip || typeof widget.omHeight === "number") gripDetach(widget);
+        continue;
+      }
+      if (vue) {
+        if (widget.omGrip) gripDetach(widget);
         continue;
       }
       if (!widget.element.isConnected) continue;

@@ -38,7 +38,7 @@ let hovered = null;
 let freshTimer = 0;
 
 function active() {
-  return live && document.documentElement.hasAttribute("data-om-nodes");
+  return live;
 }
 
 function titleHeight() {

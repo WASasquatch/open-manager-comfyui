@@ -2,7 +2,7 @@ import { app } from "../../../../scripts/app.js";
 import { GRIP_PROP, gripClamp, gripHeld, gripWidgets, gripsOn } from "../grips.mjs";
 import { piniaStores } from "../qol/shared.mjs";
 import { instancesOf } from "./gallery.mjs";
-import { closeChange, currentGraph, nodeOf, openChange, rootOf, scale } from "./resize.mjs";
+import { closeChange, contentHeight, currentGraph, nodeOf, openChange, rootOf, scale } from "./resize.mjs";
 
 const HANDLE = '[data-testid="growable-region-handle"]';
 const ROW = '[data-testid="node-widget"]';
@@ -110,7 +110,7 @@ function unwatchGrids() {
 }
 
 function active() {
-  return live && gripsOn() && document.documentElement.hasAttribute("data-om-nodes");
+  return live && gripsOn();
 }
 
 function heights() {
@@ -132,12 +132,29 @@ function stored(store, node, widget) {
 
 function seed(node, held) {
   const store = heights();
-  if (!store) return false;
+  const root = rootOf(node);
+  if (!store || !root || !root.offsetHeight) return false;
+  const row = soleRow(root);
+  const only = row?.getAttribute("data-widget-name");
+  let added = false;
   for (const widget of gripWidgets(node)) {
     const height = held[widget.name];
     const id = idOf(node, widget.name);
-    if (typeof height !== "number" || !id || typeof stored(store, node, widget) === "number") continue;
-    try { store.set(id, { height: gripClamp(height) }); } catch {}
+    if (widget.name === only || typeof height !== "number" || !id) continue;
+    if (typeof stored(store, node, widget) === "number") continue;
+    try { store.set(id, { height: gripClamp(height) }); added = true; } catch {}
+  }
+  if (only && typeof held[only] === "number") {
+    const now = row.getBoundingClientRect().height / scale();
+    if (!now) return false;
+    const want = gripClamp(held[only]);
+    if (Math.abs(want - now) >= 1) node.setSize([node.size[0], Math.max(1, node.size[1] + want - now)]);
+  } else if (added) {
+    requestAnimationFrame(() => {
+      const least = contentHeight(root, node.size[0]);
+      if (least > node.size[1]) node.setSize([node.size[0], least]);
+      app.canvas?.setDirty?.(true, true);
+    });
   }
   return true;
 }
@@ -154,13 +171,14 @@ function keep(node, measure = false) {
   const root = rootOf(node);
   const before = gripHeld(node) || {};
   const next = {};
+  const row = root && soleRow(root);
+  const name = row?.getAttribute("data-widget-name");
   for (const widget of gripWidgets(node)) {
+    if (widget.name === name) continue;
     const height = stored(store, node, widget);
     if (typeof height === "number") next[widget.name] = height;
   }
-  const row = root && soleRow(root);
-  const name = row?.getAttribute("data-widget-name");
-  if (name && !(name in next)) {
+  if (name) {
     if (measure) next[name] = gripClamp(row.getBoundingClientRect().height / scale());
     else if (typeof before[name] === "number") next[name] = before[name];
   }

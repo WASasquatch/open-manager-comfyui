@@ -11,6 +11,10 @@ Activez-le depuis **OM Nodes** sous **Nodes 2.0** dans le menu de ComfyUI, ou so
 **Open Manager → Nœuds**. Il active Nodes 2.0. Le désactiver désactive de nouveau Nodes 2.0 si
 c’est OM Nodes qui l’avait activé. Désactiver Nodes 2.0 désactive OM Nodes.
 
+OM Nodes est une apparence. Le [redimensionnement](#resizing), l’[ajustement au contenu](#fit-to-content)
+et les [widgets de nombre](#number-widgets) fonctionnent sur chaque nœud Nodes 2.0, qu’OM Nodes soit
+activé ou non.
+
 <a id="classic-geometry"></a>
 ## Géométrie classique
 
@@ -23,7 +27,6 @@ c’est OM Nodes qui l’avait activé. Désactiver Nodes 2.0 désactive OM Node
 | Widgets de texte et de fichier | 20 | 32 | 20 |
 | Libellé de widget | dans le widget | sa propre colonne | dans le widget |
 | Une valeur trop longue pour son widget | le libellé s’efface, puis la valeur est coupée | la valeur est coupée | le libellé s’efface, puis la valeur est coupée |
-| Faire glisser un nombre | n’importe où sur le widget | sur sa valeur | n’importe où sur le widget, libellé compris |
 | Nœud le plus étroit | le minimum propre au nœud | 225 | le minimum propre au nœud |
 | Entrées avancées, Entrer dans le sous-graphe | aucun | un onglet de 44 px sous le nœud | une icône dans la barre de titre |
 | Badges d’ID de nœud et de source | au-dessus du titre | une ligne dans le nœud | au-dessus du titre |
@@ -44,7 +47,7 @@ les définit ici aussi.
 | Bords gauche, droit et inférieur | Une seule dimension, avec *Redimensionner les nœuds par leurs bords latéraux et inférieur* activé |
 | Plusieurs nœuds sélectionnés | La même modification pour chacun, avec *Redimensionner ensemble tous les nœuds sélectionnés* activé |
 | Shift, ou l’alignement sur la grille | S’aligne sur la taille de la grille |
-| Taille minimale | La largeur minimale classique du nœud, et la hauteur dont ses lignes ont besoin |
+| Taille minimale | La largeur minimale du nœud, et la hauteur dont ses lignes ont besoin |
 | Zones de texte | Une poignée sous chaque zone règle la hauteur de cette zone, avec *Glisser les zones de texte multiligne pour les dimensionner* activé |
 
 Un glissement sur le point d’un emplacement démarre toujours un lien. Chaque redimensionnement est
@@ -55,19 +58,26 @@ vous n’avez pas dimensionnées se partagent le reste. Quand chaque zone d’un
 le nœud ne grandit plus que par une poignée. Double-cliquez sur une poignée, ou utilisez
 **Reset text box heights** (réinitialiser les hauteurs des zones de texte) dans le menu du nœud,
 pour rendre une zone au partage. Les hauteurs sont enregistrées dans le workflow et sont les mêmes
-dans les nœuds classiques.
+dans les nœuds classiques, Nodes 2.0 et OM Nodes. Un nœud ouvert à une hauteur trop faible pour ses
+zones dimensionnées grandit pour les contenir.
 
 <a id="fit-to-content"></a>
 ## Ajuster au contenu
 
 **Fit to content** (ajuster au contenu) dans le menu d’un nœud règle le nœud, ou chaque nœud
-sélectionné, à sa largeur minimale classique et à la hauteur dont ses lignes ont besoin. La commande
+sélectionné, à sa largeur minimale et à la hauteur dont ses lignes ont besoin. La commande
 `Open Manager: fit selected nodes to content` (Open Manager : ajuster les nœuds sélectionnés à leur
 contenu) fait de même.
 
-Un nœud ajouté pendant qu’OM Nodes est activé s’ajuste aussitôt à ses lignes, donc les entrées
+Un nœud ajouté pendant que Nodes 2.0 est activé s’ajuste aussitôt à ses lignes, donc les entrées
 avancées masquées ne laissent aucun espace vide. Les nœuds chargés depuis un workflow ou collés
 gardent leur taille enregistrée.
+
+<a id="number-widgets"></a>
+## Widgets de nombre
+
+Un glissement n’importe où sur un widget de nombre, libellé compris, change la valeur, comme dans
+les nœuds classiques.
 
 <a id="images"></a>
 ## Images
@@ -101,8 +111,9 @@ Les thèmes stylent OM Nodes via `extras.om` : tokens, parties nommées et CSS c
 règle ces valeurs sur sa propre géométrie pour la palette que vous utilisez et dessine les nœuds
 comme sur 1.60 : tout ce qui est décrit sur cette page s’y applique aussi.
 
-La poignée d’une zone de texte est celle de ComfyUI, dessinée comme la poignée d’OM Nodes. Les
-hauteurs sont enregistrées dans le workflow pour OM Nodes comme pour ComfyUI. Une zone qui contient
+La poignée d’une zone de texte est celle de ComfyUI, dessinée comme la poignée d’OM Nodes quand
+OM Nodes est activé. Les hauteurs sont enregistrées dans le workflow pour Open Manager comme pour
+ComfyUI. Une zone qui contient
 un panneau, comme un éditeur de liste, garde la hauteur que vous lui donnez et défile.
 
 <a id="when-comfyui-changes"></a>

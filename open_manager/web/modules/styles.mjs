@@ -1892,6 +1892,11 @@ gripStyle.textContent = `
   margin: -1px 0 0 -12px; border-radius: 1px; background: var(--om-muted, #8b949e); opacity: .35; }
 .om-grip:hover::after, .om-grip[data-om-held="1"]::after { opacity: .95; }
 .om-grip.om-grip-tail { bottom: -${GRIP_BAR}px; }
+.lg-node .om-row-grip { position: absolute; left: 0; right: 0; bottom: -6px; height: 8px;
+  cursor: ns-resize; touch-action: none; z-index: 2; }
+.lg-node .om-row-grip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24px; height: 2px;
+  margin: -1px 0 0 -12px; border-radius: 1px; background: var(--om-muted, #8b949e); opacity: .35; }
+.lg-node .om-row-grip:hover::after, .lg-node .om-row-grip[data-om-held]::after { opacity: .95; }
 `;
 document.head.appendChild(gripStyle);
 

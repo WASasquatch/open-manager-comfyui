@@ -19,7 +19,7 @@ let drag = null;
 let hoveredRoot = null;
 
 function active() {
-  return live && document.documentElement.hasAttribute("data-om-nodes");
+  return live;
 }
 
 function rowsOf(grid) {
@@ -253,8 +253,13 @@ function tick() {
     if (last && last.grid === grid && last.held === held && state
       && grid.style.gridTemplateRows === state.mine) continue;
     layout(node, root);
-    if (held) seen.set(node, { grid, held });
-    else seen.delete(node);
+    if (held) {
+      seen.set(node, { grid, held });
+      const least = contentHeight(root, node.size[0]);
+      if (least > node.size[1]) node.setSize([node.size[0], least]);
+    } else {
+      seen.delete(node);
+    }
   }
 }
 
