@@ -43,6 +43,8 @@ import {
 } from "./om-nodes.mjs";
 import { noodleSettings, startNoodles } from "./noodles.mjs";
 import { startNodesTab, syncNodesTab } from "./nodes-tab.mjs";
+import { startWorkflowsTab, syncWorkflowsTab } from "./workflows-tab.mjs";
+import { thumbMenuItems, followHostMoves } from "./workflow-files.mjs";
 
 let lastMissingTypes = null;
 
@@ -95,6 +97,24 @@ app.registerExtension({
       type: "boolean",
       defaultValue: true,
       tooltip: "A sidebar tab holding the Nodes program.",
+    },
+    {
+      id: "openManager.workflowsSidebar",
+      onChange: () => syncWorkflowsTab(),
+      name: "Workflows in the sidebar",
+      category: ["Open Manager", "Interface", "workflowsSidebar"],
+      type: "boolean",
+      defaultValue: true,
+      tooltip: "A sidebar tab holding the Workflows program.",
+    },
+    {
+      id: "openManager.workflowsReplace",
+      onChange: () => syncWorkflowsTab(),
+      name: "Workflows replaces ComfyUI's Workflows tab",
+      category: ["Open Manager", "Interface", "workflowsReplace"],
+      type: "boolean",
+      defaultValue: false,
+      tooltip: "The Workflows program takes the place of ComfyUI's own Workflows tab and its W key.",
     },
     {
       id: "openManager.windowManager",
@@ -1219,6 +1239,11 @@ app.registerExtension({
       if (!items.length) items.push(null);
       items.push(reset);
     }
+    const thumb = thumbMenuItems(node);
+    if (thumb.length) {
+      if (!items.length) items.push(null);
+      items.push(...thumb);
+    }
     const fitted = omNodeMenuItems(node);
     if (fitted.length) {
       if (!items.length) items.push(null);
@@ -1255,6 +1280,8 @@ app.registerExtension({
       render: renderSidebar,
     });
     startNodesTab();
+    startWorkflowsTab();
+    followHostMoves();
     addLegacyMenuButton();
     topbarReady = true;
     wireMonitorLink();

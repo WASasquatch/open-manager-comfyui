@@ -76,6 +76,7 @@ bas** activé.
 |---|---|---|
 | Gallery (galerie) | Parcourir les images et vidéos produites par cette installation | bureau, menu Démarrer |
 | Nodes (Nœuds) | Chercher parmi tous les types de nœuds enregistrés, en prévisualiser un, le glisser ou l’ajouter au graphe | menu Démarrer, ComfyUI, Alt+Q, barre latérale |
+| Workflows | Les workflows enregistrés en liste, en icônes ou en détails, avec dossiers, miniatures et glisser-déposer | menu Démarrer, ComfyUI, barre latérale |
 | Outputs (sorties) | Ce que ce ComfyUI a produit, du plus récent au plus ancien | menu Démarrer, ComfyUI |
 | Timer (chronomètre) | La durée de chaque nœud, en direct, exécution par exécution, workflow par workflow | menu Démarrer |
 | Templates (modèles) | Les modèles de workflow de ComfyUI, dans une fenêtre | menu Démarrer, ComfyUI |
@@ -117,6 +118,42 @@ Nodes est aussi un onglet de la barre latérale, à côté de Discovery, sous **
 Interface → Nœuds dans la barre latérale**. Là, ajouter un nœud laisse l’onglet ouvert. Quand
 Nodes est étroit, dans la barre latérale ou une petite fenêtre, les catégories, favoris et tags se
 replient dans un bouton à côté des filtres de source.
+
+**Workflows** affiche les workflows enregistrés de trois façons. **Liste** est l’arborescence
+des dossiers, avec les favoris en tête. **Icônes** affiche un dossier à la fois, avec son chemin
+au-dessus pour remonter et un curseur de taille en dessous. **Détails** a des colonnes nom, date
+de modification et taille pour trier. La recherche trouve les workflows dans tous les dossiers.
+Dans Liste, un clic ouvre un workflow ; dans Icônes et Détails, un clic sélectionne et un double
+clic ouvre. Ctrl et Maj en sélectionnent plusieurs. F2 renomme, Suppr supprime, Entrée ouvre et
+Retour arrière remonte d’un dossier.
+
+Glissez des workflows et des dossiers sur un dossier, ou sur un dossier du chemin, pour les
+déplacer. Un clic droit sur un workflow propose Ouvrir, Renommer, Dupliquer, Déplacer vers, les
+favoris, sa miniature et Supprimer, sur un dossier Nouveau dossier à l’intérieur, Renommer,
+Déplacer vers et Supprimer, et sur un espace vide **Nouveau dossier**. Les renommages et
+déplacements passent par ComfyUI, donc les onglets ouverts et les favoris suivent. Les favoris
+sont les signets de workflows de ComfyUI.
+
+**Nouveau workflow**, sur un dossier ou un espace vide, crée un workflow vide à cet endroit et
+l’ouvre avec son nom prêt à saisir. **Dossier et étiquettes** sur un workflow choisit son dossier
+et ses étiquettes. Les étiquettes s’affichent sur chaque workflow et dans une rangée sous la
+recherche ; cliquez sur l’une d’elles pour n’afficher que les workflows qui la portent, ou tapez
+`#étiquette` dans la recherche. Les étiquettes suivent les renommages, déplacements et
+suppressions, et les suggestions reprennent celles données aux packs et aux nœuds.
+
+La miniature d’un workflow est une image que vous choisissez : clic droit sur un nœud qui
+affiche une image dans un workflow enregistré, puis **Utiliser l’image comme miniature du
+workflow**, ou **Miniature depuis un fichier image** dans Workflows. Les miniatures sont gardées
+dans `user/<user>/workflow-thumbnails/`, à côté des workflows et non dedans, et suivent les
+renommages, déplacements et suppressions, y compris ceux faits dans l’onglet Workflows de
+ComfyUI. Un workflow sans miniature affiche un dessin de son propre graphe.
+
+Workflows est un onglet de barre latérale à côté de celui de ComfyUI, sous **Open Manager →
+Interface → Workflows dans la barre latérale**. **Workflows remplace l’onglet Workflows de
+ComfyUI** le met à la place de l’onglet de ComfyUI et lui donne la touche W.
+
+Pour l’ouvrir avec votre propre touche, associez **Toggle Workflow Manager Sidebar**, ou
+**Open Manager: open Workflows** pour une fenêtre, dans **Paramètres → Raccourci Clavier**.
 
 **Registry Report** s’ouvre depuis le libellé d’état ou le résumé de n’importe quelle version sur
 la page d’un pack, la pastille d’installation de son en-tête, le libellé d’état de sa boîte de

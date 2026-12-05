@@ -19,6 +19,8 @@ import { runSnapshot } from "./snapshot-store.mjs";
 import { sessionReady } from "./session.mjs";
 import { piniaStores } from "./qol/shared.mjs";
 import { favourites, favouriteFolder, fileNode, nodeTagMap, organizeNode, renameNodeFolder, deleteNodeFolder, folderHolds, watchOrganizer } from "./organizer.mjs";
+import { programWorkflows } from "./workflow-files.mjs";
+import { t, tn } from "./i18n.mjs";
 
 function nodeMarksNow() {
   const filed = favourites();
@@ -903,6 +905,8 @@ function programApi(entry, view = "main", dock = null) {
     id: entry.id,
     name: entry.name,
     view,
+    t: (text, params) => t(String(text ?? ""), params),
+    tn: (count, one, other, params) => tn(Number(count) || 0, String(one ?? ""), String(other ?? ""), params),
     run: (id, carried) => runProgramById(String(id || ""), carried),
     el: (tag, cls, text) => el(tag, cls, text),
     window: (options = {}) => (dock ? dockedWindow(entry, dock)
@@ -946,6 +950,7 @@ function programApi(entry, view = "main", dock = null) {
     logs: programLogs(),
     nodeMarks: programNodeMarks(),
     packs: programPacks(),
+    workflows: programWorkflows(),
   };
 }
 

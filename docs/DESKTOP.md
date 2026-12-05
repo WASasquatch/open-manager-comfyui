@@ -71,6 +71,7 @@ Open Manager → Windows → Taskbar along the bottom** on.
 |---|---|---|
 | Gallery | Browse the images and videos this install has made | desktop, Start menu |
 | Nodes | Search every registered node type, preview one, drag or add it to the graph | Start menu, ComfyUI, Alt+Q, sidebar |
+| Workflows | Saved workflows as a list, icons or details, with folders, thumbnails and drag and drop | Start menu, ComfyUI, sidebar |
 | Outputs | What this ComfyUI has made, newest first | Start menu, ComfyUI |
 | Timer | How long each node takes, live, run by run, workflow by workflow | Start menu |
 | Templates | ComfyUI's workflow templates, in a window | Start menu, ComfyUI |
@@ -109,6 +110,38 @@ favourites, shared with its Node Library.
 Nodes is also a sidebar tab, beside Discovery, under **Open Manager → Interface → Nodes in the
 sidebar**. There, adding a node leaves the tab open. Where Nodes is narrow, in the sidebar or a
 small window, the categories, favourites and tags fold into a button beside the source filters.
+
+**Workflows** shows the saved workflows three ways. **List** is the folder tree, with favourites
+on top. **Icons** shows one folder at a time, with its path above to click back up and a size
+slider below. **Details** has name, modified and size columns to sort by. The search box finds
+workflows in every folder. In List a click opens a workflow; in Icons and Details a click
+selects and a double-click opens. Ctrl and Shift select more than one. F2 renames, Delete
+deletes, Enter opens, and Backspace goes up a folder.
+
+Drag workflows and folders onto a folder, or onto a folder in the path, to move them.
+Right-click a workflow for Open, Rename, Duplicate, Move to, favourites, its thumbnail and
+Delete, a folder for New folder inside, Rename, Move to and Delete, and empty space for **New
+folder**. Renames and moves go through ComfyUI, so open tabs and favourites follow. Favourites
+are ComfyUI's own workflow bookmarks.
+
+**New workflow**, on a folder or on empty space, makes a blank workflow there and opens it with
+its name ready to type. **Folder and tags** on a workflow picks its folder and its tags. Tags
+show on each workflow and in a row under the search box; click one to show only workflows with
+it, or type `#tag` in the search. Tags follow renames, moves and deletes, and are suggested from
+the tags given to packs and nodes.
+
+A workflow's thumbnail is an image you choose: right-click a node showing an image in a saved
+workflow and pick **Use Image as Workflow Thumbnail**, or pick **Thumbnail from image file** in
+Workflows. Thumbnails are kept in `user/<user>/workflow-thumbnails/`, beside the workflows rather
+than inside them, and follow renames, moves and deletes, those made in ComfyUI's own Workflows
+tab included. A workflow without one shows a drawing of its own graph.
+
+Workflows is a sidebar tab beside ComfyUI's own, under **Open Manager → Interface → Workflows in
+the sidebar**. **Workflows replaces ComfyUI's Workflows tab** puts it in place of ComfyUI's tab
+and gives it the W key.
+
+To open it with a key of your own, bind **Toggle Workflow Manager Sidebar**, or **Open Manager:
+open Workflows** for a window, under **Settings → Keybinding**.
 
 **Registry Report** opens from the status label or summary of any version on a pack's page, the
 installed chip in its header, the status label in its install dialog, the flagged, banned or

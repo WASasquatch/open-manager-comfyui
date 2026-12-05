@@ -47,17 +47,24 @@ function stopMount(root) {
   if (!held) return;
   mounts.delete(root);
   held.live = false;
+  held.watch?.disconnect();
   held.stop?.();
 }
 
 function render(root) {
-  if (mounts.has(root)) return;
+  const had = mounts.get(root);
+  if (had && root.contains(had.host)) return;
+  if (had) stopMount(root);
   for (const other of [...mounts.keys()]) if (!other.isConnected) stopMount(other);
   root.style.height = "100%";
   const host = el("div", "om-nodes-dock");
   root.replaceChildren(host);
-  const held = { live: true, stop: null };
+  const held = { live: true, stop: null, host, watch: null };
   mounts.set(root, held);
+  held.watch = new MutationObserver(() => {
+    if (!root.contains(host)) stopMount(root);
+  });
+  held.watch.observe(root, { childList: true });
   mountProgram(PROGRAM, host, { close: closeTab }).then((stop) => {
     if (held.live) held.stop = stop;
     else stop?.();

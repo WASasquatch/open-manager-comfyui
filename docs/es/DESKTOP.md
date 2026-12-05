@@ -76,6 +76,7 @@ activado.
 |---|---|---|
 | Gallery (Galería) | Explora las imágenes y los videos que ha creado esta instalación | escritorio, menú Start |
 | Nodes (Nodos) | Busca cada tipo de nodo registrado, muestra la vista previa de uno, lo arrastra o lo añade al grafo | menú Start, ComfyUI, Alt+Q, barra lateral |
+| Workflows | Los workflows guardados como lista, iconos o detalles, con carpetas, miniaturas y arrastrar y soltar | menú Start, ComfyUI, barra lateral |
 | Outputs (Salidas) | Lo que ha creado este ComfyUI, lo más reciente primero | menú Start, ComfyUI |
 | Timer (Temporizador) | Cuánto tarda cada nodo, en vivo, ejecución por ejecución, flujo de trabajo por flujo de trabajo | menú Start |
 | Templates (Plantillas) | Las plantillas de flujo de trabajo de ComfyUI, en una ventana | menú Start, ComfyUI |
@@ -117,6 +118,42 @@ Nodes también es una pestaña de la barra lateral, junto a Discovery (Descubrim
 **Open Manager → Interfaz → Nodos en la barra lateral**. Ahí, añadir un nodo deja la pestaña
 abierta. Donde Nodes es estrecho, en la barra lateral o en una ventana pequeña, las categorías,
 los favoritos y las etiquetas se pliegan en un botón junto a los filtros de origen.
+
+**Workflows** muestra los workflows guardados de tres formas. **Lista** es el árbol de
+carpetas, con los favoritos arriba. **Iconos** muestra una carpeta cada vez, con su ruta encima
+para volver atrás y un control de tamaño debajo. **Detalles** tiene columnas de nombre, fecha de
+modificación y tamaño para ordenar. La búsqueda encuentra workflows en todas las carpetas. En
+Lista, un clic abre un workflow; en Iconos y Detalles, un clic selecciona y un doble clic abre.
+Ctrl y Mayús seleccionan varios. F2 renombra, Supr elimina, Intro abre y Retroceso sube una
+carpeta.
+
+Arrastre workflows y carpetas sobre una carpeta, o sobre una carpeta de la ruta, para moverlos.
+Clic derecho en un workflow para Abrir, Renombrar, Duplicar, Mover a, favoritos, su miniatura y
+Eliminar, en una carpeta para Nueva carpeta dentro, Renombrar, Mover a y Eliminar, y en un
+espacio vacío para **Nueva carpeta**. Los cambios de nombre y los movimientos pasan por ComfyUI,
+así que las pestañas abiertas y los favoritos los siguen. Los favoritos son los marcadores de
+workflows de ComfyUI.
+
+**Nuevo workflow**, en una carpeta o en un espacio vacío, crea ahí un workflow vacío y lo abre
+con su nombre listo para escribir. **Carpeta y etiquetas** en un workflow elige su carpeta y sus
+etiquetas. Las etiquetas aparecen en cada workflow y en una fila bajo la búsqueda; haga clic en
+una para ver solo los workflows que la llevan, o escriba `#etiqueta` en la búsqueda. Las
+etiquetas siguen los cambios de nombre, movimientos y eliminaciones, y se sugieren a partir de
+las dadas a paquetes y nodos.
+
+La miniatura de un workflow es una imagen que usted elige: clic derecho en un nodo que muestra
+una imagen en un workflow guardado y **Usar la imagen como miniatura del workflow**, o
+**Miniatura desde un archivo de imagen** en Workflows. Las miniaturas se guardan en
+`user/<user>/workflow-thumbnails/`, junto a los workflows y no dentro, y siguen los cambios de
+nombre, movimientos y eliminaciones, también los hechos en la pestaña Workflows de ComfyUI. Un
+workflow sin miniatura muestra un dibujo de su propio grafo.
+
+Workflows es una pestaña de la barra lateral junto a la de ComfyUI, en **Open Manager →
+Interface → Workflows en la barra lateral**. **Workflows sustituye la pestaña Workflows de
+ComfyUI** la pone en lugar de la pestaña de ComfyUI y le da la tecla W.
+
+Para abrirlo con una tecla propia, asigne **Toggle Workflow Manager Sidebar**, o **Open Manager:
+open Workflows** para una ventana, en **Configuración → Asignación de Teclas**.
 
 **Registry Report** se abre desde la etiqueta de estado o el resumen de cualquier versión en la
 página de un paquete, el chip de instalado de su cabecera, la etiqueta de estado de su diálogo de

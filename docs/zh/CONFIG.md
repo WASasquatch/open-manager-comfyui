@@ -24,6 +24,8 @@
 | [模型库](MODELS.md) | 开启 |
 | [资源监视器](MONITOR.md) | 监视条关闭，内存按钮开启 |
 | [侧边栏中的节点](DESKTOP.md#programs) | 开启 |
+| [侧边栏中的工作流](DESKTOP.md#programs) | 开启 |
+| [工作流取代 ComfyUI 的工作流标签页](DESKTOP.md#programs) | 关闭 |
 | [桌面模式](DESKTOP.md) | 关闭，且需要 `OPEN_MANAGER_ENABLE_DESKTOP=1` |
 
 注册表地址是 `open_manager/registry.py` 中的 `BASE_URL`，离线副本则是 `open_manager/catalog.py` 中的 `BASE`。两者都可以指向镜像或私有索引。

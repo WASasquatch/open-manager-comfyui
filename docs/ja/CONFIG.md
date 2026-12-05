@@ -24,6 +24,8 @@
 | [モデルライブラリ](MODELS.md) | オン |
 | [リソースモニター](MONITOR.md) | ストリップはオフ、Memory ボタンはオン |
 | [サイドバーに Nodes を表示](DESKTOP.md#programs) | オン |
+| [サイドバーにワークフロー](DESKTOP.md#programs) | オン |
+| [ワークフローが ComfyUI のワークフロータブに代わる](DESKTOP.md#programs) | オフ |
 | [デスクトップモード](DESKTOP.md) | オフ。`OPEN_MANAGER_ENABLE_DESKTOP=1` が必要 |
 
 レジストリのアドレスは `open_manager/registry.py` の `BASE_URL`、オフラインコピー用は `open_manager/catalog.py` の `BASE` です。どちらもミラーや非公開のインデックスを指すようにできます。

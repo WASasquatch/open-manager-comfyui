@@ -1,5 +1,6 @@
 import { app } from "../../../scripts/app.js";
 import { el, closeOn } from "./ui.mjs";
+import { t } from "./i18n.mjs";
 import { piniaStores } from "./qol/shared.mjs";
 
 const SETTING = "openManager.organizer";
@@ -87,6 +88,7 @@ function organizer() {
   const raw = settingOf(SETTING, {});
   const packs = new Map();
   const nodes = new Map();
+  const workflows = new Map();
   if (raw && typeof raw === "object") {
     for (const [key, one] of Object.entries(raw.packs || {})) {
       if (!one || typeof one !== "object") continue;
@@ -98,12 +100,16 @@ function organizer() {
       const tags = cleanTags(list);
       if (tags.length) nodes.set(type, tags);
     }
+    for (const [path, list] of Object.entries(raw.workflows || {})) {
+      const tags = cleanTags(list);
+      if (tags.length) workflows.set(path, tags);
+    }
   }
-  organized = { packs, nodes };
+  organized = { packs, nodes, workflows };
   return organized;
 }
 
-function saved(packs, nodes) {
+function saved({ packs, nodes, workflows }) {
   const out = { v: 1, packs: {}, nodes: {} };
   for (const [key, one] of packs) {
     const entry = {};
@@ -112,6 +118,10 @@ function saved(packs, nodes) {
     if (Object.keys(entry).length) out.packs[key] = entry;
   }
   for (const [type, tags] of nodes) if (tags.length) out.nodes[type] = tags;
+  if (workflows.size) {
+    out.workflows = {};
+    for (const [path, tags] of workflows) if (tags.length) out.workflows[path] = tags;
+  }
   return out;
 }
 
@@ -176,19 +186,20 @@ function packFolders() {
 
 function knownTags() {
   const found = new Map();
-  const { packs, nodes } = organizer();
+  const { packs, nodes, workflows } = organizer();
   for (const one of packs.values()) for (const tag of one.tags) found.set(tag.toLowerCase(), tag);
   for (const tags of nodes.values()) for (const tag of tags) found.set(tag.toLowerCase(), tag);
+  for (const tags of workflows.values()) for (const tag of tags) found.set(tag.toLowerCase(), tag);
   return [...found.values()].sort(byName);
 }
 
 async function setPackMarks(pack, { folder, tags }) {
-  const { packs, nodes } = organizer();
-  const next = new Map(packs);
+  const now = organizer();
+  const next = new Map(now.packs);
   const entry = { folder: cleanFolder(folder), tags: cleanTags(tags) };
   if (entry.folder || entry.tags.length) next.set(packKey(pack), entry);
   else next.delete(packKey(pack));
-  await store(SETTING, saved(next, nodes));
+  await store(SETTING, saved({ ...now, packs: next }));
 }
 
 function nodeTags(type) {
@@ -223,12 +234,46 @@ function typesTagged(prefix) {
 }
 
 async function setNodeTags(type, tags) {
-  const { packs, nodes } = organizer();
-  const next = new Map(nodes);
+  const now = organizer();
+  const next = new Map(now.nodes);
   const clean = cleanTags(tags);
   if (clean.length) next.set(type, clean);
   else next.delete(type);
-  await store(SETTING, saved(packs, next));
+  await store(SETTING, saved({ ...now, nodes: next }));
+}
+
+function workflowTagMap() {
+  return organizer().workflows;
+}
+
+async function setWorkflowTags(path, tags) {
+  const now = organizer();
+  const next = new Map(now.workflows);
+  const clean = cleanTags(tags);
+  if (clean.length) next.set(path, clean);
+  else next.delete(path);
+  await store(SETTING, saved({ ...now, workflows: next }));
+}
+
+function under(path, place) {
+  return path === place || path.startsWith(`${place}/`);
+}
+
+async function moveWorkflowTags(from, to) {
+  const now = organizer();
+  if (!from || !to || from === to || ![...now.workflows.keys()].some((path) => under(path, from))) return;
+  const next = new Map();
+  for (const [path, tags] of now.workflows) {
+    next.set(under(path, from) ? `${to}${path.slice(from.length)}` : path, tags);
+  }
+  await store(SETTING, saved({ ...now, workflows: next }));
+}
+
+async function dropWorkflowTags(place) {
+  const now = organizer();
+  if (!place || ![...now.workflows.keys()].some((path) => under(path, place))) return;
+  const next = new Map([...now.workflows].filter(([path]) => !under(path, place)));
+  await store(SETTING, saved({ ...now, workflows: next }));
 }
 
 function bookmarks() {
@@ -362,6 +407,13 @@ function folderChoices(kind, folders) {
       [FRESH, "New folder..."],
     ];
   }
+  if (kind === "workflow") {
+    return [
+      ["", t("Workflows")],
+      ...folders.map((path) => [path, `${t("Workflows")} / ${path.split("/").join(" / ")}`]),
+      [FRESH, "New folder..."],
+    ];
+  }
   return [["", "No folder"], ...folders.map((name) => [name, name]), [FRESH, "New folder..."]];
 }
 
@@ -462,7 +514,7 @@ function organizeDialog({ title, kind, folder, folders, tags, known }) {
       if (input.value.trim()) add(input.value);
       let place = select.value;
       if (place === FRESH) {
-        place = kind === "node" ? cleanPath(fresh.value) : cleanFolder(fresh.value);
+        place = kind === "pack" ? cleanFolder(fresh.value) : cleanPath(fresh.value);
         if (!place) {
           fresh.focus();
           return;
@@ -535,7 +587,12 @@ async function organizeNode(type, title) {
   return true;
 }
 
+async function organizeWorkflow({ title, folder, folders, tags }) {
+  return organizeDialog({ title, kind: "workflow", folder, folders, tags, known: knownTags() });
+}
+
 export {
+  workflowTagMap, setWorkflowTags, moveWorkflowTags, dropWorkflowTags, organizeWorkflow,
   SETTING as ORGANIZER_SETTING, changed as organizerChanged, watchOrganizer, packKey, packMarks,
   packFolders, knownTags, setPackMarks, nodeTags, nodeTagMap, typesTagged, setNodeTags,
   favourites, favouriteFolder, fileNode, renameNodeFolder, deleteNodeFolder, folderHolds,

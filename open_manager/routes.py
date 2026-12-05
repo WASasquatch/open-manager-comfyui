@@ -72,6 +72,7 @@ from . import (
     timing,
     usertheme,
     wallpaper,
+    workflowfiles as workflow_files,
 )
 
 __all__ = ["ALLOW_BANNED", "PREFIX", "register_routes"]
@@ -3382,6 +3383,111 @@ def register_routes() -> None:
                 "policy": "warn-never-block",
             }
         )
+
+    def _flow_base(request: web.Request):
+        try:
+            user = PromptServer.instance.user_manager.get_request_user_id(request)
+        except Exception:  # noqa: BLE001
+            return None
+        return workflow_files.user_base(str(user or ""))
+
+    def _no_user() -> web.Response:
+        return web.json_response({"ok": False, "reason": "unknown user"}, status=403)
+
+    @PromptServer.instance.routes.get(f"{PREFIX}/workflows")
+    async def workflows_list(request: web.Request) -> web.Response:
+        """Every saved workflow and folder, with thumbnail stamps."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        return web.json_response(await asyncio.to_thread(workflow_files.listing, base))
+
+    @PromptServer.instance.routes.get(f"{PREFIX}/workflows/shape")
+    async def workflows_shape(request: web.Request) -> web.Response:
+        """One workflow's layout as a silhouette to draw."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        found = await asyncio.to_thread(workflow_files.shape, base, request.query.get("path", ""))
+        headers = {"Cache-Control": "private, max-age=604800"} if request.query.get("v") else None
+        return web.json_response(found, status=200 if found["ok"] else 404, headers=headers)
+
+    @PromptServer.instance.routes.get(f"{PREFIX}/workflows/thumb")
+    async def workflows_thumb(request: web.Request) -> web.Response:
+        """One workflow's kept thumbnail."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        found = await asyncio.to_thread(workflow_files.thumb_file, base,
+                                        request.query.get("path", ""))
+        if found is None:
+            return web.json_response({"ok": False, "reason": "no thumbnail"}, status=404)
+        payload = await asyncio.to_thread(found.read_bytes)
+        return web.Response(body=payload, content_type="image/webp", headers=_THUMB_HEADERS)
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/workflows/thumb")
+    @_json_body
+    async def workflows_thumb_set(request: web.Request, body: dict) -> web.Response:
+        """Keep a thumbnail for one workflow, from an image ComfyUI holds or one sent here."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        data = b""
+        if not body.get("root"):
+            text = str(body.get("data") or "")
+            try:
+                data = base64.b64decode(text.split(",", 1)[-1], validate=True)
+            except (binascii.Error, ValueError):
+                return web.json_response({"ok": False, "reason": "invalid image data"}, status=400)
+        answer = await asyncio.to_thread(
+            functools.partial(workflow_files.set_thumb, base, str(body.get("path") or ""),
+                              root=str(body.get("root") or ""),
+                              image=str(body.get("image") or ""), data=data))
+        return web.json_response(answer, status=200 if answer["ok"] else 400)
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/workflows/thumb/remove")
+    @_json_body
+    async def workflows_thumb_remove(request: web.Request, body: dict) -> web.Response:
+        """Forget one workflow's thumbnail, or a folder's."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        answer = await asyncio.to_thread(workflow_files.drop_thumb, base,
+                                         str(body.get("path") or ""))
+        return web.json_response(answer, status=200 if answer["ok"] else 400)
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/workflows/carry")
+    @_json_body
+    async def workflows_carry(request: web.Request, body: dict) -> web.Response:
+        """Move a workflow's or a folder's thumbnails after the workflow moved."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        answer = await asyncio.to_thread(workflow_files.carry, base, str(body.get("from") or ""),
+                                         str(body.get("to") or ""))
+        return web.json_response(answer, status=200 if answer["ok"] else 400)
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/workflows/folder")
+    @_json_body
+    async def workflows_folder(request: web.Request, body: dict) -> web.Response:
+        """Make, move or remove a folder of workflows."""
+        base = _flow_base(request)
+        if base is None:
+            return _no_user()
+        action = str(body.get("action") or "")
+        path = str(body.get("path") or "")
+        if action == "make":
+            answer = await asyncio.to_thread(workflow_files.make_folder, base, path)
+        elif action == "remove":
+            answer = await asyncio.to_thread(workflow_files.remove_folder, base, path)
+        elif action == "move":
+            answer = await asyncio.to_thread(workflow_files.move_folder, base, path,
+                                             str(body.get("to") or ""))
+        else:
+            return web.json_response({"ok": False, "reason": "unknown action"}, status=400)
+        status = 200 if answer["ok"] else (409 if answer.get("exists") or answer.get("busy")
+                                           else 400)
+        return web.json_response(answer, status=status)
 
     try:
         PromptServer.instance.app.middlewares.append(_uncached_modules)

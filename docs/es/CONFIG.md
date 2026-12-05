@@ -29,6 +29,8 @@ Cada panel se abre como una ventana movible, o centrado en la página. Un ajuste
 | [Model Library (Biblioteca de modelos)](MODELS.md) | Activado |
 | [Monitor de recursos](MONITOR.md) | Tira desactivada, botón Memory (Memoria) activado |
 | [Nodos en la barra lateral](DESKTOP.md#programs) | Activado |
+| [Workflows en la barra lateral](DESKTOP.md#programs) | Activado |
+| [Workflows sustituye la pestaña Workflows de ComfyUI](DESKTOP.md#programs) | Desactivado |
 | [Desktop Mode (Modo escritorio)](DESKTOP.md) | Desactivado, y requiere `OPEN_MANAGER_ENABLE_DESKTOP=1` |
 
 La dirección del registro es `BASE_URL` en `open_manager/registry.py`, y `BASE` en

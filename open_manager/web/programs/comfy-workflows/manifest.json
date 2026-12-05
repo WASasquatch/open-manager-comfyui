@@ -1,0 +1,29 @@
+{
+  "id": "comfy-workflows",
+  "name": "Workflows",
+  "hint": "Saved workflows as a list, icons or details, with folders, thumbnails and drag and drop",
+  "tags": [
+    "workflows",
+    "folders",
+    "files",
+    "thumbnails",
+    "comfyui"
+  ],
+  "version": "1.0.0",
+  "author": "Open Manager",
+  "icon": "comfy-workflows.svg",
+  "group": "ComfyUI",
+  "surfaces": {
+    "desktop": false,
+    "start": true
+  },
+  "look": {
+    "tint": "accent"
+  },
+  "capabilities": [
+    "Reads, opens, renames, moves, copies and deletes saved workflows",
+    "Makes, moves and removes workflow folders",
+    "Keeps a thumbnail for each workflow",
+    "Reads and changes workflow favourites"
+  ]
+}

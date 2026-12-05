@@ -30,6 +30,8 @@ Chaque panneau s’ouvre dans une fenêtre déplaçable, ou centré sur la page.
 | [Bibliothèque de modèles](MODELS.md) | Activé |
 | [Moniteur de ressources](MONITOR.md) | Bande désactivée, bouton Mémoire activé |
 | [Nœuds dans la barre latérale](DESKTOP.md#programs) | Activé |
+| [Workflows dans la barre latérale](DESKTOP.md#programs) | Activé |
+| [Workflows remplace l’onglet Workflows de ComfyUI](DESKTOP.md#programs) | Désactivé |
 | [Mode bureau](DESKTOP.md) | Désactivé, et nécessite `OPEN_MANAGER_ENABLE_DESKTOP=1` |
 
 L’adresse du registre est `BASE_URL` dans `open_manager/registry.py`, et `BASE` dans
