@@ -8,6 +8,9 @@ const GRIP_BAR = 10;
 const GRIP_INSET = 18;
 const GRIP_TRAIL = 12;
 const GRIP_PROP = "om_textarea_heights";
+const GRIP_DEPTH = 16;
+
+let gripMeasuring = null;
 
 function gripsOn() {
   return panelSetting("openManager.textareaGrips", true) !== false;
@@ -43,7 +46,9 @@ function gripLayout(widget) {
   const pinned = function (node) {
     const base = held.base ?? Object.getPrototypeOf(widget)?.computeLayoutSize;
     const size = typeof base === "function" ? base.call(this, node) : null;
-    return { ...(size || { minWidth: 0 }), minHeight: widget.omGripLow, maxHeight: widget.omHeight };
+    const from = gripMeasuring?.omGripSources?.get(widget) || widget;
+    if (typeof from.omHeight !== "number") return size;
+    return { ...(size || { minWidth: 0 }), minHeight: from.omGripLow, maxHeight: from.omHeight };
   };
   widget.omGripLayout = held;
   Object.defineProperty(widget, "computeLayoutSize", {
@@ -52,6 +57,55 @@ function gripLayout(widget) {
     get: () => pinned,
     set: (value) => { held.base = value; },
   });
+}
+
+function gripSource(node, widget) {
+  if (!node?.isSubgraphNode?.() || typeof node.getSlotFromWidget !== "function") return null;
+  let host = node;
+  let name = node.getSlotFromWidget(widget)?.name;
+  for (let depth = 0; name && depth < GRIP_DEPTH; depth += 1) {
+    const target = host.resolvePromotedTarget?.(name);
+    const inner = target ? host.subgraph?.getNodeById?.(target.nodeId) : null;
+    if (!inner) return null;
+    if (!inner.isSubgraphNode?.()) {
+      return inner.widgets?.find((one) => one?.name === target.widgetName) || null;
+    }
+    host = inner;
+    name = target.widgetName;
+  }
+  return null;
+}
+
+function gripSources(node) {
+  const map = node.omGripSources || (node.omGripSources = new Map());
+  map.clear();
+  for (const widget of gripWidgets(node)) {
+    if (typeof widget.omHeight !== "number") continue;
+    let source = widget.omGripSource;
+    if (!source?.node?.graph) source = widget.omGripSource = gripSource(node, widget);
+    if (!source || source === widget) continue;
+    gripLayout(source);
+    map.set(source, widget);
+  }
+  return map.size > 0;
+}
+
+function gripHost(node) {
+  if (node.omGripHost || !node.isSubgraphNode?.()) return;
+  node.omGripHost = true;
+  for (const key of ["computeSize", "_arrangeWidgets"]) {
+    const before = node[key];
+    if (typeof before !== "function") continue;
+    node[key] = function (...args) {
+      const outer = gripMeasuring;
+      if (gripsOn() && !gripVue() && gripSources(this)) gripMeasuring = this;
+      try {
+        return before.apply(this, args);
+      } finally {
+        gripMeasuring = outer;
+      }
+    };
+  }
 }
 
 function gripLayoutRelease(widget) {
@@ -116,6 +170,7 @@ function gripFitted(node) {
 }
 
 function gripGuard(node) {
+  gripHost(node);
   if (node.omGripGuard) return;
   node.omGripGuard = true;
   const before = node.onResize;
@@ -196,6 +251,7 @@ function gripAttach(widget) {
   wrapper.appendChild(grip);
   widget.omGrip = grip;
   delete widget.omGripTail;
+  delete widget.omGripSource;
   gripPlace(widget);
   gripRestore(widget);
   gripGuard(widget.node);
