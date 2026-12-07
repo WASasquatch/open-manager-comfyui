@@ -54,7 +54,7 @@
   "Nodes Manager fits its contents": "El Administrador de nodos personalizados se ajusta a su contenido",
   "ComfyUI's Nodes Manager frame stops at 1724px while its contents grow to 2200px on screens 3000px wide and over, which cuts off its right side, close button and filters. On, the frame is sized to its contents.": "El marco del Administrador de nodos personalizados de ComfyUI se detiene en 1724px mientras su contenido crece hasta 2200px en pantallas de 3000px de ancho o más, lo que corta su lado derecho, el botón de cerrar y los filtros. Activado, el marco se ajusta a su contenido.",
   "Sidebar editor": "Editor de la barra lateral",
-  "Right-click the sidebar to hide or show its buttons.": "Haz clic derecho en la barra lateral para ocultar o mostrar sus botones.",
+  "Right-click the sidebar to hide, show or reorder its buttons.": "Clic derecho en la barra lateral para ocultar, mostrar o reordenar sus botones.",
   "Extension toolbox buttons show their names": "Los botones de extensiones de la caja de herramientas muestran sus nombres",
   "ComfyUI names a selection toolbox button only from a translation file, so a button an extension adds shows no name on hover. On, it shows the name the extension gave it.": "ComfyUI solo nombra un botón de la caja de herramientas de selección a partir de un archivo de traducción, así que un botón que añade una extensión no muestra nombre al pasar el cursor. Activado, muestra el nombre que le dio la extensión.",
   "Bottom panel header has no frame": "La cabecera del panel inferior no tiene marco",
@@ -522,5 +522,10 @@
   "Not saved": "No guardado",
   "New workflow here": "Nuevo workflow aquí",
   "Folder and tags...": "Carpeta y etiquetas...",
-  "New workflow": "Nuevo workflow"
+  "New workflow": "Nuevo workflow",
+  "Default order": "Orden predeterminado",
+  "{shown} of {total}": "{shown} de {total}",
+  "Sidebar": "Barra lateral",
+  "Hide {name}": "Ocultar {name}",
+  "Edit sidebar...": "Editar barra lateral..."
 }

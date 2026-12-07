@@ -24,11 +24,15 @@ const SEARCH_ART = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   + "fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='11' "
   + "cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E";
 
-function topOf(category) {
-  const text = String(category || "").trim();
-  if (!text) return "Uncategorised";
-  const at = text.indexOf("/");
-  return at < 0 ? text : text.slice(0, at);
+const UNSORTED = "Uncategorised";
+
+function pathOf(category) {
+  const parts = String(category || "").split("/").map((part) => part.trim()).filter(Boolean);
+  return parts.length ? parts : [UNSORTED];
+}
+
+function prefixesOf(parts) {
+  return parts.map((_, at) => parts.slice(0, at + 1).join("/"));
 }
 
 function portsNote(entry) {
@@ -63,7 +67,7 @@ function prepare(one) {
     shown,
     type,
     name,
-    top: topOf(one.category),
+    cats: prefixesOf(pathOf(one.category)),
     hay: `${name} ${one.category} ${one.description} ${one.module} ${one.pack || ""}`.toLowerCase(),
     off: one.deprecated || one.experimental,
     tags: [],
@@ -134,7 +138,13 @@ export const program = {
       if (chosen === FAV) return marks.fav.has(item.one.name);
       if (chosen.startsWith(FAV_IN)) return inFolder(marks.fav.get(item.one.name), chosen.slice(FAV_IN.length));
       if (chosen.startsWith(TAG)) return item.tags.includes(chosen.slice(TAG.length));
-      return item.top === chosen;
+      return item.cats.includes(chosen);
+    };
+    const openCats = new Set();
+    let catsDue = 0;
+    const saveCats = () => {
+      clearTimeout(catsDue);
+      catsDue = setTimeout(() => { void api.storage?.set?.("openCats", [...openCats].slice(0, 2000)); }, 400);
     };
 
     const top = api.el("div", "nod-top");
@@ -324,7 +334,7 @@ export const program = {
 
     const namePlace = () => {
       const on = [...side.children].find((one) => one.dataset.top === state.chosen);
-      placeBox.textContent = on?.firstChild?.textContent || "Everything";
+      placeBox.textContent = on?.dataset.label || on?.firstChild?.textContent || "Everything";
     };
 
     const closeDrawer = () => {
@@ -458,7 +468,7 @@ export const program = {
       for (const item of state.all) {
         if (!state.hidden && item.off) continue;
         if (state.source !== "all" && item.one.source !== state.source) continue;
-        counts.set(item.top, (counts.get(item.top) || 0) + 1);
+        for (const cat of item.cats) counts.set(cat, (counts.get(cat) || 0) + 1);
         item.tags.forEach((tag, at) => {
           tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
           if (!tagLabels.has(tag)) tagLabels.set(tag, item.shownTags[at] || tag);
@@ -500,8 +510,40 @@ export const program = {
         }
       }
       if (marked) places.push(api.el("div", "nod-side-head", "Categories"));
-      const names = [...counts.keys()].sort((a, b) => a.localeCompare(b));
-      for (const name of names) places.push(placeOf(name, name, counts.get(name)));
+      const kids = new Map();
+      for (const path of counts.keys()) {
+        const cut = path.lastIndexOf("/");
+        const parent = cut < 0 ? "" : path.slice(0, cut);
+        if (!kids.has(parent)) kids.set(parent, []);
+        kids.get(parent).push(path);
+      }
+      const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
+      for (const list of kids.values()) list.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+      if (state.chosen !== ALL && counts.has(state.chosen)) {
+        const parts = state.chosen.split("/");
+        for (let at = 1; at < parts.length; at += 1) openCats.add(parts.slice(0, at).join("/"));
+      }
+      const branch = (parent, depth) => {
+        for (const path of kids.get(parent) || []) {
+          const twigs = kids.has(path);
+          const place = api.el("button", "nod-place nod-place-cat");
+          place.dataset.top = path;
+          place.dataset.label = path.split("/").join(" / ");
+          place.style.setProperty("--nod-depth", String(depth));
+          const twist = api.el("span", "nod-twist");
+          if (twigs) {
+            twist.dataset.twist = path;
+            twist.setAttribute("aria-hidden", "true");
+            place.setAttribute("aria-expanded", openCats.has(path) ? "true" : "false");
+          }
+          place.append(twist, api.el("span", "nod-cat-name", nameOf(path)),
+            api.el("span", "nod-count", String(counts.get(path))));
+          place.title = place.dataset.label;
+          places.push(place);
+          if (twigs && openCats.has(path)) branch(path, depth + 1);
+        }
+      };
+      branch("", 0);
       for (const place of places) {
         if (!place.classList.contains("nod-place")) continue;
         place.type = "button";
@@ -604,12 +646,28 @@ export const program = {
       drawSide();
       refilter();
     });
+    const toggleCat = (path, open = !openCats.has(path)) => {
+      if (open) openCats.add(path);
+      else openCats.delete(path);
+      saveCats();
+      const keep = side.scrollTop;
+      drawSide();
+      side.scrollTop = keep;
+    };
     side.addEventListener("click", (event) => {
-      const place = event.target instanceof Element ? event.target.closest(".nod-place") : null;
-      if (!place || place.dataset.top === state.chosen) return;
+      const target = event.target instanceof Element ? event.target : null;
+      const twist = target?.closest("[data-twist]");
+      if (twist) {
+        toggleCat(twist.dataset.twist);
+        return;
+      }
+      const place = target?.closest(".nod-place");
+      if (!place) return;
+      if (place.getAttribute("aria-expanded") === "false") toggleCat(place.dataset.top, true);
+      if (place.dataset.top === state.chosen) return;
       state.chosen = place.dataset.top;
       for (const one of side.children) {
-        one.classList.toggle("nod-place-on", one === place);
+        one.classList.toggle("nod-place-on", one.dataset.top === state.chosen);
       }
       namePlace();
       sideOpen(false);
@@ -658,6 +716,10 @@ export const program = {
     const sized = new ResizeObserver(paintSoon);
     sized.observe(list);
     win.onClose(() => {
+      if (catsDue) {
+        clearTimeout(catsDue);
+        void api.storage?.set?.("openCats", [...openCats].slice(0, 2000));
+      }
       unmark?.();
       sized.disconnect();
       cancelAnimationFrame(paintDue);
@@ -716,6 +778,15 @@ export const program = {
         border: 1.5px solid currentColor; border-radius: 2px; opacity: .55; }
       .nod-place-fav::before { content: "★"; flex: none; font-size: 11px; opacity: .8; }
       .nod-place-tag::before { content: "#"; flex: none; opacity: .5; }
+      .nod-place-cat { gap: 4px; padding-left: calc(4px + var(--nod-depth, 0) * 12px); }
+      .nod-twist { flex: none; width: 12px; height: 12px; display: inline-flex;
+        align-items: center; justify-content: center; border-radius: 3px; }
+      .nod-twist[data-twist]::before { content: ""; width: 5px; height: 5px;
+        border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+        transform: rotate(-45deg); opacity: .6; transition: transform .12s; }
+      .nod-place-cat[aria-expanded="true"] > .nod-twist::before { transform: rotate(45deg); }
+      .nod-twist[data-twist]:hover { background: var(--om-hover); }
+      .nod-cat-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .nod-side-head { margin: 8px 8px 2px; font-size: 10px; letter-spacing: .04em;
         text-transform: uppercase; opacity: .5; }
       .nod-star { flex: none; font-size: 11px; color: var(--om-host-accent, #388bfd); }
@@ -803,6 +874,11 @@ export const program = {
 
     win.autofocus?.(find);
     requestAnimationFrame(() => setTimeout(fill, 0));
+    Promise.resolve(api.storage?.get?.("openCats", [])).then((held) => {
+      if (!Array.isArray(held) || !held.length) return;
+      for (const path of held) openCats.add(String(path));
+      if (state.all.length) drawSide();
+    }).catch(() => {});
     return win;
   },
 };

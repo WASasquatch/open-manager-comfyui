@@ -104,7 +104,8 @@ the centre of the graph view, selects it and minimises Nodes; dragging drops it 
 Escape closes the preview, then clears the search. The star in the preview, or a right-click on a
 node, makes it a favourite; **Folder and tags** files it in a favourites folder and tags it.
 Favourites, each folder and each tag are listed beside the categories, and `#tag` in the search
-narrows to a tag. Right-click a folder to rename or delete it. The folders are ComfyUI's own
+narrows to a tag. Categories form a tree: the arrow beside one opens its subcategories, and
+picking a category lists every node under it. Right-click a folder to rename or delete it. The folders are ComfyUI's own
 favourites, shared with its Node Library.
 
 Nodes is also a sidebar tab, beside Discovery, under **Open Manager → Interface → Nodes in the
@@ -113,10 +114,10 @@ small window, the categories, favourites and tags fold into a button beside the 
 
 **Workflows** shows the saved workflows three ways. **List** is the folder tree, with favourites
 on top. **Icons** shows one folder at a time, with its path above to click back up and a size
-slider below. **Details** has name, modified and size columns to sort by. The search box finds
+slider below. **Details** is the same tree with name, modified and size columns to sort by. The search box finds
 workflows in every folder. In List a click opens a workflow; in Icons and Details a click
 selects and a double-click opens. Ctrl and Shift select more than one. F2 renames, Delete
-deletes, Enter opens, and Backspace goes up a folder.
+deletes, Enter opens, and Backspace goes up a folder in Icons.
 
 Drag workflows and folders onto a folder, or onto a folder in the path, to move them.
 Right-click a workflow for Open, Rename, Duplicate, Move to, favourites, its thumbnail and

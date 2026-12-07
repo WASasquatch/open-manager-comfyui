@@ -1611,6 +1611,23 @@ function scheduleVuePaint() {
   }, VUE_SWEEP);
 }
 
+const VUE_PAINT_PROPS = new Set(["color", "bgcolor", "mode", "flags.collapsed"]);
+let triggerHooked = false;
+
+function installTriggerHook() {
+  const proto = window.LiteGraph?.LGraph?.prototype;
+  if (triggerHooked || typeof proto?.trigger !== "function") return;
+  const original = proto.trigger;
+  proto.trigger = function (action, param) {
+    if (action === "node:property:changed" && activeExtras
+        && VUE_PAINT_PROPS.has(param?.property) && vueNodesOn()) {
+      try { scheduleVuePaint(); } catch {}
+    }
+    return original.call(this, action, param);
+  };
+  triggerHooked = true;
+}
+
 function dropVueObserver() {
   if (vueObserver) vueObserver.disconnect();
   vueObserver = null;
@@ -1738,7 +1755,10 @@ export function applyExtras(palette) {
     }
   }
 
-  if (extras) installDrawHook();
+  if (extras) {
+    installDrawHook();
+    installTriggerHook();
+  }
   try {
     syncOmPalette();
     applyOmTheme(extras);

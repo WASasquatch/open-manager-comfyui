@@ -6,7 +6,7 @@ import configparser
 import re
 from pathlib import Path
 
-__all__ = ["describe"]
+__all__ = ["describe", "web_remote"]
 
 _READMES = ("README.md", "README.MD", "Readme.md", "readme.md", "README.rst", "README.txt",
             "README")
@@ -61,6 +61,37 @@ def _pyproject(directory: Path) -> dict:
     }
 
 
+def _git_dir(directory: Path) -> Path | None:
+    """A clone's git directory, following a ``.git`` file's ``gitdir:`` pointer."""
+    git = directory / ".git"
+    if not git.exists():
+        return None
+    if git.is_file():
+        pointer = _read(git, 4096).strip()
+        if pointer.startswith("gitdir:"):
+            candidate = Path(pointer.split(":", 1)[1].strip())
+            git = candidate if candidate.is_absolute() else (directory / candidate).resolve()
+    return git
+
+
+def _remote(git: Path) -> str:
+    """The origin remote's URL, or the first remote's where there is no origin."""
+    config = configparser.ConfigParser()
+    found = ""
+    try:
+        config.read_string(_read(git / "config", 64_000))
+        for section in config.sections():
+            if section.startswith('remote "'):
+                url = config.get(section, "url", fallback="")
+                if url:
+                    found = url
+                    if 'remote "origin"' == section:
+                        break
+    except (configparser.Error, ValueError):
+        pass
+    return found
+
+
 def _git(directory: Path) -> dict:
     """Where a clone came from and what it is sitting on.
 
@@ -71,28 +102,13 @@ def _git(directory: Path) -> dict:
         ``{remote, branch, commit}``, any of which may be empty. Empty overall where the
         directory is not a clone.
     """
-    git = directory / ".git"
-    if not git.exists():
+    git = _git_dir(directory)
+    if git is None:
         return {}
-    if git.is_file():
-        pointer = _read(git, 4096).strip()
-        if pointer.startswith("gitdir:"):
-            candidate = Path(pointer.split(":", 1)[1].strip())
-            git = candidate if candidate.is_absolute() else (directory / candidate).resolve()
     out: dict = {}
-
-    config = configparser.ConfigParser()
-    try:
-        config.read_string(_read(git / "config", 64_000))
-        for section in config.sections():
-            if section.startswith('remote "'):
-                url = config.get(section, "url", fallback="")
-                if url:
-                    out["remote"] = url
-                    if 'remote "origin"' == section:
-                        break
-    except (configparser.Error, ValueError):
-        pass
+    remote = _remote(git)
+    if remote:
+        out["remote"] = remote
 
     head = _read(git / "HEAD", 4096).strip()
     if head.startswith("ref:"):
@@ -110,6 +126,37 @@ def _git(directory: Path) -> dict:
         out["commit"] = head
         out["branch"] = "detached"
     return out
+
+
+_SCP_REMOTE = re.compile(r"^[\w.-]+@([\w.-]+):(.+)$")
+
+
+def web_remote(directory: Path) -> str:
+    """The web address of a clone's remote, without credentials or ``.git``.
+
+    Args:
+        directory: The pack directory.
+
+    Returns:
+        An ``http(s)://`` URL, or empty where the directory is not a clone of a web host.
+    """
+    git = _git_dir(directory)
+    remote = _remote(git).strip() if git is not None else ""
+    scp = _SCP_REMOTE.match(remote)
+    if scp:
+        scheme, host, path = "https", scp.group(1), scp.group(2)
+    else:
+        found = re.match(r"^(https?|ssh)://([^/]+)/(.*)$", remote, re.I)
+        if not found:
+            return ""
+        scheme, host, path = found.group(1).lower(), found.group(2), found.group(3)
+        host = host.rsplit("@", 1)[-1]
+        if scheme == "ssh":
+            scheme, host = "https", host.split(":", 1)[0]
+    path = re.sub(r"\.git$", "", path.strip("/"))
+    if not host or not path:
+        return ""
+    return f"{scheme}://{host}/{path}"
 
 
 def _readme(directory: Path) -> dict:

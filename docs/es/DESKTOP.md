@@ -110,7 +110,8 @@ de la vista del grafo, lo selecciona y minimiza Nodes; al arrastrarlo, cae donde
 cierra la vista previa, luego borra la búsqueda. La estrella de la vista previa, o un clic derecho
 en un nodo, lo marca como favorito; **Folder and tags** (carpeta y etiquetas) lo archiva en una
 carpeta de favoritos y lo etiqueta. Los favoritos, cada carpeta y cada etiqueta aparecen junto a
-las categorías, y `#tag` en la búsqueda filtra por una etiqueta. Haz clic derecho en una carpeta
+las categorías, y `#tag` en la búsqueda filtra por una etiqueta. Las categorías forman un árbol: la flecha junto a una abre sus
+subcategorías, y elegir una categoría lista todos los nodos que contiene. Haz clic derecho en una carpeta
 para renombrarla o eliminarla. Las carpetas son los propios favoritos de ComfyUI, compartidos con
 su Biblioteca de nodos.
 
@@ -121,11 +122,11 @@ los favoritos y las etiquetas se pliegan en un botón junto a los filtros de ori
 
 **Workflows** muestra los workflows guardados de tres formas. **Lista** es el árbol de
 carpetas, con los favoritos arriba. **Iconos** muestra una carpeta cada vez, con su ruta encima
-para volver atrás y un control de tamaño debajo. **Detalles** tiene columnas de nombre, fecha de
+para volver atrás y un control de tamaño debajo. **Detalles** es el mismo árbol, con columnas de nombre, fecha de
 modificación y tamaño para ordenar. La búsqueda encuentra workflows en todas las carpetas. En
 Lista, un clic abre un workflow; en Iconos y Detalles, un clic selecciona y un doble clic abre.
 Ctrl y Mayús seleccionan varios. F2 renombra, Supr elimina, Intro abre y Retroceso sube una
-carpeta.
+carpeta en Iconos.
 
 Arrastre workflows y carpetas sobre una carpeta, o sobre una carpeta de la ruta, para moverlos.
 Clic derecho en un workflow para Abrir, Renombrar, Duplicar, Mover a, favoritos, su miniatura y

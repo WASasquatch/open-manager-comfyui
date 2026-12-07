@@ -54,7 +54,7 @@
   "Nodes Manager fits its contents": "自定义节点管理器适应其内容",
   "ComfyUI's Nodes Manager frame stops at 1724px while its contents grow to 2200px on screens 3000px wide and over, which cuts off its right side, close button and filters. On, the frame is sized to its contents.": "ComfyUI 的自定义节点管理器框架最宽为 1724px，而在宽度 3000px 及以上的屏幕上其内容会增长到 2200px，导致右侧、关闭按钮和筛选器被截断。开启时，框架按内容调整大小。",
   "Sidebar editor": "侧边栏编辑器",
-  "Right-click the sidebar to hide or show its buttons.": "右键单击侧边栏可隐藏或显示其按钮。",
+  "Right-click the sidebar to hide, show or reorder its buttons.": "右键单击侧边栏可隐藏、显示或重新排列其按钮。",
   "Extension toolbox buttons show their names": "扩展的工具箱按钮显示名称",
   "ComfyUI names a selection toolbox button only from a translation file, so a button an extension adds shows no name on hover. On, it shows the name the extension gave it.": "ComfyUI 只从翻译文件获取选择工具箱按钮的名称，因此扩展添加的按钮悬停时不显示名称。开启时，显示扩展为其指定的名称。",
   "Bottom panel header has no frame": "底部面板标题栏无边框",
@@ -522,5 +522,10 @@
   "Not saved": "未保存",
   "New workflow here": "在此新建工作流",
   "Folder and tags...": "文件夹和标签...",
-  "New workflow": "新建工作流"
+  "New workflow": "新建工作流",
+  "Default order": "默认顺序",
+  "{shown} of {total}": "{shown} / {total}",
+  "Sidebar": "侧边栏",
+  "Hide {name}": "隐藏 {name}",
+  "Edit sidebar...": "编辑侧边栏..."
 }

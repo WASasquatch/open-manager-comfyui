@@ -11,6 +11,7 @@
 | Any ref | Branch, tag or commit |
 | Every `custom_nodes` folder | Packs in each `custom_nodes` path `extra_model_paths.yaml` adds are listed and managed where they are; new installs go to ComfyUI's first |
 | Licences | Per pack, sortable |
+| Links | Each pack in every list links to its registry page and its repository |
 | Folders and tags | Installed packs grouped in folders of your own and tagged, from a pack's menu; `#tag` in the search lists a tag's packs |
 | Themes | Gradients, icons, backdrops. [THEMES.md](THEMES.md) |
 | Fast sync | Whole registry in seconds |

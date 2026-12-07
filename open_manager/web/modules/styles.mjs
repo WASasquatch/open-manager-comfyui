@@ -536,6 +536,8 @@ sidebarStyle.textContent = `
   border: 1px solid var(--om-border); color: var(--om-muted); border-radius: 999px; line-height: 15px; }
 .om-side-ictl { flex: none; }
 .om-stars { color: var(--om-muted); font-size: 11px; white-space: nowrap; }
+.om-meta-end { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; flex: none; }
+.om-meta-end:empty { display: none; }
 .om-card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px; align-content: start; }
 .om-card { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 10px;

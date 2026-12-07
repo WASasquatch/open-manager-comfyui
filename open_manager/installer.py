@@ -1371,7 +1371,7 @@ def list_installed() -> list[dict]:
     """Every pack directory currently in each custom_nodes root.
 
     Returns:
-        One entry per pack, each ``{id, version, dir, disabled, from_git, installed_at}``.
+        One entry per pack, each ``{id, version, dir, disabled, from_git, remote, installed_at}``.
         ``id`` is the pack's pyproject name where it declares one, otherwise the directory
         name. ``from_git`` marks a working copy: a clone, or one this installed from a
         repository. ``installed_at`` is a POSIX timestamp, 0 where none could be worked out.
@@ -1398,13 +1398,17 @@ def _installed_entry(child: Path) -> dict | None:
     """One :func:`list_installed` entry, or ``None`` for anything that is not a pack."""
     if not child.is_dir() or child.name.startswith(".") or child.name == "__pycache__":
         return None
+    from . import local
+
     version = _version_in(child)
+    cloned = (child / ".git").exists()
     return {
         "id": _pyproject_name(child) or child.name,
         "version": version,
         "dir": child.name,
         "disabled": child.name.endswith(".disabled"),
-        "from_git": (child / ".git").exists() or version.startswith("git:"),
+        "from_git": cloned or version.startswith("git:"),
+        "remote": local.web_remote(child) if cloned else "",
         "installed_at": _installed_at(child),
     }
 

@@ -11,6 +11,7 @@
 | N’importe quelle référence | Branche, tag ou commit |
 | Chaque dossier `custom_nodes` | Les packs de chaque chemin `custom_nodes` qu’ajoute `extra_model_paths.yaml` sont listés et gérés là où ils sont ; les nouvelles installations vont dans le premier de ComfyUI |
 | Licences | Par pack, triables |
+| Liens | Chaque pack, dans chaque liste, renvoie à sa page du registre et à son dépôt |
 | Dossiers et tags | Les packs installés regroupés dans vos propres dossiers et tagués, depuis le menu d’un pack ; `#tag` dans la recherche liste les packs d’un tag |
 | Thèmes | Dégradés, icônes, arrière-plans. [THEMES.md](THEMES.md) |
 | Synchronisation rapide | Le registre entier en quelques secondes |

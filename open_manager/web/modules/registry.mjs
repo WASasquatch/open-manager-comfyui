@@ -7,7 +7,7 @@ import { openPack, openRepoPack } from "./packs.mjs";
 import { loadingBlock } from "./markdown.mjs";
 import { panelSetting } from "./settings.mjs";
 import { quickInstall } from "./pack-extras.mjs";
-import { queueLicense, packIcon, buildResultRow, buildResultTableRow, buildResultCard } from "./results.mjs";
+import { queueLicense, packIcon, packLinks, buildResultRow, buildResultTableRow, buildResultCard } from "./results.mjs";
 import { collectMissingNodeTypes, collectMissingNodeHints, viewGeneration, viewIsCurrent, openPanelWindow } from "./discovery.mjs";
 
 let onLicencesResolved = null;
@@ -47,7 +47,9 @@ async function renderMissing(container) {
     const text = el("div", "om-side-text");
     text.appendChild(el("div", "om-side-name", pack.title));
     const shown = pack.classes.slice(0, 3).join(", ") + (pack.classes.length > 3 ? "…" : "");
-    text.appendChild(el("div", "om-side-meta", `${pack.classes.length} node(s): ${shown}`));
+    const meta = el("div", "om-side-meta", `${pack.classes.length} node(s): ${shown}`);
+    meta.appendChild(packLinks({ registry_id: pack.installable ? pack.pack_id : "", repository: pack.repo }));
+    text.appendChild(meta);
     if (pack.installable) text.onclick = () => openPack(pack.pack_id);
     else if (pack.repo) text.onclick = () => openRepoPack(pack);
     row.appendChild(text);

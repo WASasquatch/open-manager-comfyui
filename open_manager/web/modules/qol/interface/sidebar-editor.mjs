@@ -3,8 +3,13 @@ import { piniaStores } from "../shared.mjs";
 import { i18nGlobal } from "../../command-labels.mjs";
 import { el, openRowMenu } from "../../ui.mjs";
 import { createFloatingPanel, floatingPanel, closeFloatingPanel } from "../../windows.mjs";
+import { t } from "../../i18n.mjs";
 
 const HIDDEN = "openManager.sidebarHidden";
+
+const ORDER = "openManager.sidebarOrder";
+
+const DRAG_TYPE = "application/x-om-sidebar-tab";
 
 const TOOLBAR = "SideToolbar";
 
@@ -25,6 +30,16 @@ const CSS = `
 .om-sbe-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; }
 .om-sbe-row > input { flex: none; margin: 0; cursor: pointer; }
+.om-sbe-row { position: relative; }
+.om-sbe-grip { flex: none; width: 8px; height: 14px; cursor: grab; opacity: .5;
+  background: radial-gradient(circle, currentColor 1.1px, transparent 1.3px) 0 0 / 4px 4px; }
+.om-sbe-row:hover .om-sbe-grip { opacity: .9; }
+.om-sbe-dragging { opacity: .45; }
+.om-sbe-above::after, .om-sbe-below::after { content: ""; position: absolute; left: 0; right: 0;
+  height: 2px; background: var(--om-accent, #4493f8); pointer-events: none; }
+.om-sbe-above::after { top: -1px; }
+.om-sbe-below::after { bottom: -1px; }
+.om-sbe-foot { display: flex; justify-content: flex-end; padding: 4px 8px 8px; }
 `;
 
 function vueApp() {
@@ -54,6 +69,47 @@ async function setHidden(id, hide) {
   try {
     await app.extensionManager.setting.set(HIDDEN, [...now]);
   } catch {}
+}
+
+let saving = null;
+
+function savedOrder() {
+  if (saving) return saving;
+  let held = null;
+  try { held = settingStore()?.get?.(ORDER); } catch {}
+  return Array.isArray(held) ? held.map(String) : [];
+}
+
+async function setOrder(ids) {
+  saving = ids;
+  try {
+    await app.extensionManager.setting.set(ORDER, ids);
+  } catch {}
+  if (saving === ids) saving = null;
+}
+
+const natural = [];
+
+function noteNatural(tabs) {
+  for (const tab of tabs) if (!natural.includes(tab.id)) natural.push(tab.id);
+}
+
+function sortTabs(tabs, order) {
+  const rank = (id, list) => {
+    const at = list.indexOf(id);
+    return at < 0 ? Infinity : at;
+  };
+  return tabs.slice().sort((a, b) => (rank(a.id, order) - rank(b.id, order))
+    || (rank(a.id, natural) - rank(b.id, natural)));
+}
+
+function arrange(order = savedOrder()) {
+  const store = tabStore();
+  const tabs = store?.sidebarTabs;
+  if (!Array.isArray(tabs)) return;
+  noteNatural(tabs);
+  const sorted = sortTabs(tabs, order);
+  if (sorted.some((tab, at) => tab !== tabs[at])) store.sidebarTabs = sorted;
 }
 
 function textOf(value) {
@@ -108,12 +164,60 @@ function poke() {
   if (Array.isArray(store?.sidebarTabs)) store.sidebarTabs = store.sidebarTabs.slice();
 }
 
+function rowDraggable(row, grip, list) {
+  grip.draggable = true;
+  const clear = () => row.classList.remove("om-sbe-above", "om-sbe-below");
+  const below = (event) => {
+    const box = row.getBoundingClientRect();
+    return event.clientY > box.top + box.height / 2;
+  };
+  grip.addEventListener("dragstart", (event) => {
+    event.dataTransfer.setData(DRAG_TYPE, row.dataset.tab);
+    event.dataTransfer.effectAllowed = "move";
+    event.dataTransfer.setDragImage(row, 12, row.offsetHeight / 2);
+    list._omDragging = row;
+    row.classList.add("om-sbe-dragging");
+  });
+  grip.addEventListener("dragend", () => {
+    row.classList.remove("om-sbe-dragging");
+    list._omDragging = null;
+  });
+  row.addEventListener("dragover", (event) => {
+    const moving = list._omDragging;
+    if (!moving || moving === row) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    const after = below(event);
+    row.classList.toggle("om-sbe-below", after);
+    row.classList.toggle("om-sbe-above", !after);
+  });
+  row.addEventListener("dragleave", (event) => {
+    if (!row.contains(event.relatedTarget)) clear();
+  });
+  row.addEventListener("drop", (event) => {
+    const moving = list._omDragging;
+    clear();
+    if (!moving || moving === row) return;
+    event.preventDefault();
+    list.insertBefore(moving, below(event) ? row.nextSibling : row);
+    const ids = [...list.children].map((one) => one.dataset.tab).filter(Boolean);
+    arrange(ids);
+    void setOrder(ids);
+  });
+}
+
 function paintEditor(panel) {
   const store = tabStore();
   const hidden = hiddenIds();
   const list = el("div", "om-sbe");
   for (const tab of store?.sidebarTabs || []) {
     const row = el("label", `om-sbe-row${hidden.has(tab.id) ? " om-sbe-off" : ""}`);
+    row.dataset.tab = tab.id;
+    const grip = el("span", "om-sbe-grip");
+    grip.setAttribute("aria-hidden", "true");
+    grip.addEventListener("click", (event) => event.preventDefault());
+    row.appendChild(grip);
+    rowDraggable(row, grip, list);
     row.appendChild(tabIcon(tab));
     row.appendChild(el("span", "om-sbe-name", tabName(tab)));
     const box = el("input");
@@ -126,13 +230,25 @@ function paintEditor(panel) {
     row.appendChild(box);
     list.appendChild(row);
   }
-  panel.body.replaceChildren(list);
+  const parts = [list];
+  if (savedOrder().length) {
+    const foot = el("div", "om-sbe-foot");
+    const reset = el("button", "om-btn", t("Default order"));
+    reset.onclick = async () => {
+      await setOrder([]);
+      arrange([]);
+      paintEditor(panel);
+    };
+    foot.appendChild(reset);
+    parts.push(foot);
+  }
+  panel.body.replaceChildren(...parts);
   const shown = (store?.sidebarTabs || []).filter((tab) => !hidden.has(tab.id)).length;
-  panel.setBadge(`${shown} of ${(store?.sidebarTabs || []).length}`);
+  panel.setBadge(t("{shown} of {total}", { shown, total: (store?.sidebarTabs || []).length }));
 }
 
 function openEditor() {
-  const panel = createFloatingPanel({ key: PANEL, title: "Sidebar", width: 360, height: 480 });
+  const panel = createFloatingPanel({ key: PANEL, title: t("Sidebar"), width: 360, height: 480 });
   panel.present();
   paintEditor(panel);
   return panel;
@@ -157,8 +273,8 @@ function onMenu(event) {
   const id = button?.dataset.testid?.slice(0, -"-tab-button".length) || "";
   const tab = id ? (tabStore()?.sidebarTabs || []).find((one) => one.id === id) : null;
   const items = [];
-  if (tab) items.push({ label: `Hide ${tabName(tab)}`, fn: () => { void setHidden(tab.id, true); } });
-  items.push({ label: "Edit sidebar...", fn: () => openEditor() });
+  if (tab) items.push({ label: t("Hide {name}", { name: tabName(tab) }), fn: () => { void setHidden(tab.id, true); } });
+  items.push({ label: t("Edit sidebar..."), fn: () => openEditor() });
   const anchor = button || pointAnchor(event);
   openRowMenu(anchor, { items, align: "left" });
 }
@@ -166,7 +282,7 @@ function onMenu(event) {
 export default {
   key: "qolSidebarEditor",
   name: "Sidebar editor",
-  tooltip: "Right-click the sidebar to hide or show its buttons.",
+  tooltip: "Right-click the sidebar to hide, show or reorder its buttons.",
   issues: [],
   defaultValue: true,
   verified: "1.59.15",
@@ -219,6 +335,10 @@ export default {
     vue._context.optionsCache = new WeakMap();
     for (const instance of toolbars()) take(instance);
     poke();
+    arrange();
+    const stopWatch = tabStore()?.$subscribe?.(() => {
+      if (live) arrange();
+    }, { detached: true });
     document.addEventListener("contextmenu", onMenu, true);
     const sheet = document.createElement("style");
     sheet.textContent = CSS;
@@ -227,12 +347,20 @@ export default {
       const panel = floatingPanel(PANEL);
       if (panel) paintEditor(panel);
     };
+    const reorder = () => {
+      arrange();
+      repaint();
+    };
     const settings = app.ui?.settings;
     settings?.addEventListener?.(`${HIDDEN}.change`, repaint);
+    settings?.addEventListener?.(`${ORDER}.change`, reorder);
     track(() => {
       live = false;
+      stopWatch?.();
+      arrange([]);
       document.removeEventListener("contextmenu", onMenu, true);
       settings?.removeEventListener?.(`${HIDDEN}.change`, repaint);
+      settings?.removeEventListener?.(`${ORDER}.change`, reorder);
       const mixins = vue._context?.mixins;
       const at = Array.isArray(mixins) ? mixins.indexOf(mixin) : -1;
       if (at >= 0) mixins.splice(at, 1);

@@ -11,6 +11,7 @@
 | Cualquier referencia | Rama, etiqueta o commit |
 | Cada carpeta `custom_nodes` | Los paquetes de cada ruta `custom_nodes` que añade `extra_model_paths.yaml` se listan y se gestionan donde están; las instalaciones nuevas van a la primera de ComfyUI |
 | Licencias | Por paquete, ordenables |
+| Enlaces | Cada paquete, en cada lista, enlaza a su página del registro y a su repositorio |
 | Carpetas y etiquetas | Los paquetes instalados se agrupan en carpetas propias y se etiquetan, desde el menú de un paquete; `#tag` en la búsqueda lista los paquetes de una etiqueta |
 | Temas | Degradados, iconos, fondos. [THEMES.md](THEMES.md) |
 | Sincronización rápida | El registro entero en segundos |

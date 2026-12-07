@@ -110,7 +110,8 @@ graphe) place le nœud au centre de la vue du graphe, le sélectionne et réduit
 glissement le dépose là où il tombe. Escape ferme l’aperçu, puis efface la recherche. L’étoile de
 l’aperçu, ou un clic droit sur un nœud, en fait un favori ; **Folder and tags** (dossier et tags)
 le range dans un dossier de favoris et lui ajoute des tags. Les favoris, chaque dossier et chaque
-tag sont listés à côté des catégories, et `#tag` dans la recherche restreint à un tag. Faites un
+tag sont listés à côté des catégories, et `#tag` dans la recherche restreint à un tag. Les catégories forment une arborescence : la flèche à côté d’une catégorie
+ouvre ses sous-catégories, et choisir une catégorie liste tous les nœuds qu’elle contient. Faites un
 clic droit sur un dossier pour le renommer ou le supprimer. Les dossiers sont les favoris propres
 à ComfyUI, partagés avec sa Bibliothèque de nœuds.
 
@@ -121,11 +122,11 @@ replient dans un bouton à côté des filtres de source.
 
 **Workflows** affiche les workflows enregistrés de trois façons. **Liste** est l’arborescence
 des dossiers, avec les favoris en tête. **Icônes** affiche un dossier à la fois, avec son chemin
-au-dessus pour remonter et un curseur de taille en dessous. **Détails** a des colonnes nom, date
+au-dessus pour remonter et un curseur de taille en dessous. **Détails** est la même arborescence, avec des colonnes nom, date
 de modification et taille pour trier. La recherche trouve les workflows dans tous les dossiers.
 Dans Liste, un clic ouvre un workflow ; dans Icônes et Détails, un clic sélectionne et un double
 clic ouvre. Ctrl et Maj en sélectionnent plusieurs. F2 renomme, Suppr supprime, Entrée ouvre et
-Retour arrière remonte d’un dossier.
+Retour arrière remonte d’un dossier dans Icônes.
 
 Glissez des workflows et des dossiers sur un dossier, ou sur un dossier du chemin, pour les
 déplacer. Un clic droit sur un workflow propose Ouvrir, Renommer, Dupliquer, Déplacer vers, les

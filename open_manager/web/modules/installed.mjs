@@ -6,7 +6,7 @@ import { remindRestart, makeInstallControl, foldId, indexInstalled, updateTarget
 import { openPack, openRepoPack } from "./packs.mjs";
 import { loadingBlock } from "./markdown.mjs";
 import { loadSelfInfo, selfUpdateTarget, openAboutDialog, vtReady, vtRemaining, panelSetting } from "./settings.mjs";
-import { packIcon, starCount } from "./results.mjs";
+import { packIcon, packLinks } from "./results.mjs";
 import { viewGeneration, viewIsCurrent, refreshInstalledIfActive } from "./discovery.mjs";
 import { dropdown } from "./registry.mjs";
 import { dlPost } from "./net.mjs";
@@ -420,8 +420,6 @@ function buildInstalledRow(pack, conflict = null, fresh = false, onTag = null) {
   const meta = el("div", "om-side-meta");
   const shownDir = pack.disabled ? pack.dir.replace(/\.disabled$/, "") : pack.dir;
   meta.appendChild(document.createTextNode(`${pack.version}${shownDir !== pack.id ? " · " + shownDir : ""}`));
-  const istars = starCount(pack.stars);
-  if (istars) meta.appendChild(istars);
   const SOURCES = {
     github: ["from a repository", "cloned or installed from a Git URL; it updates from there"],
     registry: ["from the registry", "installed from the Comfy Registry"],
@@ -463,6 +461,7 @@ function buildInstalledRow(pack, conflict = null, fresh = false, onTag = null) {
     meta.appendChild(el("span", "om-upd", `update → ${selfUpdateTarget(pack)}`));
   }
   for (const tag of packMarks(pack).tags) meta.appendChild(tagPill(tag, onTag));
+  meta.appendChild(packLinks(pack));
   text.appendChild(meta);
   const listed = conflict?.conflicts || [];
   for (const item of listed) {

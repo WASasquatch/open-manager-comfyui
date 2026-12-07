@@ -1,7 +1,7 @@
 import { api } from "../../../scripts/api.js";
 import { API } from "./base.mjs";
 import { el, toast, notify } from "./ui.mjs";
-import { packIcon } from "./results.mjs";
+import { packIcon, packLinks } from "./results.mjs";
 import { openPack } from "./packs.mjs";
 import { foldId, installedPack, loadInstalledIndex, packName } from "./installs.mjs";
 import { rootGraph, locateNode, revealNode } from "./node-focus.mjs";
@@ -76,6 +76,7 @@ function packOwner(folder, fallback) {
     label,
     icon: held?.icon || "",
     packId: held?.registry_id || "",
+    pack: held,
   };
 }
 
@@ -148,6 +149,7 @@ function groupNodes() {
     const group = groups.get(owner.key) || { ...owner, types: new Map(), ids: [], hints: {} };
     if (!group.packId && owner.packId) group.packId = owner.packId;
     if (!group.icon && owner.icon) group.icon = owner.icon;
+    if (!group.pack && owner.pack) group.pack = owner.pack;
     groups.set(owner.key, group);
     group.types.set(node.type, (group.types.get(node.type) || 0) + 1);
     group.ids.push({ id, title: node.title || node.type, type: node.type, mode: MODES[node.mode] || "" });
@@ -203,7 +205,9 @@ function groupRow(group) {
   const types = [...group.types.keys()];
   const shown = types.slice(0, 4).join(", ") + (types.length > 4 ? "…" : "");
   const count = group.ids.length;
-  text.appendChild(el("div", "om-side-meta", `${count} node${count === 1 ? "" : "s"}: ${shown}`));
+  const meta = el("div", "om-side-meta", `${count} node${count === 1 ? "" : "s"}: ${shown}`);
+  if (group.pack) meta.appendChild(packLinks(group.pack));
+  text.appendChild(meta);
   if (group.from?.length) text.appendChild(el("div", "om-side-meta", `From ${group.from.join(", ")}`));
   const ids = el("div", "om-used-ids");
   for (const one of group.ids) {

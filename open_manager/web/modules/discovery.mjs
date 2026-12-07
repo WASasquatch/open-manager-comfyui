@@ -5,7 +5,7 @@ import { el, openUrl, closeOn, toast, notify, askText, confirmAction } from "./u
 import { remindRestart, restartServer, makeInstallControl, installFromRepo, uninstall } from "./installs.mjs";
 import { asWindow, windowSize, createFloatingPanel, floatingPanel, closeFloatingPanel } from "./windows.mjs";
 import { openRepoPack } from "./packs.mjs";
-import { packIcon } from "./results.mjs";
+import { packIcon, packLinks } from "./results.mjs";
 import { renderInstalled } from "./installed.mjs";
 import { renderMissing, sinceText, renderRegistry } from "./registry.mjs";
 import { renderInUse } from "./in-use.mjs";
@@ -388,6 +388,7 @@ function buildGithubRow(repo, container) {
     meta.appendChild(el("span", "om-upd", repo.installed_version));
     if (repo.dir && repo.dir !== repo.name) meta.appendChild(el("span", "om-disabled", repo.dir));
   }
+  meta.appendChild(packLinks({ repository: repo.url }));
   text.appendChild(meta);
   const pack = { repo: repo.url, title: repo.name, classes: [] };
   text.onclick = () => openRepoPack(pack);

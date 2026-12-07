@@ -53,7 +53,7 @@
   "Nodes Manager fits its contents": "Le Gestionnaire de nœuds personnalisés s’adapte à son contenu",
   "ComfyUI's Nodes Manager frame stops at 1724px while its contents grow to 2200px on screens 3000px wide and over, which cuts off its right side, close button and filters. On, the frame is sized to its contents.": "Le cadre du Gestionnaire de nœuds personnalisés de ComfyUI s’arrête à 1724px alors que son contenu s’étend à 2200px sur les écrans de 3000px de large et plus, ce qui coupe son côté droit, son bouton de fermeture et ses filtres. Activé, le cadre est dimensionné selon son contenu.",
   "Sidebar editor": "Éditeur de barre latérale",
-  "Right-click the sidebar to hide or show its buttons.": "Clic droit sur la barre latérale pour masquer ou afficher ses boutons.",
+  "Right-click the sidebar to hide, show or reorder its buttons.": "Clic droit sur la barre latérale pour masquer, afficher ou réordonner ses boutons.",
   "Extension toolbox buttons show their names": "Les boutons d’extension de la boîte à outils affichent leur nom",
   "ComfyUI names a selection toolbox button only from a translation file, so a button an extension adds shows no name on hover. On, it shows the name the extension gave it.": "ComfyUI ne nomme un bouton de la boîte à outils de sélection qu’à partir d’un fichier de traduction, donc un bouton ajouté par une extension n’affiche aucun nom au survol. Activé, il affiche le nom que l’extension lui a donné.",
   "Bottom panel header has no frame": "L’en-tête du panneau inférieur n’a pas de cadre",
@@ -522,5 +522,10 @@
   "Not saved": "Non enregistré",
   "New workflow here": "Nouveau workflow ici",
   "Folder and tags...": "Dossier et étiquettes...",
-  "New workflow": "Nouveau workflow"
+  "New workflow": "Nouveau workflow",
+  "Default order": "Ordre par défaut",
+  "{shown} of {total}": "{shown} sur {total}",
+  "Sidebar": "Barre latérale",
+  "Hide {name}": "Masquer {name}",
+  "Edit sidebar...": "Modifier la barre latérale..."
 }

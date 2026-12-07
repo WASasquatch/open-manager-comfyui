@@ -389,4 +389,36 @@ function buildResultCard(entry, index, hit) {
   return card;
 }
 
-export { queueLicense, packIcon, countText, plusMark, repoButton, registryButton, starCount, buildResultRow, dayText, buildResultTableRow, buildResultCard };
+const linkLicences = new Map();
+
+function linkLicence(entry) {
+  let held = linkLicences.get(entry.registry_id);
+  if (!held) {
+    held = { id: entry.registry_id, repository: entry.repository, license: entry.license,
+             license_tier: entry.license_tier, license_color: entry.license_color };
+    linkLicences.set(entry.registry_id, held);
+  }
+  return held;
+}
+
+function packLinks(entry) {
+  const end = el("span", "om-meta-end");
+  const stars = starCount(entry.stars);
+  if (stars) end.appendChild(stars);
+  if (entry.registry_id && entry.license_tier) {
+    const held = linkLicence(entry);
+    const lic = el("span", "om-lic");
+    paintLicense(lic, held);
+    queueLicense(held, lic);
+    end.appendChild(lic);
+  }
+  const trusted = trustBadge(entry);
+  if (trusted) end.appendChild(trusted);
+  const linkRegistry = entry.registry_id ? registryLink(entry) : null;
+  if (linkRegistry) end.appendChild(linkRegistry);
+  const link = repoLink({ repository: entry.remote || entry.repository });
+  if (link) end.appendChild(link);
+  return end;
+}
+
+export { queueLicense, packIcon, countText, plusMark, repoButton, registryButton, starCount, buildResultRow, dayText, buildResultTableRow, buildResultCard, packLinks };

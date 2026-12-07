@@ -555,34 +555,64 @@ export const program = {
       }
       table.appendChild(head);
       const found = matches();
-      const here = found || childrenOf(state.cwd);
-      for (const path of found ? found.folders : order(here.folders, "folder")) {
+      const folderRow = (path, depth) => {
         const row = api.el("div", "wfm-tr wfm-folder");
+        row.style.setProperty("--wfm-depth", String(depth));
         const name = api.el("div", "wfm-td wfm-col-name");
-        name.append(api.el("span", "wfm-folder-art"), nameNode(leaf(path), "folder", path));
+        const twist = api.el("span", "wfm-twist");
+        twist.dataset.twist = "1";
+        row.classList.toggle("wfm-shut", !state.open.has(path) && !found);
+        name.append(twist, api.el("span", "wfm-folder-art"), nameNode(leaf(path), "folder", path));
         row.append(name, api.el("div", "wfm-td wfm-col-modified"),
                    api.el("div", "wfm-td wfm-col-size", tn(holds(path), "{count} item", "{count} items")));
         bindItem(row, "folder", path);
         table.appendChild(row);
         visible.push(keyOf("folder", path));
-      }
-      for (const file of found ? found.files : order(here.files, "file")) {
+      };
+      const fileRow = (file, depth, where) => {
         const row = api.el("div", "wfm-tr wfm-file");
+        row.style.setProperty("--wfm-depth", String(depth));
         const name = api.el("div", "wfm-td wfm-col-name");
         name.append(art(file, true), nameNode(file.name, "file", file.path), pills(file), badges(file));
-        if (found && file.folder) name.appendChild(api.el("span", "wfm-where", file.folder));
+        if (where && file.folder) name.appendChild(api.el("span", "wfm-where", file.folder));
         row.append(name, api.el("div", "wfm-td wfm-col-modified", dated(file)),
                    api.el("div", "wfm-td wfm-col-size", api.bytes(file.size)));
         bindItem(row, "file", file.path);
         table.appendChild(row);
-        visible.push(keyOf("file", file.path));
+        return row;
+      };
+      if (found) {
+        for (const path of found.folders) folderRow(path, 0);
+        for (const file of found.files) {
+          fileRow(file, 0, true);
+          visible.push(keyOf("file", file.path));
+        }
+        return table;
       }
+      const favourites = order(state.files.filter((one) => one.favourite), "file");
+      if (favourites.length) {
+        table.appendChild(api.el("div", "wfm-head", t("Favourites")));
+        for (const file of favourites) fileRow(file, 0, true).classList.add("wfm-fav-row");
+        table.appendChild(api.el("div", "wfm-head", t("All workflows")));
+      }
+      const walk = (folder, depth) => {
+        const here = childrenOf(folder);
+        for (const path of order(here.folders, "folder")) {
+          folderRow(path, depth);
+          if (state.open.has(path)) walk(path, depth + 1);
+        }
+        for (const file of order(here.files, "file")) {
+          fileRow(file, depth, false);
+          visible.push(keyOf("file", file.path));
+        }
+      };
+      walk("", 0);
       return table;
     };
 
     const paintCrumbs = () => {
       crumbs.replaceChildren();
-      crumbs.hidden = state.view === "list" || !!state.term;
+      crumbs.hidden = state.view !== "icons" || !!state.term;
       if (crumbs.hidden) return;
       const up = api.el("button", "wfm-up");
       up.type = "button";
@@ -741,7 +771,7 @@ export const program = {
       const kind = key.slice(0, at);
       const path = key.slice(at + 1);
       if (kind === "folder") {
-        if (state.view === "list") {
+        if (state.view !== "icons") {
           if (state.open.has(path)) state.open.delete(path);
           else state.open.add(path);
           savePrefs();
@@ -921,7 +951,7 @@ export const program = {
     };
 
     const askMove = async (keys) => {
-      const start = state.view === "list" ? "" : state.cwd;
+      const start = state.view !== "icons" ? "" : state.cwd;
       const answer = await api.ask(t("Move to folder"), start, t("Move"));
       if (answer === null || answer === undefined) return;
       const folder = String(answer).trim().replace(/^\/+|\/+$/g, "");
@@ -1013,7 +1043,7 @@ export const program = {
     };
 
     const blankMenu = (event) => {
-      const inside = state.view === "list" ? "" : state.cwd;
+      const inside = state.view !== "icons" ? "" : state.cwd;
       menuAt(event, [
         { label: t("New workflow"), fn: () => makeWorkflow(inside) },
         { label: t("New folder"), fn: () => makeFolder(inside) },
@@ -1095,6 +1125,11 @@ export const program = {
         return;
       }
       const key = node.dataset.key;
+      if (state.view === "details" && event.target.closest?.("[data-twist]")) {
+        select(key);
+        openKey(key);
+        return;
+      }
       if (state.view === "list" && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
         select(key);
         openKey(key);
@@ -1105,7 +1140,7 @@ export const program = {
 
     body.addEventListener("dblclick", (event) => {
       const node = event.target.closest?.("[data-key]");
-      if (!node || state.view === "list") return;
+      if (!node || state.view === "list" || event.target.closest?.("[data-twist]")) return;
       openKey(node.dataset.key);
     });
 
@@ -1122,7 +1157,7 @@ export const program = {
       if (crumb) return crumb.dataset.drop;
       const node = target.closest?.("[data-key]");
       if (node?.dataset.key.startsWith("folder:")) return node.dataset.key.slice(7);
-      if (target.closest?.(".wfm-body")) return state.view === "list" ? "" : state.cwd;
+      if (target.closest?.(".wfm-body")) return state.view !== "icons" ? "" : state.cwd;
       return null;
     };
 
@@ -1192,7 +1227,7 @@ export const program = {
       savePrefs();
     });
 
-    newFolder.addEventListener("click", () => makeFolder(state.view === "list" ? "" : state.cwd));
+    newFolder.addEventListener("click", () => makeFolder(state.view !== "icons" ? "" : state.cwd));
     again.addEventListener("click", reload);
 
     let typing = 0;
@@ -1248,7 +1283,7 @@ export const program = {
         event.preventDefault();
         const path = state.focus.slice(7);
         if (!state.open.has(path)) { state.open.add(path); savePrefs(); paint(); }
-      } else if (event.key === "ArrowLeft" && state.view === "list") {
+      } else if (event.key === "ArrowLeft" && state.view !== "icons") {
         event.preventDefault();
         const path = state.focus.slice(state.focus.indexOf(":") + 1);
         if (state.focus.startsWith("folder:") && state.open.has(path)) {
@@ -1261,7 +1296,7 @@ export const program = {
       } else if (event.key === "Enter" && state.focus) { event.preventDefault(); openKey(state.focus); }
       else if (event.key === "F2" && state.focus) { event.preventDefault(); rename(state.focus); }
       else if (event.key === "Delete" && state.selected.size) { event.preventDefault(); removeChosen(); }
-      else if ((event.key === "Backspace" || (event.altKey && event.key === "ArrowUp")) && state.cwd && state.view !== "list") {
+      else if ((event.key === "Backspace" || (event.altKey && event.key === "ArrowUp")) && state.cwd && state.view === "icons") {
         event.preventDefault();
         enter(parentOf(state.cwd));
       } else if (event.key.toLowerCase() === "a" && (event.ctrlKey || event.metaKey)) {
@@ -1461,7 +1496,11 @@ export const program = {
       .wfm-th .wfm-td[data-dir]::after { content: " ↑"; }
       .wfm-th .wfm-td[data-dir="desc"]::after { content: " ↓"; }
       .wfm-td { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .wfm-col-name { display: flex; align-items: center; gap: 8px; }
+      .wfm-col-name { display: flex; align-items: center; gap: 8px;
+        padding-left: calc(var(--wfm-depth, 0) * 16px); }
+      .wfm-tr.wfm-file .wfm-col-name { padding-left: calc(18px + var(--wfm-depth, 0) * 16px); }
+      .wfm-tr.wfm-fav-row .wfm-col-name { padding-left: 0; }
+      .wfm-tr .wfm-twist { cursor: pointer; }
       .wfm-col-modified, .wfm-col-size { opacity: .65; }
       .wfm-th .wfm-col-modified, .wfm-th .wfm-col-size { opacity: 1; }
       .wfm-tr.wfm-active .wfm-name { font-weight: 600; color: var(--om-host-accent, #388bfd); }

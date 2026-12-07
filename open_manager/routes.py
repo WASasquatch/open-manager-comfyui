@@ -3192,9 +3192,13 @@ def register_routes() -> None:
             advertised[id(pack)] = entry.get("advertised_status") if entry else None
             pack["registry_id"] = entry.get("id", "") if entry else ""
             pack["latest"] = entry.get("advertised", "") if entry else ""
-            pack["repository"] = entry.get("repository", "") if entry else ""
+            remote = pack.get("remote", "")
+            pack["repository"] = (entry.get("repository", "") if entry else "") or (
+                remote if remote.lower().startswith("https://github.com/") else "")
             pack["icon"] = entry.get("icon", "") if entry else ""
             pack["stars"] = int(entry.get("stars") or 0) if entry else 0
+            for key in ("license", "license_tier", "license_color"):
+                pack[key] = entry.get(key, "") if entry else ""
             pack["status"] = ""
             pack["source"] = (
                 "github" if pack.get("from_git")

@@ -90,6 +90,13 @@ app.registerExtension({
       defaultValue: [],
     },
     {
+      id: "openManager.sidebarOrder",
+      name: "Sidebar button order",
+      category: ["Open Manager", "Internal", "sidebarOrder"],
+      type: "hidden",
+      defaultValue: [],
+    },
+    {
       id: "openManager.nodesSidebar",
       onChange: () => syncNodesTab(),
       name: "Nodes in the sidebar",

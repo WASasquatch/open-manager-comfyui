@@ -56,7 +56,7 @@
   "Nodes Manager fits its contents": "カスタムノードマネージャを内容に合わせる",
   "ComfyUI's Nodes Manager frame stops at 1724px while its contents grow to 2200px on screens 3000px wide and over, which cuts off its right side, close button and filters. On, the frame is sized to its contents.": "ComfyUI のカスタムノードマネージャの枠は 1724px で止まりますが、幅 3000px 以上の画面では内容が 2200px まで広がるため、右側、閉じるボタン、フィルターが切れます。オンにすると、枠が内容に合わせたサイズになります。",
   "Sidebar editor": "サイドバーエディター",
-  "Right-click the sidebar to hide or show its buttons.": "サイドバーを右クリックしてボタンを表示または非表示にします。",
+  "Right-click the sidebar to hide, show or reorder its buttons.": "サイドバーを右クリックしてボタンの表示、非表示、並べ替えを行います。",
   "Extension toolbox buttons show their names": "拡張機能のツールボックスボタンに名前を表示",
   "ComfyUI names a selection toolbox button only from a translation file, so a button an extension adds shows no name on hover. On, it shows the name the extension gave it.": "ComfyUI は選択ツールボックスのボタン名を翻訳ファイルからのみ取得するため、拡張機能が追加したボタンはホバーしても名前が表示されません。オンにすると、拡張機能が付けた名前を表示します。",
   "Bottom panel header has no frame": "下部パネルのヘッダーに枠を付けない",
@@ -522,5 +522,10 @@
   "Not saved": "保存できませんでした",
   "New workflow here": "ここに新しいワークフロー",
   "Folder and tags...": "フォルダーとタグ...",
-  "New workflow": "新しいワークフロー"
+  "New workflow": "新しいワークフロー",
+  "Default order": "既定の順序",
+  "{shown} of {total}": "{shown} / {total}",
+  "Sidebar": "サイドバー",
+  "Hide {name}": "{name} を非表示",
+  "Edit sidebar...": "サイドバーを編集..."
 }
