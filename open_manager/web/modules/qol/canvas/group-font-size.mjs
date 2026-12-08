@@ -141,7 +141,7 @@ export default {
     + "the title bar grows to fit. Sizes saved in older workflows come back.",
   issues: [],
   defaultValue: true,
-  verified: "1.60.2",
+  verified: "1.61.17",
   check() {
     const Group = groupClass();
     if (!Group) return "LiteGraph's group class is not reachable";

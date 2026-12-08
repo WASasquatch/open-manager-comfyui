@@ -92,7 +92,7 @@ export default {
     + "and the menu offers Hide Selected Links and Delete Selected Links.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.13",
+  verified: "1.61.17",
   check() {
     const proto = canvasProto();
     if (typeof proto?.processContextMenu !== "function" || typeof window.LiteGraph?.ContextMenu !== "function") {

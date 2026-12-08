@@ -263,14 +263,27 @@ function pointAnchor(event) {
   return spot;
 }
 
+function agentTab(id) {
+  try {
+    const name = tabStore()?.getSourceExtensionName?.(id);
+    const extensions = piniaStores()?.get("extension");
+    if (!name || typeof extensions?.isAgentCreatedExtension !== "function") return false;
+    const extension = (extensions.extensions || []).find((one) => one?.name === name);
+    return !!extension && extensions.isAgentCreatedExtension(extension);
+  } catch {
+    return false;
+  }
+}
+
 function onMenu(event) {
   const at = event.target instanceof Element ? event.target : null;
   const bar = at?.closest('[data-testid="side-toolbar"]');
   if (!bar) return;
-  event.preventDefault();
-  event.stopPropagation();
   const button = at.closest('[data-testid$="-tab-button"]');
   const id = button?.dataset.testid?.slice(0, -"-tab-button".length) || "";
+  if (id && agentTab(id)) return;
+  event.preventDefault();
+  event.stopPropagation();
   const tab = id ? (tabStore()?.sidebarTabs || []).find((one) => one.id === id) : null;
   const items = [];
   if (tab) items.push({ label: t("Hide {name}", { name: tabName(tab) }), fn: () => { void setHidden(tab.id, true); } });
@@ -285,7 +298,7 @@ export default {
   tooltip: "Right-click the sidebar to hide, show or reorder its buttons.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.15",
+  verified: "1.61.17",
   check() {
     const vue = vueApp();
     if (typeof vue?.mixin !== "function" || !Array.isArray(vue._context?.mixins)) {

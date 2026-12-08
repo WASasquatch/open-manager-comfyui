@@ -405,6 +405,7 @@ function decorate(node, widget) {
   if (projected && !source) return;
   const file = editorFile(widget, source?.widget ?? widget);
   if (source && !file) return;
+  if (source && source.node !== node) decorate(source.node, source.widget);
   const group = file === HOSTING || source ? null : groupOf(node, widget);
   if (!file && !group) return;
   const notice = !!group && widget.type === GROUP_NOTICE;
@@ -530,7 +531,7 @@ export default {
     + "info show ComfyUI's own editors there.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     const graph = window.LiteGraph;
     if (typeof graph?.LGraphNode?.prototype?.drawWidgets !== "function") return "the canvas is not ready";

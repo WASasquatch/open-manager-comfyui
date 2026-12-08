@@ -20,6 +20,7 @@
 | 機能 | デフォルト |
 | --- | --- |
 | [OM Nodes](OM-NODES.md) | オフ |
+| [OM Groups](OM-NODES.md#om-groups) | オフ |
 | [ダウンロードマネージャー](DOWNLOADS.md) | オン |
 | [モデルライブラリ](MODELS.md) | オン |
 | [リソースモニター](MONITOR.md) | ストリップはオフ、Memory ボタンはオン |
@@ -70,6 +71,7 @@ OpenNodes UI は Open Manager を同梱した ComfyUI のフォークです。�
 | `OPEN_MANAGER_ENABLE_DESKTOP`、`OPEN_MANAGER_ENABLE_FILES`、`OPEN_MANAGER_FILE_WRITES` | `1` にするまでオフ | `0` にするまでオン |
 | デスクトップモード、タスクバー、ファイルブラウザー | オフ | オン |
 | [OM Nodes](OM-NODES.md) | オフ | オン |
+| [OM Groups](OM-NODES.md#om-groups) | オフ | オン |
 
 自分で変更した設定は、その選択が保たれます。
 

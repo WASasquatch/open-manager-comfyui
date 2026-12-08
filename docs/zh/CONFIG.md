@@ -20,6 +20,7 @@
 | 组件 | 默认 |
 | --- | --- |
 | [OM Nodes](OM-NODES.md) | 关闭 |
+| [OM Groups](OM-NODES.md#om-groups) | 关闭 |
 | [下载管理器](DOWNLOADS.md) | 开启 |
 | [模型库](MODELS.md) | 开启 |
 | [资源监视器](MONITOR.md) | 监视条关闭，内存按钮开启 |
@@ -70,6 +71,7 @@ OpenNodes UI 是随附 Open Manager 的 ComfyUI 分支。在那里，更多功�
 | `OPEN_MANAGER_ENABLE_DESKTOP`、`OPEN_MANAGER_ENABLE_FILES`、`OPEN_MANAGER_FILE_WRITES` | 设为 `1` 之前关闭 | 设为 `0` 之前开启 |
 | 桌面模式、任务栏、文件浏览器 | 关闭 | 开启 |
 | [OM Nodes](OM-NODES.md) | 关闭 | 开启 |
+| [OM Groups](OM-NODES.md#om-groups) | 关闭 | 开启 |
 
 你改过的设置会保留你的选择。
 

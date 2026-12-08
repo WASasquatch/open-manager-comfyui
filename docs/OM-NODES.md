@@ -60,9 +60,6 @@ height too short for its sized boxes grows to fit them.
 and the height its rows need. The `Open Manager: fit selected nodes to content` command does the
 same.
 
-A node added while Nodes 2.0 is on fits its rows at once, so hidden advanced inputs leave no
-empty space. Nodes loaded from a workflow or pasted keep their saved size.
-
 ## Number widgets
 
 A drag anywhere on a number widget, its label included, changes the value, as in classic nodes.
@@ -98,6 +95,14 @@ page applies there too.
 A text box's grip is ComfyUI's own handle, drawn as OM Nodes' grip when OM Nodes is on. Heights
 are saved in the workflow both for Open Manager and for ComfyUI. A box that holds a panel, such as a list editor, keeps
 the height you give it and scrolls.
+
+<a id="om-groups"></a>
+## OM Groups
+
+**OM Groups** under **Nodes** in Open Manager's settings restyles groups to sit with OM Nodes and
+Nodes 2.0: rounded corners, a header in the group's colour shading 25% lighter to the right, and
+the body in the same colours at half strength. It works on the classic canvas, Nodes 2.0 and
+OM Nodes, and keeps each group's own title size. Off by default in ComfyUI, on in OpenNodes UI.
 
 ## When ComfyUI changes
 

@@ -4,6 +4,11 @@ const LOADER = "loadGraphDataNow";
 
 const CHANGED = "ComfyUI's graph loader has changed";
 
+function unwrapped(result) {
+  return result && typeof result === "object" && Object.getPrototypeOf(result) === Object.prototype
+    && Object.hasOwn(result, "loaded") ? result.loaded : result;
+}
+
 export default {
   key: "qolUndoEveryStep",
   name: "Undo steps back through every change",
@@ -12,7 +17,7 @@ export default {
     + "On, ComfyUI gets that result back.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     const proto = Object.getPrototypeOf(app);
     return typeof proto?.[LOADER] === "function" && typeof app.loadGraphData === "function"
@@ -40,7 +45,7 @@ export default {
         const from = count;
         const result = await below.call(this, graphData, ...rest);
         if (result !== undefined || !live) return result;
-        return runSince(graphData, from)?.result;
+        return unwrapped(runSince(graphData, from)?.result);
       };
       layers.set(keeper, [below, Object.hasOwn(app, "loadGraphData")]);
       app.loadGraphData = keeper;

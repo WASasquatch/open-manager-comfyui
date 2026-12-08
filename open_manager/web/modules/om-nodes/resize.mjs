@@ -6,7 +6,6 @@ import { instancesOf } from "./gallery.mjs";
 const EDGE_BAND = 8;
 const CORNER_SPAN = 15;
 const DOT_REACH = 7;
-const FRESH_FRAMES = 180;
 
 const CURSORS = {
   NE: "nesw-resize", SW: "nesw-resize", NW: "nwse-resize", SE: "nwse-resize",
@@ -33,13 +32,10 @@ function blocked(target, event) {
 const NODE_COMPONENT = "LGraphNode";
 
 const layouts = new WeakMap();
-const configured = new WeakSet();
-const fresh = new Map();
 
 let live = false;
 let drag = null;
 let hovered = null;
-let freshTimer = 0;
 
 function active() {
   return live;
@@ -368,84 +364,4 @@ export function fitNodes(nodes) {
 export function fitTargets(node) {
   const picked = selectedNodes();
   return picked.length > 1 && picked.includes(node) ? picked : [node];
-}
-
-export function watchConfigure() {
-  const proto = window.LiteGraph?.LGraphNode?.prototype;
-  if (!proto || proto.__omConfigureNoted || typeof proto.configure !== "function") return;
-  const original = proto.configure;
-  proto.configure = function (...args) {
-    configured.add(this);
-    return original.apply(this, args);
-  };
-  proto.__omConfigureNoted = true;
-}
-
-function trackerState() {
-  try {
-    return app.extensionManager?.workflow?.activeWorkflow?.changeTracker?.activeState || null;
-  } catch {
-    return null;
-  }
-}
-
-function recordedNode(state, node) {
-  if (!state || !node?.graph) return null;
-  const rootGraph = node.graph.rootGraph || node.graph;
-  let list = null;
-  if (node.graph === rootGraph) list = state.nodes;
-  else list = state.definitions?.subgraphs?.find((one) => one?.id === node.graph.id)?.nodes;
-  if (!Array.isArray(list)) return null;
-  return list.find((one) => String(one?.id) === String(node.id)) || null;
-}
-
-function freshState(root) {
-  const grid = root.querySelector('[data-testid="node-widgets"]');
-  if (grid?.style.gridTemplateRows.includes("auto")) return "skip";
-  if (root.querySelector('[data-testid^="node-body-"] :is(img, video, canvas)')) return "skip";
-  if (root.querySelector('[data-part="node-body"] :is(textarea, [data-media-region])')) return "skip";
-  const tall = (Number(window.LiteGraph?.NODE_WIDGET_HEIGHT) || 20) * 1.6 * scale();
-  for (const row of root.querySelectorAll('[data-part="widget-row"]')) {
-    if (row.getBoundingClientRect().height > tall) return "skip";
-  }
-  for (const row of root.querySelectorAll('[data-testid="node-widget"]')) {
-    const shown = [...row.children].some((part) => !part.classList.contains("z-10")
-      && part.firstElementChild && part.offsetHeight > 0);
-    if (!shown) return "wait";
-  }
-  return "ready";
-}
-
-function settleFresh() {
-  freshTimer = 0;
-  for (const [node, seen] of fresh) {
-    if (configured.has(node) || !node.graph || !active() || node.flags?.collapsed) {
-      fresh.delete(node);
-      continue;
-    }
-    const root = rootOf(node);
-    const state = root?.offsetHeight ? freshState(root) : "wait";
-    if (state === "skip" || seen.frames >= FRESH_FRAMES) {
-      fresh.delete(node);
-      continue;
-    }
-    const height = state === "ready" ? contentHeight(root, root.offsetWidth) : 0;
-    if (!height || height !== seen.height) {
-      fresh.set(node, { frames: seen.frames + 1, height });
-      continue;
-    }
-    fresh.delete(node);
-    if (height >= node.size[1] - 0.5) continue;
-    node.setSize([node.size[0], height]);
-    const saved = recordedNode(trackerState(), node);
-    if (Array.isArray(saved?.size)) saved.size = [node.size[0], node.size[1]];
-    app.canvas?.setDirty?.(true, true);
-  }
-  if (fresh.size && !freshTimer) freshTimer = requestAnimationFrame(settleFresh);
-}
-
-export function fitWhenShown(node) {
-  if (!active() || !node) return;
-  fresh.set(node, { frames: 0, height: 0 });
-  if (!freshTimer) freshTimer = requestAnimationFrame(settleFresh);
 }

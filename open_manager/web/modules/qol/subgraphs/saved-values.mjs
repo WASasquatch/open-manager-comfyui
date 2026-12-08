@@ -18,6 +18,20 @@ function ownerOf(node) {
 function savedInputs(node, values) {
   const saved = new Set();
   if (!Array.isArray(values)) return saved;
+  if (typeof node._serializedInputWidgets === "function") {
+    let listed = null;
+    try {
+      listed = node._serializedInputWidgets();
+    } catch {
+      listed = null;
+    }
+    if (Array.isArray(listed)) {
+      listed.forEach((entry, at) => {
+        if (entry?.input?.widgetId && values[at] !== undefined) saved.add(entry.input.name);
+      });
+      return saved;
+    }
+  }
   let index = 0;
   for (const input of node.inputs || []) {
     if (!input?.widgetId) continue;
@@ -86,7 +100,7 @@ export default {
     + "On, the saved values are used and the old copies are removed.",
   issues: ["WASasquatch/open-manager-comfyui#31"],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     const proto = window.LiteGraph?.LGraphNode?.prototype;
     if (typeof proto?.configure !== "function") return "the canvas is not ready";

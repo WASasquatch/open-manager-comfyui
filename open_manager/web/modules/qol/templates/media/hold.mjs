@@ -272,4 +272,14 @@ function offerMissing(rows) {
   };
 }
 
-export { ready, claim, later, readSetting, writeSetting };
+function nativeAsk() {
+  const props = document.querySelector("#vue-app")?.__vue_app__?.config?.globalProperties;
+  if (typeof props?.$te !== "function") return false;
+  try {
+    return props.$te("templateWorkflows.detail.downloadAssetsAndOpen", "en") === true;
+  } catch {
+    return false;
+  }
+}
+
+export { ready, claim, later, readSetting, writeSetting, nativeAsk };

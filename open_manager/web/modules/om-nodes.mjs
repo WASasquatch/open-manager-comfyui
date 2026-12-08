@@ -4,9 +4,7 @@ import { toast } from "./ui.mjs";
 import { SKIN } from "./om-nodes/skin.mjs";
 import { SKIN_161 } from "./om-nodes/skin161.mjs";
 import { mountSheets, syncOmPalette } from "./om-nodes/theme.mjs";
-import {
-  fitNodes, fitTargets, fitWhenShown, startResize, stopResize, watchConfigure,
-} from "./om-nodes/resize.mjs";
+import { fitNodes, fitTargets, startResize, stopResize } from "./om-nodes/resize.mjs";
 import { refreshMenuRow, watchMenu } from "./om-nodes/menu.mjs";
 import { refreshOmGrips as refreshRowGrips, startOmGrips, stopOmGrips } from "./om-nodes/grips.mjs";
 import { dropGripHeights, refreshNativeGrips, startNativeGrips, stopNativeGrips } from "./om-nodes/grips161.mjs";
@@ -251,15 +249,10 @@ export function omNodeMenuItems(node) {
   return [{ content: "Fit to content", callback: () => fitNodes(fitTargets(node)) }];
 }
 
-export function omNodeCreated(node) {
-  if (behaving) fitWhenShown(node);
-}
-
 export function startOmNodes() {
   if (started) return;
   started = true;
   mountSheets(SKIN);
-  watchConfigure();
   watchMenu(omNodesOn, setOmNodes);
   try { app.ui.settings.addEventListener(`${VUE}.change`, vueSwitched); } catch {}
   if (omNodesOn() && !vueOn()) {

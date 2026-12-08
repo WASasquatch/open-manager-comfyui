@@ -3,7 +3,12 @@ import { i18nGlobal, commandKey, mergeLabels, dropLabels, isOwnCommand } from ".
 
 const MESSAGE_SYNTAX = /[{}@|]/;
 
-const REGISTERS = new Set(["registerCommand", "registerCommands"]);
+const REGISTERS = new Set(["registerCommand", "registerCommands", "loadExtensionCommands"]);
+
+function labelsShown() {
+  const [major, minor] = String(window.__COMFYUI_FRONTEND_VERSION__ || "").split(".").map(Number);
+  return major > 1 || (major === 1 && minor >= 61);
+}
 
 function textOf(value) {
   try {
@@ -20,7 +25,7 @@ export default {
     + "an extension adds shows no name on hover. On, it shows the name the extension gave it.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     if (!i18nGlobal()) return "ComfyUI's translations changed";
     if (typeof piniaStores()?.get("command")?.$onAction !== "function") return "ComfyUI's command store changed";
@@ -30,12 +35,14 @@ export default {
     const i18n = i18nGlobal();
     const store = piniaStores().get("command");
     const added = new Set();
+    const native = labelsShown();
     const fill = () => {
       const missing = new Map();
       for (const command of store.commands || []) {
         const id = command?.id;
         if (!id || added.has(id) || isOwnCommand(id)) continue;
         if (i18n.te(`commands.${commandKey(id)}.label`)) continue;
+        if (native && textOf(command.label)) continue;
         const label = textOf(command.label) || textOf(command.tooltip);
         if (label && !MESSAGE_SYNTAX.test(label)) missing.set(id, label);
       }

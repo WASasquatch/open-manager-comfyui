@@ -12,9 +12,12 @@ export default {
     + "each link it draws on every frame. On, the copy is made once per frame.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
-    return typeof adapterProto()?.convertColorMap === "function" ? "" : "ComfyUI's link renderer changed";
+    const proto = adapterProto();
+    if (typeof proto?.convertColorMap !== "function") return "ComfyUI's link renderer changed";
+    if (typeof proto.pathRenderContextFor === "function") return "ComfyUI converts link colours once per frame itself";
+    return "";
   },
   on(track) {
     const proto = adapterProto();

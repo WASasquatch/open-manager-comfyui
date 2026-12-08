@@ -116,7 +116,7 @@
   "Panels fit their node and scroll": "Los paneles se ajustan a su nodo y se desplazan",
   "On Nodes 2.0, ComfyUI sizes a panel widget to everything in it, so a long readout stretches its node and cannot scroll. On, a panel that sets its own height opens at it, grows and shrinks with its node, and scrolls.": "En Nodes 2.0, ComfyUI dimensiona un widget de panel según todo su contenido, así que una lectura larga estira su nodo y no puede desplazarse. Activado, un panel que define su propia altura se abre con ella, crece y se encoge con su nodo, y se desplaza.",
   "Combo lists open folders as submenus": "Las listas combo abren las carpetas como submenús",
-  "On Nodes 2.0, a combo of files kept in folders is one long flat list. On, each folder opens as a submenu, and typing still searches every file.": "En Nodes 2.0, un combo de archivos guardados en carpetas es una única lista plana y larga. Activado, cada carpeta se abre como un submenú, y al escribir se sigue buscando en todos los archivos.",
+  "On Nodes 2.0, each folder in a combo of files opens as a submenu beside the list, and typing still searches every file.": "En Nodes 2.0, cada carpeta de un combo de archivos se abre como un submenú junto a la lista, y al escribir se sigue buscando en todos los archivos.",
   "Node folders and tags": "Carpetas y etiquetas de nodos",
   "Folder and tags in the Node Library's right-click menu and the node menu, tags beside node names, and #tag in node search.": "Carpeta y etiquetas en el menú de clic derecho de la Biblioteca de nodos y en el menú del nodo, etiquetas junto a los nombres de nodo, y #etiqueta en la búsqueda de nodos.",
   "Links": "Enlaces",
@@ -527,5 +527,9 @@
   "{shown} of {total}": "{shown} de {total}",
   "Sidebar": "Barra lateral",
   "Hide {name}": "Ocultar {name}",
-  "Edit sidebar...": "Editar barra lateral..."
+  "Edit sidebar...": "Editar barra lateral...",
+  "OM Groups": "OM Groups",
+  "Groups with rounded corners, a header in the group's colour shading 25% lighter to the right, and the body in the same colours at half strength.": "Grupos con esquinas redondeadas, una cabecera del color del grupo que se aclara un 25 % hacia la derecha y el cuerpo en los mismos colores a media intensidad.",
+  "Groups resize from their edges": "Los grupos se redimensionan desde sus bordes",
+  "Drag a group's left, right or bottom edge to resize it, as well as its corners.": "Arrastra el borde izquierdo, derecho o inferior de un grupo para redimensionarlo, además de sus esquinas."
 }

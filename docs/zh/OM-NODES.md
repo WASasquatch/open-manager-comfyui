@@ -52,8 +52,6 @@ OM Nodes 只是一种外观。[调整大小](#resizing)、[适应内容](#fit-to
 节点菜单中的 **Fit to content**（适应内容）会将该节点或每个选中节点设为其最小宽度和其各行所需的高度。`Open Manager: fit selected nodes to content`
 命令的作用相同。
 
-Nodes 2.0 开启时添加的节点会立即适应其各行，因此隐藏的高级输入不会留下空白。从工作流加载或粘贴的节点保持其保存的大小。
-
 <a id="number-widgets"></a>
 ## 数字组件
 
@@ -84,6 +82,14 @@ Nodes 2.0 开启时添加的节点会立即适应其各行，因此隐藏的高�
 从前端 1.61 起，ComfyUI 根据主题数值确定 Nodes 2.0 的尺寸。OM Nodes 为你正在使用的调色板把这些数值设为自己的尺寸，并像在 1.60 上一样绘制节点，因此本页所述内容在那里同样适用。
 
 文本框的拖柄是 ComfyUI 自己的手柄，OM Nodes 开启时按 OM Nodes 拖柄的样式绘制。高度会同时为 Open Manager 和 ComfyUI 保存在工作流中。装有面板的文本框（例如列表编辑器）会保持你设定的高度并可滚动。
+
+<a id="om-groups"></a>
+## OM Groups
+
+Open Manager 设置中 **Nodes** 下的 **OM Groups** 会重新绘制组，使其与 OM Nodes 和 Nodes 2.0
+协调：圆角，标题栏使用组的颜色并向右渐变为亮 25% 的颜色，主体使用相同颜色的一半浓度。
+它适用于经典画布、Nodes 2.0 和 OM Nodes，并保留每个组自己的标题字号。在 ComfyUI 中默认
+关闭，在 OpenNodes UI 中默认开启。
 
 <a id="when-comfyui-changes"></a>
 ## ComfyUI 变化时

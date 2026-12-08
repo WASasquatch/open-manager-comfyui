@@ -64,7 +64,16 @@ function watchMounts(component, hook) {
 function shownWidget(instance) {
   const props = instance?.$props || {};
   const node = app.canvas?.graph?.getNodeById?.(props.nodeId);
-  const widget = node?.widgets?.find((one) => one?.name === props.widget?.name);
+  let name = props.widget?.name;
+  if (name === undefined && typeof props.widgetId === "string") {
+    const part = /^[^:]+:[^:]+:([^:]+)$/.exec(props.widgetId)?.[1];
+    try {
+      name = part === undefined ? undefined : decodeURIComponent(part);
+    } catch {
+      name = undefined;
+    }
+  }
+  const widget = name === undefined ? null : node?.widgets?.find((one) => one?.name === name);
   return widget ? { node, widget } : null;
 }
 

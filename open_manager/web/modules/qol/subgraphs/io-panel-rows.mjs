@@ -28,7 +28,7 @@ export default {
     + "a link: rows reorder by their grip and links start from the dot.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.14",
+  verified: "1.61.17",
   check() {
     return "";
   },

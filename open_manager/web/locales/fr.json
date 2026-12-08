@@ -109,7 +109,7 @@
   "Panels fit their node and scroll": "Les panneaux s’adaptent à leur nœud et défilent",
   "On Nodes 2.0, ComfyUI sizes a panel widget to everything in it, so a long readout stretches its node and cannot scroll. On, a panel that sets its own height opens at it, grows and shrinks with its node, and scrolls.": "Sous Nodes 2.0, ComfyUI dimensionne un widget panneau selon tout son contenu, si bien qu’un long relevé étire son nœud et ne peut pas défiler. Activé, un panneau qui définit sa propre hauteur s’ouvre à celle-ci, grandit et rétrécit avec son nœud, et défile.",
   "Combo lists open folders as submenus": "Les listes combo ouvrent les dossiers en sous-menus",
-  "On Nodes 2.0, a combo of files kept in folders is one long flat list. On, each folder opens as a submenu, and typing still searches every file.": "Sous Nodes 2.0, un combo de fichiers rangés dans des dossiers est une longue liste à plat. Activé, chaque dossier s’ouvre en sous-menu, et la saisie recherche toujours dans tous les fichiers.",
+  "On Nodes 2.0, each folder in a combo of files opens as a submenu beside the list, and typing still searches every file.": "Sous Nodes 2.0, chaque dossier d’un combo de fichiers s’ouvre en sous-menu à côté de la liste, et la saisie recherche toujours dans tous les fichiers.",
   "Node folders and tags": "Dossiers et tags de nœuds",
   "Folder and tags in the Node Library's right-click menu and the node menu, tags beside node names, and #tag in node search.": "Dossier et tags dans le menu contextuel de la bibliothèque de nœuds et dans le menu du nœud, tags à côté des noms de nœuds, et #tag dans la recherche de nœuds.",
   "Links": "Liens",
@@ -527,5 +527,9 @@
   "{shown} of {total}": "{shown} sur {total}",
   "Sidebar": "Barre latérale",
   "Hide {name}": "Masquer {name}",
-  "Edit sidebar...": "Modifier la barre latérale..."
+  "Edit sidebar...": "Modifier la barre latérale...",
+  "OM Groups": "OM Groups",
+  "Groups with rounded corners, a header in the group's colour shading 25% lighter to the right, and the body in the same colours at half strength.": "Groupes aux coins arrondis, avec un en-tête à la couleur du groupe qui s’éclaircit de 25 % vers la droite, et le corps dans les mêmes couleurs à moitié d’intensité.",
+  "Groups resize from their edges": "Les groupes se redimensionnent par leurs bords",
+  "Drag a group's left, right or bottom edge to resize it, as well as its corners.": "Faites glisser le bord gauche, droit ou bas d’un groupe pour le redimensionner, en plus de ses coins."
 }

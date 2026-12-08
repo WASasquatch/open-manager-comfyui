@@ -25,6 +25,7 @@ Cada panel se abre como una ventana movible, o centrado en la página. Un ajuste
 | Pieza | Predeterminado |
 | --- | --- |
 | [OM Nodes](OM-NODES.md) | Desactivado |
+| [OM Groups](OM-NODES.md#om-groups) | Desactivado |
 | [Download Manager (Gestor de descargas)](DOWNLOADS.md) | Activado |
 | [Model Library (Biblioteca de modelos)](MODELS.md) | Activado |
 | [Monitor de recursos](MONITOR.md) | Tira desactivada, botón Memory (Memoria) activado |
@@ -82,6 +83,7 @@ desde el principio:
 | `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Desactivados hasta que valen `1` | Activados hasta que valen `0` |
 | Desktop Mode, la barra de tareas, el explorador de archivos | Desactivados | Activados |
 | [OM Nodes](OM-NODES.md) | Desactivado | Activado |
+| [OM Groups](OM-NODES.md#om-groups) | Desactivado | Activado |
 
 Un ajuste que hayas cambiado conserva tu elección.
 

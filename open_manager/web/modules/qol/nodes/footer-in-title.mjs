@@ -4,13 +4,24 @@ const ROOT = "html[data-om-footer-in-title]:not([data-om-nodes])";
 
 const NODE = `${ROOT} .lg-node`;
 
-const FOOT = `${NODE} > .box-border.isolate`;
+const PART = '[data-part="node-footer"]';
 
-const TAB = `${FOOT} > button`;
+const FOOTS = [`${NODE} > .box-border.isolate`, `${NODE} ${PART}`];
 
-const ERROR_TAB = `${FOOT} > button:is(.bg-destructive-background, .bg-destructive)`;
+const TABS_AT = [`${NODE} > .box-border.isolate > button`, `${NODE} div${PART} > button`,
+  `${NODE} button${PART}`];
 
-const WARNING_TAB = `${FOOT} > button:is(.bg-warning-background, .bg-warning)`;
+const LONE = `${NODE} button${PART}`;
+
+const FOOT = FOOTS.join(", ");
+
+const TAB = TABS_AT.join(", ");
+
+const each = (tail) => TABS_AT.map((at) => `${at}${tail}`).join(", ");
+
+const ERROR_TAB = each(":is(.bg-destructive-background, .bg-destructive)");
+
+const WARNING_TAB = each(":is(.bg-warning-background, .bg-warning)");
 
 const ATTR = "data-om-footer-in-title";
 
@@ -44,7 +55,10 @@ ${TAB} {
   background: transparent !important;
   box-shadow: none !important;
 }
-${TAB}:hover {
+${LONE} {
+  top: calc(var(${TOP}, 0px) + (var(${ROW}, 32px) - 24px) / 2) !important;
+}
+${each(":hover")} {
   background: color-mix(in srgb, currentColor 18%, transparent) !important;
 }
 ${ERROR_TAB} {
@@ -53,32 +67,34 @@ ${ERROR_TAB} {
 ${WARNING_TAB} {
   color: var(--warning, var(--warning-background, #fdab3e)) !important;
 }
-${TAB} span {
+${each(" span")} {
   display: none !important;
 }
-${TAB} > div {
+${each(" > div")} {
   gap: 0 !important;
 }
-${TAB} i {
+${each(" i")} {
   width: 15px !important;
   height: 15px !important;
 }
-${NODE}:has(> .box-border.isolate > button) .lg-node-header {
+${NODE}:is(:has(> .box-border.isolate > button), :has(${PART})) .lg-node-header {
   padding-right: 34px !important;
 }
-${NODE}:has(> .box-border.isolate > button + button) .lg-node-header {
+${NODE}:is(:has(> .box-border.isolate > button + button), :has(div${PART} > button + button)) .lg-node-header {
   padding-right: 60px !important;
 }
 `;
 
-const TABS = ":scope > .box-border.isolate > button, .lg-node > .box-border.isolate > button";
+const TABS = ":scope > .box-border.isolate > button, .lg-node > .box-border.isolate > button, "
+  + `div${PART} > button, button${PART}`;
 
 function measure() {
   const header = document.querySelector(".lg-node .lg-node-header");
   const node = header?.closest(".lg-node");
   if (!header || !node || !header.offsetHeight) return false;
   const style = document.documentElement.style;
-  const top = header.getBoundingClientRect().top - node.getBoundingClientRect().top;
+  const box = header.closest('[data-testid="node-inner-wrapper"]')?.parentElement || node;
+  const top = header.getBoundingClientRect().top - box.getBoundingClientRect().top;
   const scale = node.getBoundingClientRect().height / (node.offsetHeight || 1) || 1;
   style.setProperty(ROW, `${header.offsetHeight}px`);
   style.setProperty(TOP, `${Math.max(0, Math.round(top / scale))}px`);
@@ -92,8 +108,10 @@ function label(scope) {
   }
 }
 
-const KEPT = ':scope > .box-border.isolate > :is([data-testid="subgraph-enter-button"], '
-  + '[data-testid="advanced-inputs-button"])';
+const KEEPS = ':is([data-testid="subgraph-enter-button"], [data-testid="advanced-inputs-button"])';
+
+const KEPT = [":scope > .box-border.isolate > ", ":scope [data-part=\"node-footer\"]",
+  ":scope [data-part=\"node-footer\"] > "].map((at) => `${at}${KEEPS}`).join(", ");
 
 const FOOT_ROOM = [6, 32];
 
@@ -142,7 +160,7 @@ export default {
     + "title bar in place of tabs hanging below the node.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     return typeof MutationObserver === "function" ? "" : "this browser cannot watch the nodes";
   },

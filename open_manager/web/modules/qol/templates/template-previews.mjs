@@ -239,7 +239,7 @@ export default {
   name: "Offer missing template previews",
   tooltip: "The template library offers to install the preview packages this install lacks.",
   defaultValue: true,
-  verified: "1.61.11",
+  verified: "1.61.17",
   check: () => (canWatchMounts() ? "" : "ComfyUI's Vue app is not reachable"),
   on(track) {
     const style = el("style");

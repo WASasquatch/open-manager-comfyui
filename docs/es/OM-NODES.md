@@ -63,9 +63,6 @@ demasiado baja para sus cuadros dimensionados crece hasta contenerlos.
 y la altura que necesitan sus filas. El comando `Open Manager: fit selected nodes to content`
 hace lo mismo.
 
-Un nodo añadido mientras Nodes 2.0 está activado ajusta sus filas al instante, así que las entradas avanzadas ocultas no dejan
-espacio vacío. Los nodos cargados desde un flujo de trabajo o pegados conservan su tamaño guardado.
-
 <a id="number-widgets"></a>
 ## Widgets de número
 
@@ -106,6 +103,15 @@ El tirador de un cuadro de texto es el de ComfyUI, dibujado como el tirador de O
 OM Nodes está activado. Las alturas se guardan en el workflow tanto para Open Manager como para
 ComfyUI. Un cuadro que contiene un
 panel, como un editor de listas, conserva la altura que le des y se desplaza.
+
+<a id="om-groups"></a>
+## OM Groups
+
+**OM Groups**, en **Nodes** dentro de los ajustes de Open Manager, cambia el estilo de los grupos
+para que encajen con OM Nodes y Nodes 2.0: esquinas redondeadas, una cabecera del color del grupo
+que se aclara un 25 % hacia la derecha, y el cuerpo en los mismos colores a media intensidad.
+Funciona en el lienzo clásico, Nodes 2.0 y OM Nodes, y mantiene el tamaño de título de cada
+grupo. Desactivado por defecto en ComfyUI, activado en OpenNodes UI.
 
 <a id="when-comfyui-changes"></a>
 ## Cuando ComfyUI cambia

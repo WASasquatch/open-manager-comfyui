@@ -39,8 +39,9 @@ import { watchLanguage, labelHostSettings } from "./i18n.mjs";
 import { warnUseEverywhere } from "./use-everywhere.mjs";
 import { snapshotCommands, watchSnapshots, applySnapshotSetting } from "./snapshots.mjs";
 import {
-  omNodeCommands, omNodeCreated, omNodeMenuItems, omNodeSettings, dropGripHeights, refreshOmGrips, startOmNodes,
+  omNodeCommands, omNodeMenuItems, omNodeSettings, dropGripHeights, refreshOmGrips, startOmNodes,
 } from "./om-nodes.mjs";
+import { omGroupSettings, startOmGroups } from "./om-groups.mjs";
 import { noodleSettings, startNoodles } from "./noodles.mjs";
 import { startNodesTab, syncNodesTab } from "./nodes-tab.mjs";
 import { startWorkflowsTab, syncWorkflowsTab } from "./workflows-tab.mjs";
@@ -1105,6 +1106,7 @@ app.registerExtension({
         + "other download.",
     },
     ...omNodeSettings,
+    ...omGroupSettings,
     ...noodleSettings,
   ],
   commands: [
@@ -1263,9 +1265,6 @@ app.registerExtension({
     }
     return items;
   },
-  nodeCreated(node) {
-    omNodeCreated(node);
-  },
   beforeConfigureGraph(graphData) {
     mendNodeBodies(graphData);
   },
@@ -1321,6 +1320,7 @@ app.registerExtension({
     const themesHeld = registerThemes().catch(() => {});
     watchThemeExtras();
     startOmNodes();
+    startOmGroups();
     startNoodles();
     themesHeld.then(() => refreshPackThemes()).then(({ updated, added }) => {
       const named = (list) => (list.length === 1 ? list[0] : `${list.length} themes`);

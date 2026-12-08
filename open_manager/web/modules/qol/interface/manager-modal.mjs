@@ -3,16 +3,6 @@ const MODAL_CSS = `
   width: max-content; max-width: none; height: auto; max-height: none;
 }`;
 
-function hostCapsFrame() {
-  const probe = document.createElement("div");
-  probe.className = "manager-dialog";
-  probe.style.cssText = "position: absolute; visibility: hidden; pointer-events: none;";
-  document.body.appendChild(probe);
-  const cap = getComputedStyle(probe).maxWidth;
-  probe.remove();
-  return cap !== "none";
-}
-
 export default {
   key: "qolManagerModal",
   name: "Nodes Manager fits its contents",
@@ -25,11 +15,7 @@ export default {
   check() {
     return "";
   },
-  on(track, standDown) {
-    if (!hostCapsFrame()) {
-      standDown("the Nodes Manager frame already fits its contents");
-      return;
-    }
+  on(track) {
     const tag = document.createElement("style");
     tag.id = "om-qol-manager-modal";
     tag.textContent = MODAL_CSS;

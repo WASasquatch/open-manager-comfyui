@@ -116,7 +116,7 @@
   "Panels fit their node and scroll": "面板适应节点并可滚动",
   "On Nodes 2.0, ComfyUI sizes a panel widget to everything in it, so a long readout stretches its node and cannot scroll. On, a panel that sets its own height opens at it, grows and shrinks with its node, and scrolls.": "在 Nodes 2.0 上，ComfyUI 按面板组件的全部内容确定其大小，因此较长的读数会撑大节点且无法滚动。开启时，自行设定高度的面板以该高度打开，随节点放大缩小，并可滚动。",
   "Combo lists open folders as submenus": "下拉列表将文件夹显示为子菜单",
-  "On Nodes 2.0, a combo of files kept in folders is one long flat list. On, each folder opens as a submenu, and typing still searches every file.": "在 Nodes 2.0 上，存放在文件夹中的文件组成的下拉框是一个很长的平铺列表。开启时，每个文件夹作为子菜单打开，输入文字仍会搜索所有文件。",
+  "On Nodes 2.0, each folder in a combo of files opens as a submenu beside the list, and typing still searches every file.": "在 Nodes 2.0 上，文件下拉框中的每个文件夹会在列表旁作为子菜单打开，输入文字仍会搜索所有文件。",
   "Node folders and tags": "节点文件夹和标签",
   "Folder and tags in the Node Library's right-click menu and the node menu, tags beside node names, and #tag in node search.": "节点库的右键菜单和节点菜单中提供文件夹和标签，节点名称旁显示标签，节点搜索中可使用 #标签。",
   "Links": "连线",
@@ -527,5 +527,9 @@
   "{shown} of {total}": "{shown} / {total}",
   "Sidebar": "侧边栏",
   "Hide {name}": "隐藏 {name}",
-  "Edit sidebar...": "编辑侧边栏..."
+  "Edit sidebar...": "编辑侧边栏...",
+  "OM Groups": "OM Groups",
+  "Groups with rounded corners, a header in the group's colour shading 25% lighter to the right, and the body in the same colours at half strength.": "圆角的组，标题栏使用组的颜色并向右渐变为亮 25% 的颜色，主体使用相同颜色的一半浓度。",
+  "Groups resize from their edges": "组可从边缘调整大小",
+  "Drag a group's left, right or bottom edge to resize it, as well as its corners.": "除了四角，还可以拖动组的左边、右边或底边来调整大小。"
 }

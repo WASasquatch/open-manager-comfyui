@@ -66,6 +66,18 @@ const state = {
   tap: null,
 };
 
+const quietPasses = new WeakMap();
+
+function quietPass(pass) {
+  if (!pass || typeof pass !== "object") return null;
+  let quiet = quietPasses.get(pass);
+  if (!quiet) {
+    quiet = { ...pass, linkMarkerShape: NO_MARKER };
+    quietPasses.set(pass, quiet);
+  }
+  return quiet;
+}
+
 function gap(canvas) {
   return Math.max(canvas.connections_width ?? 3, linkGirth(canvas)) + 2.5;
 }
@@ -234,20 +246,25 @@ function wrapDrawing(proto) {
     const tint = colour ?? (active ? "#ffffff" : null);
     const parts = route(state, link.id, a, b, sd, ed);
     const marker = this.linkMarkerShape;
+    const pass = this._passLinkRenderContext;
+    const quiet = quietPass(pass);
     state.nested = true;
     try {
       this.linkMarkerShape = NO_MARKER;
+      if (quiet) this._passLinkRenderContext = quiet;
       for (let at = 1; at < parts.length; at += 1) {
         const part = parts[at];
         renderLink.call(this, ctx, part.a, part.b, link, skipBorder, flow, tint, part.sd, part.ed,
           { ...options, startControl: part.startControl, endControl: part.endControl });
       }
       this.linkMarkerShape = marker;
+      if (quiet) this._passLinkRenderContext = pass;
       const first = parts[0];
       renderLink.call(this, ctx, first.a, first.b, link, skipBorder, flow, tint, first.sd, first.ed,
         { ...options, startControl: first.startControl, endControl: first.endControl });
     } finally {
       this.linkMarkerShape = marker;
+      if (quiet && this._passLinkRenderContext === quiet) this._passLinkRenderContext = pass;
       state.nested = false;
     }
     return undefined;

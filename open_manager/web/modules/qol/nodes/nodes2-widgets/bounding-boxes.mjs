@@ -343,6 +343,10 @@ function make(widget) {
     readDims(node);
     commit(node, widget, toBoxes(regions, width, height));
     held = widget.value;
+    if (Array.isArray(held) && held.length < regions.length) {
+      regions.length = held.length;
+      active = Math.min(active, regions.length - 1);
+    }
     syncedW = width;
     syncedH = height;
     changed();
@@ -887,6 +891,8 @@ function make(widget) {
     const tag = tagAt(regions, nx * cw, ny * ch);
     const hit = pickBox(regions, nx, ny, HANDLE / Math.max(1, cw), HANDLE / Math.max(1, ch), active,
       !!(down.altKey || down.shiftKey), tag, found, picked);
+    const limit = Number(widget.options?.max_boxes);
+    if (!hit && Number.isFinite(limit) && limit > 0 && regions.length >= limit) return true;
     app.canvas.emitBeforeChange();
     if (hit) {
       active = hit.index;

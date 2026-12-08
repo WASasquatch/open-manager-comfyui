@@ -25,7 +25,8 @@ function ownerOf(ioNode) {
 }
 
 function nativeReorder(subgraph) {
-  return typeof subgraph?.reorderInput === "function" || typeof subgraph?.reorderOutput === "function";
+  return typeof subgraph?.reorderInput === "function" || typeof subgraph?.reorderOutput === "function"
+    || !!document.querySelector("[data-subgraph-io-panel]");
 }
 
 function sideOf(ioNode) {
@@ -213,7 +214,7 @@ export default {
     + "using the subgraph takes the new order and keeps its links.",
   issues: ["Comfy-Org/ComfyUI_frontend#4195"],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     if (!app.canvas?.canvas?.addEventListener) return "the canvas is not ready";
     return "";

@@ -62,7 +62,7 @@ export default {
     "Comfy-Org/ComfyUI#9863",
   ],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     return "";
   },

@@ -17,6 +17,12 @@ const WRAPPER = "[data-reka-popper-content-wrapper]";
 
 const OPTIONS = ':scope > [role="option"]';
 
+const FOLDER_ICON = ':scope > i[class*="lucide--folder"]';
+
+const HEADER_PATH = ":scope > span[title]";
+
+const HIGHLIGHTED = '[role="option"][data-highlighted]';
+
 const MODE = "data-om-folders";
 
 const SPLIT = /[\\/]+/;
@@ -71,11 +77,11 @@ function valuesOf(widget) {
   }
 }
 
-function widgetFor(viewport) {
+function widgetFor(viewport, sized = true) {
   const trigger = document.querySelector(TRIGGER);
   const name = trigger?.getAttribute("aria-label");
   if (!name) return null;
-  const size = Number(viewport.querySelector(ANY_OPTION)?.getAttribute("aria-setsize")) || 0;
+  const size = sized ? Number(viewport.querySelector(ANY_OPTION)?.getAttribute("aria-setsize")) || 0 : 0;
   const graph = app.canvas?.graph ?? app.graph;
   const id = trigger.closest(".lg-node[data-node-id]")?.getAttribute("data-node-id");
   const holder = id == null ? null : graph?.getNodeById?.(Number(id)) ?? graph?.getNodeById?.(id);
@@ -212,7 +218,8 @@ function pick(session, option) {
     return;
   }
   if (!session.input) return;
-  clear(session);
+  if (session.native) hush(session);
+  else clear(session);
   typeInto(session.input, option.label);
   requestAnimationFrame(() => chooseShown(session, option.label));
 }
@@ -263,6 +270,12 @@ function openFolder(session, folder, anchor, depth) {
 function row(session, entry, depth) {
   const el = document.createElement("div");
   el.className = `${session.rowClass} om-combo-row`;
+  if (entry.folder && session.native) {
+    const icon = document.createElement("i");
+    icon.className = "icon-[lucide--folder] text-muted-foreground";
+    icon.setAttribute("aria-hidden", "true");
+    el.append(icon);
+  }
   const name = document.createElement("span");
   name.className = "om-combo-name";
   name.textContent = entry.folder ? entry.folder.name : entry.name;
@@ -311,8 +324,83 @@ function clear(session) {
   session.viewport.removeAttribute(MODE);
 }
 
+function headerOf(session) {
+  for (const child of session.overlay.children) {
+    if (child !== session.viewport && child.querySelector(HEADER_PATH)) return child;
+  }
+  return null;
+}
+
+function nativeRoot(session) {
+  if (session.root !== undefined) return session.root;
+  const found = widgetFor(session.viewport, false);
+  const options = found ? widgetOptions(found) : [];
+  session.root = options.length && foldered(options) ? build(options) : null;
+  if (session.root) session.check = checkMark(options);
+  return session.root;
+}
+
+function nativeFolder(session, el) {
+  if (!el.querySelector(FOLDER_ICON)) return null;
+  const root = nativeRoot(session);
+  if (!root) return null;
+  const path = headerOf(session)?.querySelector(HEADER_PATH)?.getAttribute("title") || "";
+  let here = root;
+  for (const part of path.split(" / ")) {
+    const next = here.folders.get(part);
+    if (!next) {
+      here = root;
+      break;
+    }
+    here = next;
+  }
+  return here.folders.get(labelOf(el)) || null;
+}
+
+function nativeHover(session, event) {
+  const el = event.target.closest?.(ANY_OPTION);
+  if (!el || !session.viewport.contains(el)) return;
+  hush(session);
+  session.focus = 0;
+  session.rowClass = el.className;
+  const folder = nativeFolder(session, el);
+  if (folder) later(session, () => openFolder(session, folder, el, 1), OPEN_DELAY);
+  else if (session.menus.length > 1) later(session, () => closeFrom(session, 1), CLOSE_DELAY);
+}
+
+function nativeKey(session, event) {
+  if (session.focus === 0) {
+    if (event.key !== "ArrowRight") return;
+    const el = session.viewport.querySelector(HIGHLIGHTED);
+    const folder = el && nativeFolder(session, el);
+    if (!folder) return;
+    event.preventDefault();
+    event.stopPropagation();
+    hush(session);
+    session.rowClass = el.className;
+    const child = openFolder(session, folder, el, 1);
+    if (child?.rows.length) highlight(session, 1, child.rows[0]);
+    return;
+  }
+  event.preventDefault();
+  event.stopPropagation();
+  hush(session);
+  if (event.key === "ArrowDown") step(session, 1);
+  else if (event.key === "ArrowUp") step(session, -1);
+  else if (event.key === "ArrowLeft") closeFrom(session, session.focus);
+  else {
+    const menu = session.menus[session.focus];
+    if (event.key === "Enter" || menu?.rows[menu.at]?.omEntry.folder) enter(session);
+  }
+}
+
 function refresh(session) {
   if (open !== session) return;
+  if (session.native) {
+    hush(session);
+    closeFrom(session, 1);
+    return;
+  }
   clear(session);
   if (session.input?.value.trim()) return;
   const options = optionsOf(session);
@@ -357,7 +445,12 @@ function enter(session) {
 }
 
 function key(session, event) {
-  if (!session.viewport.hasAttribute(MODE) || !KEYS.has(event.key)) return;
+  if (!KEYS.has(event.key) || !session.overlay.contains(event.target)) return;
+  if (session.native) {
+    nativeKey(session, event);
+    return;
+  }
+  if (!session.viewport.hasAttribute(MODE)) return;
   event.preventDefault();
   event.stopPropagation();
   hush(session);
@@ -376,7 +469,10 @@ function detach(session) {
   if (!session) return;
   clear(session);
   session.input?.removeEventListener("input", session.onInput);
-  session.overlay.removeEventListener("keydown", session.onKey, true);
+  window.removeEventListener("keydown", session.onKey, true);
+  session.viewport.removeEventListener("pointerover", session.onHover);
+  session.viewport.removeEventListener("scroll", session.onMove);
+  session.overlay.removeEventListener("click", session.onMove);
   if (open === session) open = null;
 }
 
@@ -387,11 +483,24 @@ function attach(overlay) {
   const session = {
     overlay, viewport, input: overlay.querySelector(SEARCH), menus: [], timers: new Set(),
     focus: 0, tree: null, rowClass: "", check: null, virtual: !!viewport.querySelector(VIRTUAL),
+    native: false, root: undefined,
   };
+  session.native = !!headerOf(session);
   session.onInput = () => requestAnimationFrame(() => refresh(session));
   session.onKey = (event) => key(session, event);
+  session.onHover = (event) => nativeHover(session, event);
+  session.onMove = () => {
+    hush(session);
+    closeFrom(session, 1);
+  };
   session.input?.addEventListener("input", session.onInput);
-  overlay.addEventListener("keydown", session.onKey, true);
+  window.addEventListener("keydown", session.onKey, true);
+  if (session.native) {
+    session.menus = [{ folder: null, el: viewport, list: viewport, rows: [], at: -1 }];
+    viewport.addEventListener("pointerover", session.onHover);
+    viewport.addEventListener("scroll", session.onMove, { passive: true });
+    overlay.addEventListener("click", session.onMove);
+  }
   open = session;
   refresh(session);
 }
@@ -423,11 +532,11 @@ function seen(records) {
 export default {
   key: "qolComboFolders",
   name: "Combo lists open folders as submenus",
-  tooltip: "On Nodes 2.0, a combo of files kept in folders is one long flat list. On, each folder "
-    + "opens as a submenu, and typing still searches every file.",
+  tooltip: "On Nodes 2.0, each folder in a combo of files opens as a submenu beside the list, "
+    + "and typing still searches every file.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     return document.body && typeof MutationObserver === "function" ? "" : "the page is not ready";
   },

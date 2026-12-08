@@ -23,8 +23,9 @@ const ANNOTATION = /\s\[(input|output|temp)\]$/;
 
 const HASHED = /^[a-z0-9]+:[0-9a-f]{16,}$/i;
 
-const NEEDED = ["items", "canLoadMore", "loadingMore", "onLoadMore", "filterSelected",
-  "searchQuery", "sortSelected", "filterOptions"];
+const NEEDED = ["items", "filterSelected", "searchQuery", "sortSelected", "filterOptions"];
+
+const PAGING = ["canLoadMore", "loadingMore", "onLoadMore"];
 
 const THUMB_EDGE = 256;
 
@@ -169,6 +170,13 @@ function build(state, levels, lists, tab) {
     }
   });
   return [...folders, ...files];
+}
+
+function pagedView(state, built) {
+  return {
+    items: built, hasMore: false, isLoading: state.waiting,
+    loadMore: async () => false, invalidate: async () => {}, loadNew: async () => {},
+  };
 }
 
 function view(state) {
@@ -405,13 +413,20 @@ function attach(instance, quit) {
     built: null, builtKey: "", waiting: false, scrollTop: false,
     grid: null, actions: null, crumbs: null, crumbKey: "", hooks: [], unwrap: null,
   };
+  const paged = !Array.isArray(raw.items);
   const views = {
-    items: (given) => (browsing(state) ? (fixOutputs(given), view(state)) : fixOutputs(given)),
+    items: (given) => {
+      if (!browsing(state)) return fixOutputs(given);
+      fixOutputs(given);
+      const built = view(state);
+      return paged ? pagedView(state, built) : built;
+    },
     canLoadMore: (given) => (browsing(state) ? false : given),
     loadingMore: (given) => (browsing(state) ? (view(state), state.waiting) : given),
     onLoadMore: (given) => (browsing(state) ? undefined : given),
   };
   for (const [key, shape] of Object.entries(views)) {
+    if (PAGING.includes(key) && !Object.hasOwn(raw, key)) continue;
     const hook = override(instance, key, (given) => {
       tick();
       return shape(given);

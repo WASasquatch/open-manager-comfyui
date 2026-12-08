@@ -6,6 +6,10 @@ const GUARD = Symbol("omWidgetGeometry");
 
 const POINTER_EVENTS = ["pointerdown", "pointermove", "pointerup"];
 
+const NATIVE_CANVAS = 'canvas[data-testid="legacy-widget-canvas"]';
+
+const NATIVE = "ComfyUI keeps the panel's widget width in the panel itself";
+
 let hosting = null;
 
 let pointing = null;
@@ -125,17 +129,19 @@ export default {
     "Comfy-Org/ComfyUI_frontend#19548",
   ],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     const proto = window.LiteGraph?.LGraphNode?.prototype;
     if (!proto) return "the canvas is not ready";
     if (Object.getOwnPropertyDescriptor(proto, "canvasHeight")) {
       return "ComfyUI now defines canvasHeight itself";
     }
+    if (document.querySelector(NATIVE_CANVAS)) return NATIVE;
     return "";
   },
-  on(track) {
+  on(track, standDown) {
     const proto = window.LiteGraph.LGraphNode.prototype;
+    let native = false;
     Object.defineProperty(proto, "canvasHeight", {
       configurable: true,
       get() {
@@ -143,12 +149,24 @@ export default {
       },
       set(value) {
         this[HELD] = value;
-        if (!classic()) return;
+        if (native || !classic()) return;
+        if (document.querySelector(NATIVE_CANVAS)) {
+          native = true;
+          standDown(NATIVE);
+          return;
+        }
         for (const widget of this.widgets || []) guard(this, widget);
         open(this);
       },
     });
-    track(() => { delete proto.canvasHeight; });
+    track(() => {
+      delete proto.canvasHeight;
+      for (const graph of graphsOf(app.rootGraph || app.graph)) {
+        for (const node of graph.nodes || graph._nodes || []) {
+          if (node[HELD] !== undefined && !Object.hasOwn(node, "canvasHeight")) node.canvasHeight = node[HELD];
+        }
+      }
+    });
     for (const graph of graphsOf(app.rootGraph || app.graph)) {
       for (const node of graph.nodes || graph._nodes || []) cleanHeld(node);
     }

@@ -69,10 +69,6 @@ sélectionné, à sa largeur minimale et à la hauteur dont ses lignes ont besoi
 `Open Manager: fit selected nodes to content` (Open Manager : ajuster les nœuds sélectionnés à leur
 contenu) fait de même.
 
-Un nœud ajouté pendant que Nodes 2.0 est activé s’ajuste aussitôt à ses lignes, donc les entrées
-avancées masquées ne laissent aucun espace vide. Les nœuds chargés depuis un workflow ou collés
-gardent leur taille enregistrée.
-
 <a id="number-widgets"></a>
 ## Widgets de nombre
 
@@ -115,6 +111,15 @@ La poignée d’une zone de texte est celle de ComfyUI, dessinée comme la poign
 OM Nodes est activé. Les hauteurs sont enregistrées dans le workflow pour Open Manager comme pour
 ComfyUI. Une zone qui contient
 un panneau, comme un éditeur de liste, garde la hauteur que vous lui donnez et défile.
+
+<a id="om-groups"></a>
+## OM Groups
+
+**OM Groups**, sous **Nodes** dans les réglages d’Open Manager, redessine les groupes pour
+s’accorder à OM Nodes et Nodes 2.0 : coins arrondis, un en-tête à la couleur du groupe qui
+s’éclaircit de 25 % vers la droite, et le corps dans les mêmes couleurs à moitié d’intensité.
+Il fonctionne sur le canevas classique, Nodes 2.0 et OM Nodes, et garde la taille de titre de
+chaque groupe. Désactivé par défaut dans ComfyUI, activé dans OpenNodes UI.
 
 <a id="when-comfyui-changes"></a>
 ## Quand ComfyUI change

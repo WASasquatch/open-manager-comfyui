@@ -241,11 +241,15 @@ function placeAt(model, at, block) {
 
 function insert(model, { main, last }) {
   const withLast = placeAt(model, lastSeparator(model), last);
-  const heading = withLast.findIndex((item) => item?.label === "Extensions" && !item.command
+  const headings = new Set(["Extensions", hostText("contextMenu.Extensions", "Extensions")]);
+  const heading = withLast.findIndex((item) => headings.has(item?.label) && !item.command
     && !item.items);
   const at = heading > 0 && withLast[heading - 1]?.separator ? heading - 1 : heading;
+  const deletes = new Set(["Delete", hostText("contextMenu.Delete", "Delete")]);
+  const doomed = withLast.findIndex((item) => deletes.has(item?.label) && !item.items);
+  const removal = doomed > 0 && withLast[doomed - 1]?.separator ? doomed - 1 : doomed;
   const tail = last.length ? withLast.indexOf(last[0]) - 1 : -1;
-  const spot = at >= 0 ? at : (tail >= 0 ? tail : lastSeparator(withLast));
+  const spot = at >= 0 ? at : removal >= 0 ? removal : (tail >= 0 ? tail : lastSeparator(withLast));
   return placeAt(withLast, spot, main);
 }
 
@@ -389,7 +393,7 @@ export default {
   issues: [],
   options: ["ComfyUI", "OM Nodes", "Classic"],
   defaultValue: "OM Nodes",
-  verified: "1.60.2",
+  verified: "1.61.17",
   check() {
     const Canvas = canvasClass();
     if (typeof Canvas?.prototype?.processContextMenu !== "function") {

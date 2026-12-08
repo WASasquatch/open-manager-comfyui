@@ -118,7 +118,7 @@
   "Panels fit their node and scroll": "パネルをノードに合わせてスクロール",
   "On Nodes 2.0, ComfyUI sizes a panel widget to everything in it, so a long readout stretches its node and cannot scroll. On, a panel that sets its own height opens at it, grows and shrinks with its node, and scrolls.": "Nodes 2.0 では、ComfyUI はパネルウィジェットを中身全体に合わせたサイズにするため、長い表示はノードを引き伸ばし、スクロールできません。オンにすると、自身の高さを指定するパネルはその高さで開き、ノードとともに伸縮し、スクロールします。",
   "Combo lists open folders as submenus": "コンボリストでフォルダーをサブメニューとして開く",
-  "On Nodes 2.0, a combo of files kept in folders is one long flat list. On, each folder opens as a submenu, and typing still searches every file.": "Nodes 2.0 では、フォルダーに分けられたファイルのコンボは1つの長い平坦なリストです。オンにすると、各フォルダーがサブメニューとして開き、入力すると引き続きすべてのファイルを検索します。",
+  "On Nodes 2.0, each folder in a combo of files opens as a submenu beside the list, and typing still searches every file.": "Nodes 2.0 では、ファイルのコンボ内の各フォルダーがリストの横にサブメニューとして開き、入力すると引き続きすべてのファイルを検索します。",
   "Node folders and tags": "ノードのフォルダーとタグ",
   "Folder and tags in the Node Library's right-click menu and the node menu, tags beside node names, and #tag in node search.": "ノードライブラリの右クリックメニューとノードメニューにフォルダーとタグ、ノード名の横にタグ、ノード検索に #tag を追加します。",
   "Links": "リンク",
@@ -527,5 +527,9 @@
   "{shown} of {total}": "{shown} / {total}",
   "Sidebar": "サイドバー",
   "Hide {name}": "{name} を非表示",
-  "Edit sidebar...": "サイドバーを編集..."
+  "Edit sidebar...": "サイドバーを編集...",
+  "OM Groups": "OM Groups",
+  "Groups with rounded corners, a header in the group's colour shading 25% lighter to the right, and the body in the same colours at half strength.": "角の丸いグループ。ヘッダーはグループの色から右へ 25% 明るくなり、本体は同じ色を半分の濃さで塗ります。",
+  "Groups resize from their edges": "グループを端からリサイズ",
+  "Drag a group's left, right or bottom edge to resize it, as well as its corners.": "角に加えて、グループの左端・右端・下端をドラッグしてサイズを変えられます。"
 }

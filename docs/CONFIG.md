@@ -24,6 +24,7 @@ Every panel opens as a movable window, or centred on the page. One setting each.
 | Piece | Default |
 | --- | --- |
 | [OM Nodes](OM-NODES.md) | Off |
+| [OM Groups](OM-NODES.md#om-groups) | Off |
 | [Download Manager](DOWNLOADS.md) | On |
 | [Model Library](MODELS.md) | On |
 | [Resource Monitor](MONITOR.md) | Strip off, Memory button on |
@@ -78,6 +79,7 @@ start:
 | `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Off until set to `1` | On until set to `0` |
 | Desktop Mode, the taskbar, the file browser | Off | On |
 | [OM Nodes](OM-NODES.md) | Off | On |
+| [OM Groups](OM-NODES.md#om-groups) | Off | On |
 
 A setting you have changed keeps your choice.
 

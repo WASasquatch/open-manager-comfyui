@@ -26,6 +26,7 @@ Chaque panneau s’ouvre dans une fenêtre déplaçable, ou centré sur la page.
 | Élément | Par défaut |
 | --- | --- |
 | [OM Nodes](OM-NODES.md) | Désactivé |
+| [OM Groups](OM-NODES.md#om-groups) | Désactivé |
 | [Gestionnaire de téléchargements](DOWNLOADS.md) | Activé |
 | [Bibliothèque de modèles](MODELS.md) | Activé |
 | [Moniteur de ressources](MONITOR.md) | Bande désactivée, bouton Mémoire activé |
@@ -85,6 +86,7 @@ activées dès le départ :
 | `OPEN_MANAGER_ENABLE_DESKTOP`, `OPEN_MANAGER_ENABLE_FILES`, `OPEN_MANAGER_FILE_WRITES` | Désactivés tant qu’ils ne valent pas `1` | Activés tant qu’ils ne valent pas `0` |
 | Le Mode bureau, la barre des tâches, l’explorateur de fichiers | Désactivés | Activés |
 | [OM Nodes](OM-NODES.md) | Désactivé | Activé |
+| [OM Groups](OM-NODES.md#om-groups) | Désactivé | Activé |
 
 Un paramètre que vous avez modifié garde votre choix.
 

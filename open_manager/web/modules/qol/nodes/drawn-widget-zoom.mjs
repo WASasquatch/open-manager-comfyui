@@ -62,7 +62,16 @@ function redraw(widget) {
   } catch {}
 }
 
+const NATIVE_CANVAS = 'canvas[data-testid="legacy-widget-canvas"]';
+
+function nativeDraw(scope) {
+  if (!scope?.querySelector?.(NATIVE_CANVAS) || !backOff) return false;
+  backOff();
+  return true;
+}
+
 function shown(instance) {
+  if (!active || nativeDraw(instance?.$el?.parentElement || document)) return;
   const found = shownWidget(instance);
   if (found && wrap(found.widget)) redraw(found.widget);
 }
@@ -75,16 +84,18 @@ export default {
     + "draws at its node's own width.",
   issues: [],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.61.17",
   check() {
     if (!window.LiteGraph) return "the canvas is not ready";
     if (!canWatchMounts()) return "ComfyUI's Vue app changed";
+    if (document.querySelector(NATIVE_CANVAS)) return NATIVE;
     return "";
   },
   on(track, standDown) {
     active = true;
     backOff = () => {
       backOff = null;
+      active = false;
       standDown(NATIVE);
     };
     const stop = watchMounts(COMPONENT, shown);
