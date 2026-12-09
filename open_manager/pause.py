@@ -15,7 +15,7 @@ import time
 import weakref
 from pathlib import Path
 
-from . import log, paths, settingsfile
+from . import log, paths, runstate, settingsfile
 
 __all__ = ["available", "discard", "install", "listing", "live_widgets", "prompt_of", "read",
            "report_open", "request", "sweep"]
@@ -528,9 +528,8 @@ def _live_set_widgets(live: dict, widgets: list) -> None:
         _live_manifest(live)
 
 
-def _interrupted(executor) -> bool:
-    return any(isinstance(one, (list, tuple)) and one and one[0] == "execution_interrupted"
-               for one in getattr(executor, "status_messages", None) or [])
+def _interrupted(source) -> bool:
+    return any(one[0] == "execution_interrupted" for one in runstate.events(source))
 
 
 def _make_provider():
@@ -624,9 +623,10 @@ def _prompt_start(prompt_id: str) -> None:
             saved.update({digest: {**record, "dir": str(folder)}
                           for digest, record in manifest["nodes"].items()})
     live = _live_begin(prompt_id, item, workflow_id)
+    run = runstate.run_of(_executor(), prompt_id)
     with _lock:
         _running.clear()
-        _running.update(prompt_id=prompt_id, workflow_id=workflow_id)
+        _running.update(prompt_id=prompt_id, workflow_id=workflow_id, run=run)
         if live is not None:
             _running["live"] = live
         _armed.clear()
@@ -642,16 +642,18 @@ def _prompt_end(prompt_id: str) -> None:
     with _lock:
         pending = dict(_pending) if _pending.get("prompt_id") == prompt_id else None
         armed = dict(_armed) if _armed.get("prompt_id") == prompt_id else None
-        live = _running.get("live") if _running.get("prompt_id") == prompt_id else None
+        mine = _running.get("prompt_id") == prompt_id
+        live = _running.get("live") if mine else None
+        run = _running.get("run") if mine else None
         if live is not None:
             _settling.add(live["workflow_id"])
         _running.clear()
         _armed.clear()
         _want_provider(False)
-    executor = _executor()
-    succeeded = bool(getattr(executor, "success", False))
+    source = run if run is not None else _executor()
+    succeeded = runstate.succeeded(source)
     if live is not None and pending is None:
-        _live_settle(live, keep=not succeeded and (live["paused"] or not _interrupted(executor)))
+        _live_settle(live, keep=not succeeded and (live["paused"] or not _interrupted(source)))
     if pending is not None:
         item = _running_item(prompt_id)
         if succeeded:

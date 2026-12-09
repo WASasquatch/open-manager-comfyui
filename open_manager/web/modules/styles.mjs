@@ -1729,6 +1729,21 @@ body.om-snap-open .workflow-popover-fade { visibility: hidden !important; pointe
 .om-mon-style-vertical-compact .om-mon-compact.om-mon-v {
   flex-direction: row; gap: 3px; }
 .om-mon-style-vertical-compact .om-mon-compact.om-mon-v .om-mon-value { display: none; }
+.om-mon-hug { display: inline-flex; flex-direction: column; overflow: hidden;
+  border-radius: 2px; justify-self: start; }
+.om-mon-hug-v { flex-direction: row; }
+.om-mon .om-mon-cell .om-mon-hug > .om-mon-bar,
+.om-mon .om-mon-cell .om-mon-hug > .om-mon-tube { border-radius: 0; }
+.om-mon-compact .om-mon-hug, .om-mon-style-vertical .om-mon-hug,
+.om-mon-style-vertical-compact .om-mon-hug { border-radius: 3px; }
+.om-mon-sliver { position: relative; overflow: hidden; flex: none;
+  background: color-mix(in srgb, var(--om-input) 70%, #000); }
+.om-mon-hug-h > .om-mon-sliver { height: 2px; }
+.om-mon-hug-v > .om-mon-sliver { width: 2px; }
+.om-mon-compact .om-mon-hug-h > .om-mon-sliver { height: 3px; }
+.om-mon-style-vertical .om-mon-hug-v > .om-mon-sliver,
+.om-mon-style-vertical-compact .om-mon-hug-v > .om-mon-sliver { width: 3px; }
+.om-mon-sliver > .om-mon-fill { background: #2ea043; }
 @media (max-width: 1500px) { .om-mon-label { display: none; } }
 @media (max-width: 1200px) { .om-mon { display: none; } }
 .om-mon { cursor: pointer; border-radius: 6px; padding: 2px 4px; }

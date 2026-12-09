@@ -8,7 +8,7 @@ import re
 import threading
 import time
 
-from . import log
+from . import log, runstate
 
 __all__ = ["CHANNEL", "KEEP", "available", "forget", "install", "label", "runs"]
 
@@ -132,13 +132,12 @@ def _run_begin(args: tuple, kwargs: dict) -> str:
     return prompt_id
 
 
-def _outcome(executor) -> str:
-    """How a run ended, from what the executor reported."""
-    said = {str(one[0]) for one in getattr(executor, "status_messages", None) or []
-            if isinstance(one, (list, tuple)) and one}
+def _outcome(source) -> str:
+    """How a run ended, from what its ``PromptRun``, or the executor before those, reported."""
+    said = {str(one[0]) for one in runstate.events(source)}
     if "execution_interrupted" in said:
         return "stopped"
-    if "execution_error" in said or getattr(executor, "success", True) is False:
+    if "execution_error" in said or not runstate.succeeded(source, default=True):
         return "error"
     return "done"
 
@@ -323,42 +322,70 @@ def _wrap_node(execution) -> None:
     execution.execute = timed
 
 
+def _begin_quietly(self, args: tuple, kwargs: dict) -> str:
+    try:
+        return _run_begin((self, *args), kwargs)
+    except Exception:  # noqa: BLE001
+        logger.debug("timing: a run's start was not recorded", exc_info=True)
+        return ""
+
+
+def _end_quietly(prompt_id: str, outcome: str, returned, self) -> None:
+    if not prompt_id:
+        return
+    try:
+        source = returned if hasattr(returned, "status_messages") else self
+        _run_end(prompt_id, outcome or _outcome(source))
+    except Exception:  # noqa: BLE001
+        logger.debug("timing: a run's end was not recorded", exc_info=True)
+
+
 def _wrap_run(executor) -> None:
-    original = executor.execute
+    name = "execute_async" if inspect.iscoroutinefunction(
+        getattr(executor, "execute_async", None)) else "execute"
+    original = getattr(executor, name)
     if not getattr(original, "_om_timing", False):
-        @functools.wraps(original)
-        def execute(self, *args, **kwargs):
-            prompt_id = ""
-            try:
-                prompt_id = _run_begin((self, *args), kwargs)
-            except Exception:  # noqa: BLE001
-                logger.debug("timing: a run's start was not recorded", exc_info=True)
-            outcome = ""
-            try:
-                return original(self, *args, **kwargs)
-            except BaseException:
-                outcome = "error"
-                raise
-            finally:
-                if prompt_id:
-                    try:
-                        _run_end(prompt_id, outcome or _outcome(self))
-                    except Exception:  # noqa: BLE001
-                        logger.debug("timing: a run's end was not recorded", exc_info=True)
+        if name == "execute_async":
+            @functools.wraps(original)
+            async def execute(self, *args, **kwargs):
+                prompt_id = _begin_quietly(self, args, kwargs)
+                outcome, returned = "", None
+                try:
+                    returned = await original(self, *args, **kwargs)
+                    return returned
+                except BaseException:
+                    outcome = "error"
+                    raise
+                finally:
+                    _end_quietly(prompt_id, outcome, returned, self)
+        else:
+            @functools.wraps(original)
+            def execute(self, *args, **kwargs):
+                prompt_id = _begin_quietly(self, args, kwargs)
+                outcome, returned = "", None
+                try:
+                    returned = original(self, *args, **kwargs)
+                    return returned
+                except BaseException:
+                    outcome = "error"
+                    raise
+                finally:
+                    _end_quietly(prompt_id, outcome, returned, self)
 
         execute._om_timing = True
-        executor.execute = execute
+        setattr(executor, name, execute)
 
     message = executor.add_message
     if not getattr(message, "_om_timing", False):
         @functools.wraps(message)
-        def add_message(self, event, data, *args, **kwargs):
+        def add_message(self, *args, **kwargs):
+            _run, event, data = runstate.message_parts(args, kwargs)
             if event == "execution_cached":
                 try:
                     _cached(data)
                 except Exception:  # noqa: BLE001
                     logger.debug("timing: cached nodes were not recorded", exc_info=True)
-            return message(self, event, data, *args, **kwargs)
+            return message(self, *args, **kwargs)
 
         add_message._om_timing = True
         executor.add_message = add_message
@@ -373,7 +400,9 @@ def install() -> bool:
         import execution
 
         node_places = list(inspect.signature(execution.execute).parameters)
-        run_places = list(inspect.signature(execution.PromptExecutor.execute).parameters)
+        run_places = list(inspect.signature(
+            getattr(execution.PromptExecutor, "execute_async", None)
+            or execution.PromptExecutor.execute).parameters)
     except Exception:  # noqa: BLE001
         return False
     if not {"current_item", "prompt_id"} <= set(node_places):

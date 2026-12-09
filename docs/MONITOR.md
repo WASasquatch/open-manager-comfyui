@@ -25,6 +25,12 @@ bar filled as a share of the card's power limit; neither turns red at full use, 
 temperature is labelled with the first eight characters of its sensor's name, and an index
 where two would read the same.
 
+With temperatures drawn as `sliver`, there are no thermometers. Each temperature becomes a thin
+line along the foot of a bar, or down the right side of a column. The line has its own colour:
+green, then a darker yellow above 70 °C and a darker red above 84 °C. The hottest processor
+sensor runs along `CPU`, and each card's temperature along its `LOAD`, or along its `VRAM` where
+`LOAD` is not shown. A processor temperature keeps its thermometer while `CPU` is hidden.
+
 Cards are numbered as `nvidia-smi` numbers them, and each card's readings are matched to it by
 its UUID, then its PCI address, so `--cuda-device` and `--default-device` neither renumber nor
 swap them. Cards NVML sees that `--cuda-device` hides from ComfyUI are listed too, from NVML
@@ -142,7 +148,8 @@ Under **Open Manager → Monitor**.
 | Show VRAM in the monitor strip | on | |
 | Show GPU load in the monitor strip | on | `LOAD`, where NVML reports it. |
 | Show GPU power in the monitor strip | on | `PWR`, where NVML reports it. |
-| Show temperatures in the monitor strip | on | The thermometers, where the platform reports any. |
+| Show temperatures in the monitor strip | on | The temperatures, where the platform reports any. |
+| How temperatures are drawn in the monitor strip | `thermometer` | `thermometer` gives each temperature its own column. `sliver` draws it as a line along the bar it belongs to. |
 | How the resource monitor strip is drawn | `mixed` | One of the six styles above. |
 | Show the Memory button, which opens this panel | on | Separate from the strip. |
 | Run progress bar above the header | off | A strip across the top of the window while a prompt runs: the graph's progress, and the running node's own. |

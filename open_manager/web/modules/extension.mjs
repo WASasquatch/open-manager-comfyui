@@ -17,7 +17,7 @@ import { nodeModels } from "./net.mjs";
 import { openDownloadManager, addModelUrlToNode, downloadNodeModels, openMemoryPanel, openDesktopSettings, openModelLibrary, openManagerSettings } from "./lazy.mjs";
 import { readLegacyUi, managerEntry, mountTopbar, remountTopbar } from "./topbar.mjs";
 import { deskGates } from "./programs.mjs";
-import { MONITOR_STYLES, wireMonitorLink } from "./monitor.mjs";
+import { MONITOR_STYLES, TEMP_SHAPES, wireMonitorLink } from "./monitor.mjs";
 import { paintTabs } from "./tab-marks.mjs";
 import { startPanel, closeStart, openStart, paintTaskbar, taskbarShow, taskbarSync, applyTaskbar } from "./taskbar.mjs";
 import { deskLayer, desktopOn, applyDeskLook, repaintLooks, showDesk, hideDesk, deskShowing, applyDesktop } from "./desktop.mjs";
@@ -894,6 +894,18 @@ app.registerExtension({
       type: "boolean",
       defaultValue: true,
       tooltip: "A thermometer per graphics card, and per processor package where the platform reports one. Graphics temperatures come from NVIDIA's own tooling where it is installed; Windows reports no processor temperature to Python, so that reading is simply absent there.",
+    },
+    {
+      id: "openManager.monitorTempShape",
+      onChange: () => remountTopbar(),
+      name: "How temperatures are drawn in the monitor strip",
+      category: ["Open Manager", "Monitor", "monitorTempShape"],
+      type: "combo",
+      options: TEMP_SHAPES,
+      defaultValue: "thermometer",
+      tooltip: "'thermometer' gives each temperature its own column. 'sliver' runs it as a thin line "
+        + "under a bar, or down the right of a column: the hottest processor sensor on CPU, each "
+        + "card on its LOAD, or its VRAM where LOAD is not shown.",
     },
     {
       id: "openManager.monitorVram",

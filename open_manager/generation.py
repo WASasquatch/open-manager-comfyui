@@ -9,7 +9,7 @@ import json
 import threading
 import time
 
-from . import log, paths
+from . import log, paths, runstate
 
 __all__ = ["CHANNEL", "available", "configure", "install", "state"]
 
@@ -128,9 +128,10 @@ def _found(outputs: dict) -> dict:
     return found
 
 
-def _started(executor) -> float | None:
-    for event, data in getattr(executor, "status_messages", None) or []:
-        if event == "execution_start" and isinstance(data, dict):
+def _started(source) -> float | None:
+    for one in runstate.events(source):
+        data = one[1] if len(one) > 1 else None
+        if one[0] == "execution_start" and isinstance(data, dict):
             stamp = data.get("timestamp")
             return stamp if isinstance(stamp, (int, float)) else None
     return None
@@ -167,13 +168,13 @@ def _push(payload: dict) -> None:
         pass
 
 
-def _finish(executor, data: object) -> None:
+def _finish(source, data: object) -> None:
     prompt_id = str((data or {}).get("prompt_id") or "") if isinstance(data, dict) else ""
     outputs = _runs.pop(prompt_id, None) or {}
     if not prompt_id or not _config["on"] or not available():
         return
     details = {"jobId": prompt_id}
-    started = _started(executor)
+    started = _started(source)
     if started is not None:
         details["executionTimeInSeconds"] = round((time.time() * 1000 - started) / 1000, 3)
     found = _found(outputs)
@@ -214,13 +215,14 @@ def _wrap_messages(executor) -> None:
         return
 
     @functools.wraps(original)
-    def add_message(self, event, data, *args, **kwargs):
-        if event in ENDS:
+    def add_message(self, *args, **kwargs):
+        run, event, data = runstate.message_parts(args, kwargs)
+        if isinstance(event, str) and event in ENDS:
             try:
-                _finish(self, data)
+                _finish(run if run is not None else self, data)
             except Exception:  # noqa: BLE001
                 logger.warning("generation: a run's details were not written", exc_info=True)
-        return original(self, event, data, *args, **kwargs)
+        return original(self, *args, **kwargs)
 
     add_message._om_generation = True
     executor.add_message = add_message

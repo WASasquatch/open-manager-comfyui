@@ -27,6 +27,13 @@ carte ; aucune des deux ne passe au rouge à pleine utilisation, comme le fait u
 processeur est libellée avec les huit premiers caractères du nom de son capteur, et un index là où
 deux se liraient de la même façon.
 
+Avec les températures dessinées en `sliver` (filet), il n’y a plus de thermomètres. Chaque
+température devient une fine ligne au pied d’une barre, ou le long du bord droit d’une colonne. La
+ligne a sa propre couleur : verte, puis un jaune plus sombre au-dessus de 70 °C et un rouge plus
+sombre au-dessus de 84 °C. Le capteur processeur le plus chaud court le long de `CPU`, et la
+température de chaque carte le long de son `LOAD`, ou de sa `VRAM` là où `LOAD` n’est pas affiché.
+Une température de processeur garde son thermomètre tant que `CPU` est masqué.
+
 Les cartes sont numérotées comme `nvidia-smi` les numérote, et les relevés de chaque carte lui sont
 associés par son UUID, puis par son adresse PCI, si bien que `--cuda-device` et `--default-device`
 ne les renumérotent ni ne les échangent. Les cartes que NVML voit et que `--cuda-device` cache à
@@ -158,7 +165,8 @@ Sous **Open Manager → Moniteur**.
 | Afficher la VRAM dans la bande du moniteur | activé | |
 | Afficher la charge GPU dans la bande du moniteur | activé | `LOAD`, là où NVML le fournit. |
 | Afficher la puissance GPU dans la bande du moniteur | activé | `PWR`, là où NVML le fournit. |
-| Afficher les températures dans la bande du moniteur | activé | Les thermomètres, là où la plateforme en fournit. |
+| Afficher les températures dans la bande du moniteur | activé | Les températures, là où la plateforme en fournit. |
+| Affichage des températures dans la bande du moniteur | `thermometer` (thermomètre) | `thermometer` donne à chaque température sa propre colonne. `sliver` (filet) la dessine en ligne le long de la barre à laquelle elle appartient. |
 | Apparence de la bande de surveillance des ressources | `mixed` (mixte) | L’un des six styles ci-dessus. |
 | Afficher le bouton Mémoire, qui ouvre ce panneau | activé | Indépendant de la bande. |
 | Barre de progression d’exécution au-dessus de l’en-tête | désactivé | Une bande en haut de la fenêtre pendant l’exécution d’un prompt : la progression du graphe, et celle du nœud en cours. |

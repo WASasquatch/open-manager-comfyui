@@ -382,6 +382,46 @@ function tempColour(degrees) {
   return "#3fb950";
 }
 
+function sliverColour(degrees) {
+  if (degrees >= TEMP_HOT) return "#b62324";
+  if (degrees >= TEMP_WARM) return "#9e6a03";
+  return "#2ea043";
+}
+
+const TEMP_SHAPES = ["thermometer", "sliver"];
+
+function tempSlivers() {
+  return panelSetting("openManager.monitorTempShape", "thermometer") === "sliver";
+}
+
+function hottestCpu(reading) {
+  let hottest = null;
+  for (const one of reading.cpu_temps || []) {
+    if (typeof one?.temp === "number" && (!hottest || one.temp > hottest.temp)) hottest = one;
+  }
+  return hottest;
+}
+
+function hugTrack(parts, on) {
+  const hug = parts.track.parentNode?.classList.contains("om-mon-hug")
+    ? parts.track.parentNode : null;
+  if (!on) {
+    if (hug) hug.replaceWith(parts.track);
+    parts.sliver = null;
+    return null;
+  }
+  if (hug && parts.sliver) return parts.sliver;
+  const wrap = el("span", `om-mon-hug om-mon-hug-${parts.axis}`);
+  const line = el("span", "om-mon-sliver");
+  const fill = el("span", "om-mon-fill");
+  line.appendChild(fill);
+  parts.track.replaceWith(wrap);
+  wrap.appendChild(parts.track);
+  wrap.appendChild(line);
+  parts.sliver = { fill, axis: parts.axis };
+  return parts.sliver;
+}
+
 const MONITOR_STYLES = [
   "mixed", "mixed-compact", "horizontal", "horizontal-compact", "vertical", "vertical-compact",
 ];
@@ -427,7 +467,7 @@ function monitorCell(kind, key, label, title) {
     box.appendChild(track);
     box.appendChild(value);
   }
-  return { box, fill, value, axis };
+  return { box, track, fill, value, axis };
 }
 
 function monitorMeter(key, label, title) {
@@ -469,22 +509,27 @@ function syncMonitorDevices(reading) {
   const wantThermo = monitorWants("Temp");
   const wantLoad = monitorWants("Gpu");
   const wantPower = monitorWants("Power");
+  const slivers = tempSlivers();
+  const cpuSliver = slivers && monitorWants("Cpu") && temps.length > 0;
   const shape = JSON.stringify([
     devices.map((one) => [one.index, one.name, "temp" in one, "util" in one, one.watts != null]),
     temps.map((one) => one.label),
-    wantThermo, wantLoad, wantPower,
+    wantThermo, wantLoad, wantPower, slivers, cpuSliver,
   ]);
   if (monitorStrip._shape === shape) return;
   monitorStrip._shape = shape;
   monitorStrip._parts = [];
   monitorStrip._dynamic.replaceChildren();
 
+  const cpuLine = hugTrack(monitorStrip._cells.cpu, cpuSliver);
+  if (cpuLine) monitorStrip._parts.push({ kind: "cpu-sliver", sliver: cpuLine });
+
   const sensors = new Map();
   for (const one of temps) {
     const base = one.label.slice(0, 8);
     sensors.set(base, (sensors.get(base) || 0) + 1);
   }
-  for (const [at, one] of temps.entries()) {
+  for (const [at, one] of cpuSliver ? [] : temps.entries()) {
     const base = one.label.slice(0, 8);
     const thermo = monitorThermo(sensors.get(base) > 1 ? `${base}:${at}` : base,
                                  `${one.label} temperature`);
@@ -497,11 +542,18 @@ function syncMonitorDevices(reading) {
     const meter = monitorMeter("vram", label, device.name);
     monitorStrip._dynamic.appendChild(meter.box);
     monitorStrip._parts.push({ kind: "vram", index: device.index, meter });
+    let host = meter;
     if (wantLoad && "util" in device) {
       const load = monitorMeter("load", many ? `LOAD:${device.index}` : "LOAD",
                                 `${device.name} load`);
       monitorStrip._dynamic.appendChild(load.box);
       monitorStrip._parts.push({ kind: "gpu-load", index: device.index, meter: load });
+      host = load;
+    }
+    const gpuSliver = slivers && wantThermo && "temp" in device;
+    if (gpuSliver) {
+      monitorStrip._parts.push({ kind: "gpu-sliver", index: device.index,
+                                 sliver: hugTrack(host, true) });
     }
     if (wantPower && device.watts != null) {
       const power = monitorMeter("power", many ? `PWR:${device.index}` : "PWR",
@@ -509,7 +561,7 @@ function syncMonitorDevices(reading) {
       monitorStrip._dynamic.appendChild(power.box);
       monitorStrip._parts.push({ kind: "gpu-power", index: device.index, meter: power });
     }
-    if (wantThermo && "temp" in device) {
+    if (!gpuSliver && wantThermo && "temp" in device) {
       const thermo = monitorThermo(many ? `GPU:${device.index}` : "GPU",
                                    `${device.name} temperature`);
       monitorStrip._dynamic.appendChild(thermo.box);
@@ -544,10 +596,14 @@ function paintMonitor(reading) {
       ["Hot above", `${TEMP_HOT} °C`],
     ] };
   };
+  const setSliver = (sliver, degrees) => {
+    fillTo(sliver, tempShare(degrees));
+    sliver.fill.style.background = sliverColour(degrees);
+  };
 
   if (typeof reading.cpu === "number") {
     const cores = reading.cores || [];
-    const hottest = (reading.cpu_temps || [])[0];
+    const hottest = hottestCpu(reading);
     setMeter(cells.cpu, reading.cpu, `${Math.round(reading.cpu)}%`, { lead: "Processor", facts: [
       ["Load", `${Math.round(reading.cpu)}%`],
       ["Busiest core", cores.length ? `${Math.round(Math.max(...cores))}%` : ""],
@@ -598,8 +654,16 @@ function paintMonitor(reading) {
         facts: [
           ["Load", `${Math.round(device.util)}%`],
           ["Memory traffic", typeof device.mem_util === "number" ? `${device.mem_util}%` : ""],
+          ["Temperature",
+           typeof device.temp === "number" ? `${Math.round(device.temp)} °C` : ""],
         ],
       }, false);
+    } else if (part.kind === "gpu-sliver") {
+      const device = byIndex.get(part.index);
+      if (typeof device?.temp === "number") setSliver(part.sliver, device.temp);
+    } else if (part.kind === "cpu-sliver") {
+      const hottest = hottestCpu(reading);
+      if (hottest) setSliver(part.sliver, hottest.temp);
     } else if (part.kind === "gpu-power") {
       const device = byIndex.get(part.index);
       if (typeof device?.watts !== "number") continue;
@@ -713,4 +777,4 @@ function stopMonitor() {
 
 const MEMORY_CLIENT = `${MONITOR_CLIENT}-panel`;
 
-export { MEMORY_HISTORY, memoryHistory, readingAge, readingQuiet, quietText, recordReading, monitorInterval, LINK_DEADLINE, link, readingHooks, dropMonitorCalls, linkLeased, linkMayPost, monPost, monGet, monRelease, pushStale, linkState, takeReading, linkTick, reviveSocket, LINK_SAY, buildLinkRow, meterText, MONITOR_STYLES, buildMonitorStrip, startMonitor, wireMonitorLink, stopMonitor, MEMORY_CLIENT };
+export { MEMORY_HISTORY, memoryHistory, readingAge, readingQuiet, quietText, recordReading, monitorInterval, LINK_DEADLINE, link, readingHooks, dropMonitorCalls, linkLeased, linkMayPost, monPost, monGet, monRelease, pushStale, linkState, takeReading, linkTick, reviveSocket, LINK_SAY, buildLinkRow, meterText, MONITOR_STYLES, TEMP_SHAPES, buildMonitorStrip, startMonitor, wireMonitorLink, stopMonitor, MEMORY_CLIENT };

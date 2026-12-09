@@ -26,6 +26,13 @@ como sí lo hacen `VRAM` o `RAM` llenas. Una máquina con cuatro tarjetas obtien
 del procesador se etiqueta con los ocho primeros caracteres del nombre de su sensor, y un índice
 donde dos se leerían igual.
 
+Con las temperaturas dibujadas como `sliver` (filete), no hay termómetros. Cada temperatura se
+convierte en una línea fina al pie de una barra, o a lo largo del borde derecho de una columna. La
+línea tiene su propio color: verde, luego un amarillo más oscuro por encima de 70 °C y un rojo más
+oscuro por encima de 84 °C. El sensor de procesador más caliente recorre `CPU`, y la temperatura de
+cada tarjeta recorre su `LOAD`, o su `VRAM` donde `LOAD` no se muestra. Una temperatura del
+procesador conserva su termómetro mientras `CPU` está oculto.
+
 Las tarjetas se numeran como las numera `nvidia-smi`, y las lecturas de cada tarjeta se le asocian por
 su UUID, y después por su dirección PCI, así que `--cuda-device` y `--default-device` no las renumeran ni las
 intercambian. Las tarjetas que NVML ve y que `--cuda-device` oculta a ComfyUI también se listan, solo a partir de NVML,
@@ -149,7 +156,8 @@ En **Open Manager → Monitor**.
 | Mostrar VRAM en la tira del monitor | activado | |
 | Mostrar la carga de la GPU en la tira del monitor | activado | `LOAD`, donde NVML la informa. |
 | Mostrar la potencia de la GPU en la tira del monitor | activado | `PWR`, donde NVML la informa. |
-| Mostrar temperaturas en la tira del monitor | activado | Los termómetros, donde la plataforma informa alguno. |
+| Mostrar temperaturas en la tira del monitor | activado | Las temperaturas, donde la plataforma informa alguna. |
+| Cómo se dibujan las temperaturas en la tira del monitor | `thermometer` (termómetro) | `thermometer` da a cada temperatura su propia columna. `sliver` (filete) la dibuja como una línea a lo largo de la barra a la que pertenece. |
 | Cómo se dibuja la tira del monitor de recursos | `mixed` | Uno de los seis estilos anteriores. |
 | Mostrar el botón Memoria, que abre este panel | activado | Independiente de la tira. |
 | Barra de progreso de ejecución sobre la cabecera | desactivado | Una tira en la parte superior de la ventana mientras se ejecuta un prompt: el progreso del grafo, y el propio del nodo en ejecución. |
