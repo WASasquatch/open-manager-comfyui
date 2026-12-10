@@ -1337,6 +1337,8 @@ const VUE_TABS = "button[data-testid='subgraph-enter-button'], "
 const VUE_FOOT_TUCK = "1.25rem";
 
 function vueFootOf(root) {
+  const part = root.querySelector('[data-part="node-footer"]');
+  if (part) return part;
   const tab = root.querySelector(`${VUE_TABS}, button[class*="bg-destructive"], button[class*="bg-warning"]`);
   const foot = tab?.parentElement;
   return foot && foot.parentElement === root ? foot : null;

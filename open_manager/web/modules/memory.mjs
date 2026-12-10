@@ -1175,6 +1175,34 @@ function openMemoryPanel() {
 
   const held = el("div", "om-mem-held");
   const heldBar = memoryBar("Models held").bar;
+  const sorter = el("div", "om-mem-layout om-mem-sort");
+  sorter.setAttribute("role", "group");
+  sorter.setAttribute("aria-label", "Order");
+  const sortButtons = {};
+  let sortMode = dlRecall("om-mem-model-sort", "recent") === "size" ? "size" : "recent";
+  const applySort = () => {
+    for (const [key, button] of Object.entries(sortButtons)) {
+      button.setAttribute("aria-pressed", key === sortMode ? "true" : "false");
+    }
+  };
+  for (const [mode, label, tip] of [
+    ["recent", "Recent", "In use first, then most recently used"],
+    ["size", "Size", "Largest first"],
+  ]) {
+    const button = el("button", "om-btn om-dl-btn om-mem-layout-btn", label);
+    button.title = tip;
+    button.onclick = () => {
+      if (sortMode === mode) return;
+      sortMode = mode;
+      dlRemember("om-mem-model-sort", mode);
+      applySort();
+      loadModels();
+    };
+    sortButtons[mode] = button;
+    sorter.appendChild(button);
+  }
+  applySort();
+  heldBar.appendChild(sorter);
   held.appendChild(heldBar);
   const modelList = el("div", "om-dl-list om-mem-models");
   held.appendChild(modelList);
@@ -1312,7 +1340,8 @@ function openMemoryPanel() {
     }
     if (!panel.el.isConnected) return;
     try {
-      const rows = found.models || [];
+      const rows = [...(found.models || [])];
+      if (sortMode === "size") rows.sort((a, b) => (b.total || 0) - (a.total || 0));
       const totals = found.totals || {};
       modelList._got = true;
       summary.textContent = rows.length
@@ -1323,7 +1352,7 @@ function openMemoryPanel() {
         modelList.replaceChildren(el("div", "om-mem-empty", "No managed models in memory"));
         return;
       }
-      const shape = rows.map((one) => one.name).join("|");
+      const shape = rows.map((one) => `${one.id}:${one.name}`).join("|");
       if (modelList._shape !== shape) {
         modelList._shape = shape;
         const built = rows.map((one, position) =>

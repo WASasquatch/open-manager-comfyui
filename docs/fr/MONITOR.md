@@ -70,7 +70,9 @@ Une colonne, dans l’un ou l’autre style vertical, occupe toute la hauteur de
   fenêtre, avec Models held gardé sur toute la largeur. Faites glisser un en-tête pour réordonner
   dans les deux cas. La disposition et l’ordre sont mémorisés.
 - **Models held** (modèles retenus) : ce que ComfyUI retient, quelle part de chacun réside sur la
-  carte, et quelle part est déchargée.
+  carte, et quelle part est déchargée. *Recent* ou *Size* (récent ou taille), à droite de son en-tête,
+  place d’abord les modèles en cours d’utilisation puis selon leur dernier usage, ou les plus gros en
+  premier, et ce choix est mémorisé.
 - **Block maps** (cartes de blocs) : pour un modèle dont les poids sont diffusés en flux, un carré
   par tronçon du modèle dans l’ordre où il est écrit, coloré selon l’endroit où ce tronçon se
   trouve : sur la carte dans la couleur de la mémoire graphique, en mémoire hôte dans la couleur de

@@ -64,7 +64,8 @@ A column in either vertical style runs the full height of the strip.
   width; *Cards* sets them side by side in a grid that fits the window, with Models held at full
   width. Drag a header to reorder either way. The layout and the order are remembered.
 - **Models held**: what ComfyUI is holding, how much of each is resident on the card, and how
-  much is offloaded.
+  much is offloaded. *Recent* or *Size*, at the right of its header, lists models in use first and then by
+  last use, or largest first, and is remembered.
 - **Block maps**: for a model whose weights stream, a square per stretch of the model in the
   order it is written, coloured by where that stretch currently is: on the card in the graphics
   memory colour, in host memory in the system memory colour, and pages not yet allocated drawn

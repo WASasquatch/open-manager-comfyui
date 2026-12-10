@@ -423,7 +423,7 @@ def models() -> dict:
         except Exception:
             continue
 
-    rows.sort(key=lambda row: -row["total"])
+    rows.sort(key=lambda row: not row["in_use"])
     return {
         "ok": True,
         "models": rows,

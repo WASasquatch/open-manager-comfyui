@@ -67,7 +67,8 @@ Una columna en cualquiera de los dos estilos verticales ocupa toda la altura de 
   ancho; *Cards* las coloca una junto a otra en una cuadrícula que se ajusta a la ventana, con Models held a todo
   lo ancho. Arrastra una cabecera para reordenar en cualquiera de los dos modos. La disposición y el orden se recuerdan.
 - **Models held** (Modelos retenidos): lo que retiene ComfyUI, cuánto de cada uno reside en la tarjeta y cuánto
-  está descargado fuera de ella.
+  está descargado fuera de ella. *Recent* o *Size* (Recientes o Tamaño), a la derecha de su cabecera, muestra primero
+  los modelos en uso y luego por último uso, o los más grandes primero, y se recuerda.
 - **Block maps** (Mapas de bloques): para un modelo cuyos pesos se transmiten, un cuadrado por tramo del modelo en el
   orden en que está escrito, coloreado según dónde está ese tramo en ese momento: en la tarjeta, con el color de la
   memoria gráfica; en la memoria del host, con el color de la memoria del sistema; y las páginas aún no asignadas, dibujadas
