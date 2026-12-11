@@ -21,7 +21,7 @@ export default {
     + "the room on screen.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.17",
+  verified: "1.61.18",
   check() {
     return document.head && typeof MutationObserver === "function" ? "" : "the page is not ready";
   },

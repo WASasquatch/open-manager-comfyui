@@ -21,6 +21,7 @@ from aiohttp import web
 from . import (
     assets as asset_files,
     assetscan,
+    imagelimit,
     catalog,
     compat,
     deps,
@@ -2616,6 +2617,19 @@ def register_routes() -> None:
     async def generation_switch(_request: web.Request, body: dict) -> web.Response:
         """Turn writing generation time onto assets on or off."""
         return web.json_response({"ok": True, **generation.configure(_flag(body.get("on")))})
+
+    imagelimit.install()
+
+    @PromptServer.instance.routes.get(f"{PREFIX}/image-limit")
+    async def image_limit_state(_request: web.Request) -> web.Response:
+        """The largest image Pillow opens, beside the largest ComfyUI can save."""
+        return web.json_response({"ok": True, **imagelimit.state()})
+
+    @PromptServer.instance.routes.post(f"{PREFIX}/image-limit")
+    @_json_body
+    async def image_limit_switch(_request: web.Request, body: dict) -> web.Response:
+        """Turn opening every image ComfyUI can save on or off."""
+        return web.json_response({"ok": True, **imagelimit.configure(_flag(body.get("on")))})
 
     assetscan.install()
 

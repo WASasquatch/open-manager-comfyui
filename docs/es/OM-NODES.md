@@ -48,7 +48,7 @@ valores de LiteGraph, así que un tema que los define para el clásico también 
 | Tamaño mínimo | El ancho mínimo del nodo, y la altura que necesitan sus filas |
 | Cuadros de texto | Un asa bajo cada cuadro define la altura de ese cuadro, con *Arrastrar los cuadros de texto multilínea para dimensionarlos* activado |
 
-Arrastrar el punto de una ranura sigue iniciando un enlace. Cada redimensionado es un solo paso de deshacer.
+Arrastrar a menos de 14 píxeles de pantalla del punto de una ranura inicia un enlace con cualquier zoom, incluso sobre un borde. Cada redimensionado es un solo paso de deshacer.
 
 Un cuadro de texto que has dimensionado conserva su altura cuando el nodo crece; los cuadros que no has dimensionado se reparten
 lo que queda. Cuando todos los cuadros de un nodo están dimensionados, el nodo solo crece desde un asa. Haz doble clic en un

@@ -20,7 +20,7 @@ export default {
   issues: ["WASasquatch/open-manager-comfyui#38"],
   options: ["Never", "When muted", "When muted or bypassed"],
   defaultValue: "When muted",
-  verified: "1.61.17",
+  verified: "1.61.18",
   check: () => "",
   on(track, standDown, choice) {
     const off = new Set(choice === "When muted or bypassed" ? [MUTED, BYPASSED] : [MUTED]);

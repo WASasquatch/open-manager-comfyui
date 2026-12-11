@@ -298,7 +298,7 @@ export default {
   tooltip: "Right-click the sidebar to hide, show or reorder its buttons.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.17",
+  verified: "1.61.18",
   check() {
     const vue = vueApp();
     if (typeof vue?.mixin !== "function" || !Array.isArray(vue._context?.mixins)) {

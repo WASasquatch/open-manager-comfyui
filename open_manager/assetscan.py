@@ -18,7 +18,7 @@ from pathlib import Path
 
 from . import log, paths
 
-__all__ = ["MODES", "configure", "install", "state"]
+__all__ = ["MODES", "configure", "install", "renew", "state"]
 
 logger = log.get_logger("assetscan")
 
@@ -163,6 +163,8 @@ def _settings() -> dict:
     from app.database import db
     from comfy.cli_args import args
 
+    from . import imagelimit
+
     folders = {}
     for name, value in folder_paths.folder_names_and_paths.items():
         folders[name] = [[str(one) for one in value[0]], sorted(str(one) for one in value[1])]
@@ -185,6 +187,7 @@ def _settings() -> dict:
         },
         "excluded": sorted(lifecycle.get_excluded_scan_roots()),
         "owned": list(get_owned_prefixes()),
+        "pixels": imagelimit.pixels(),
     }
 
 
@@ -509,6 +512,14 @@ def _check(lifecycle, seeder_module, db) -> str:
     if any(name in vars(seeder_module) for name in ("subprocess", "multiprocessing")):
         return "native"
     return ""
+
+
+def renew() -> None:
+    """Have the next scan start a new scan process, once the running one ends its scan."""
+    with _lock:
+        found = _worker
+    if found is not None:
+        found.retire()
 
 
 def _retire() -> None:

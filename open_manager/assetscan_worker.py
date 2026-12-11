@@ -138,6 +138,10 @@ def settle(settings: dict):
     args.database_url = settings["db"]["url"]
     args.enable_asset_hashing = bool(settings["hashing"])
     args.disable_assets = False
+    if "pixels" in settings:
+        from PIL import Image
+
+        Image.MAX_IMAGE_PIXELS = settings["pixels"]
     _folders(settings)
 
     from app.assets import lifecycle, mode

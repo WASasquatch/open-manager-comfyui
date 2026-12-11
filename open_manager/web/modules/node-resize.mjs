@@ -1,6 +1,7 @@
 import { app } from "../../../scripts/app.js";
 import { panelSetting } from "./settings.mjs";
 import { selectedNodes } from "./selection.mjs";
+import { classicSlotAt } from "./slot-reach.mjs";
 
 const EDGE_BAND = 8;
 const EDGE_CORNER = { E: "SE", S: "SE", W: "SW" };
@@ -88,7 +89,7 @@ function patchResize() {
     }
     if (!edgeResizeOn() || this.resizable === false || this.flags?.collapsed) return corner;
     const edge = edgeUnder(this, x, y);
-    if (!edge) return corner;
+    if (!edge || classicSlotAt(app.canvas, x, y, this)) return corner;
     sizingArm(this, EDGE_CORNER[edge], edge);
     return EDGE_CORNER[edge];
   };

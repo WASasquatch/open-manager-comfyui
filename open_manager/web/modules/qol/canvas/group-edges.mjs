@@ -142,7 +142,7 @@ export default {
   tooltip: "Drag a group's left, right or bottom edge to resize it, as well as its corners.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.17",
+  verified: "1.61.18",
   check() {
     const canvas = canvasOf();
     if (!canvas || typeof canvas.convertEventToCanvasOffset !== "function") return "the canvas is not ready";

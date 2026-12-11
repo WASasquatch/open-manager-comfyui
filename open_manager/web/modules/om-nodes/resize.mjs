@@ -2,10 +2,10 @@ import { app } from "../../../../scripts/app.js";
 import { panelSetting } from "../settings.mjs";
 import { selectedNodes } from "../selection.mjs";
 import { instancesOf } from "./gallery.mjs";
+import { slotNear } from "../slot-reach.mjs";
 
 const EDGE_BAND = 8;
 const CORNER_SPAN = 15;
-const DOT_REACH = 7;
 
 const CURSORS = {
   NE: "nesw-resize", SW: "nesw-resize", NW: "nwse-resize", SE: "nwse-resize",
@@ -17,16 +17,9 @@ const BLOCKED = "input, textarea, select, button, a, label, [contenteditable], [
 const RIGID = "[data-om-rigid]";
 
 function blocked(target, event) {
-  if (target.closest(BLOCKED)) return true;
+  if (target.closest(BLOCKED) || slotNear(event)) return true;
   const slot = target.closest(".lg-slot");
-  if (!slot) return false;
-  const dot = slot.querySelector('[data-testid="slot-dot"]');
-  if (!dot) return true;
-  const rect = dot.getBoundingClientRect();
-  const reach = Math.max(DOT_REACH, rect.width);
-  const dx = event.clientX - (rect.left + rect.width / 2);
-  const dy = event.clientY - (rect.top + rect.height / 2);
-  return dx * dx + dy * dy <= reach * reach;
+  return !!slot && !slot.querySelector('[data-testid="slot-dot"]');
 }
 
 const NODE_COMPONENT = "LGraphNode";
@@ -315,8 +308,10 @@ function onHover(event) {
   const root = target instanceof Element ? target.closest(".lg-node[data-node-id]") : null;
   let cursor = "";
   if (root && root.getAttribute("data-collapsed") === null && edgeResizeOn()) {
-    const edge = edgeAt(root, event);
-    if (edge && !target.closest("[data-corner]") && !blocked(target, event)) cursor = CURSORS[edge];
+    const near = slotNear(event);
+    const edge = near ? null : edgeAt(root, event);
+    if (near) cursor = near.native ? "" : "crosshair";
+    else if (edge && !target.closest("[data-corner]") && !blocked(target, event)) cursor = CURSORS[edge];
   }
   if (hovered && (hovered !== root || !cursor)) {
     hovered.style.removeProperty("cursor");

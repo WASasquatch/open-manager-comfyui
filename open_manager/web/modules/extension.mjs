@@ -27,6 +27,7 @@ import { wireRunBar } from "./runbar.mjs";
 import { restorePauseForGraph } from "./pause.mjs";
 import { watchGrips, applyGrips, gripMenuItem } from "./grips.mjs";
 import { patchResize } from "./node-resize.mjs";
+import { patchSlotReach } from "./slot-reach.mjs";
 import { watchJump } from "./socket-jump.mjs";
 import { groupAlignMenuItems, alignCommand, alignToolboxCommands, watchAlignPress } from "./group-align.mjs";
 import { watchCoreManager } from "./core-manager.mjs";
@@ -1320,6 +1321,7 @@ app.registerExtension({
     startDesktop();
     watchGrips();
     patchResize();
+    patchSlotReach();
     watchJump();
     watchAlignPress();
     watchCoreManager();

@@ -50,7 +50,7 @@ les définit ici aussi.
 | Taille minimale | La largeur minimale du nœud, et la hauteur dont ses lignes ont besoin |
 | Zones de texte | Une poignée sous chaque zone règle la hauteur de cette zone, avec *Glisser les zones de texte multiligne pour les dimensionner* activé |
 
-Un glissement sur le point d’un emplacement démarre toujours un lien. Chaque redimensionnement est
+Un glissement à moins de 14 pixels écran du point d’un emplacement démarre un lien à tout niveau de zoom, même sur un bord. Chaque redimensionnement est
 une seule étape d’annulation.
 
 Une zone de texte que vous avez dimensionnée garde sa hauteur quand le nœud grandit ; les zones que
