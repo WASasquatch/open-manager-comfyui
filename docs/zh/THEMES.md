@@ -81,7 +81,8 @@ themes = ["themes/my-theme/my-theme.json"]
                   "fit": "cover", "position": "center",
                   "opacity": 0.9, "tileAlpha": "flat",
                   "grid": "pack:themes/my-theme/ruler.svg" },
-  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true }
+  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true },
+  "monitor":    { "bar": "#ff2a2a", "hot": "#ffe14d", "track": "#2a0505" }
 }
 ```
 
@@ -106,6 +107,10 @@ themes = ["themes/my-theme/my-theme.json"]
 | `glow.selected` | 颜色 | 必填，否则整个块会被丢弃 | |
 | `glow.blur` | 数字 | 0 到 40 | 12 |
 | `glow.replaceShadow` | 布尔值 | true 时在发光期间去掉投影 | false |
+| `monitor.bar` | 颜色 | 任意 CSS 颜色 | 主题的主色。顶栏资源监视器中的横条 |
+| `monitor.cpu`, `.ram`, `.vram`, `.load`, `.power` | 颜色 | 任意 CSS 颜色 | `monitor.bar` |
+| `monitor.hot` | 颜色 | 任意 CSS 颜色 | 红色。达到 90% 及以上的 `RAM` 或 `VRAM` 横条 |
+| `monitor.track` | 颜色 | 任意 CSS 颜色 | 输入框颜色。横条的空白部分 |
 
 <a id="rules-in-categories-and-nodes"></a>
 ### 规则（用于 `categories` 和 `nodes`）

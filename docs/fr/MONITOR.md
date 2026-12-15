@@ -27,6 +27,9 @@ carte ; aucune des deux ne passe au rouge à pleine utilisation, comme le fait u
 processeur est libellée avec les huit premiers caractères du nom de son capteur, et un index là où
 deux se liraient de la même façon.
 
+Les barres prennent la couleur principale du thème. Un thème peut fixer les siennes, par
+jauge, avec `extras.monitor` ([référence des thèmes](THEMES.md)).
+
 Avec les températures dessinées en `sliver` (filet), il n’y a plus de thermomètres. Chaque
 température devient une fine ligne au pied d’une barre, ou le long du bord droit d’une colonne. La
 ligne a sa propre couleur : verte, puis un jaune plus sombre au-dessus de 70 °C et un rouge plus

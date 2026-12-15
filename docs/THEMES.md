@@ -93,7 +93,8 @@ animated except the moving link styles, which follow the user's *Link motion*.
                   "fit": "cover", "position": "center",
                   "opacity": 0.9, "tileAlpha": "flat",
                   "grid": "pack:themes/my-theme/ruler.svg" },
-  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true }
+  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true },
+  "monitor":    { "bar": "#ff2a2a", "hot": "#ffe14d", "track": "#2a0505" }
 }
 ```
 
@@ -117,6 +118,10 @@ animated except the moving link styles, which follow the user's *Link motion*.
 | `glow.selected` | colour | required, or the block is dropped | |
 | `glow.blur` | number | 0 to 40 | 12 |
 | `glow.replaceShadow` | boolean | true drops the drop shadow while lit | false |
+| `monitor.bar` | colour | any CSS colour | the theme's primary colour. The bars of the resource monitor in the top bar |
+| `monitor.cpu`, `.ram`, `.vram`, `.load`, `.power` | colour | any CSS colour | `monitor.bar` |
+| `monitor.hot` | colour | any CSS colour | red. A `RAM` or `VRAM` bar at 90% or more |
+| `monitor.track` | colour | any CSS colour | the input colour. The empty part of a bar |
 
 ### Rules, in `categories` and `nodes`
 

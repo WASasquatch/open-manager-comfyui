@@ -81,7 +81,8 @@ themes = ["themes/my-theme/my-theme.json"]
                   "fit": "cover", "position": "center",
                   "opacity": 0.9, "tileAlpha": "flat",
                   "grid": "pack:themes/my-theme/ruler.svg" },
-  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true }
+  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true },
+  "monitor":    { "bar": "#ff2a2a", "hot": "#ffe14d", "track": "#2a0505" }
 }
 ```
 
@@ -106,6 +107,10 @@ themes = ["themes/my-theme/my-theme.json"]
 | `glow.selected` | 色 | 必須。ないとブロックが破棄されます | |
 | `glow.blur` | 数値 | 0～40 | 12 |
 | `glow.replaceShadow` | 真偽値 | true にすると、光っている間はドロップシャドウを消します | false |
+| `monitor.bar` | 色 | 任意の CSS カラー | テーマのプライマリカラー。トップバーのリソースモニターのバー |
+| `monitor.cpu`, `.ram`, `.vram`, `.load`, `.power` | 色 | 任意の CSS カラー | `monitor.bar` |
+| `monitor.hot` | 色 | 任意の CSS カラー | 赤。90% 以上の `RAM` または `VRAM` のバー |
+| `monitor.track` | 色 | 任意の CSS カラー | 入力欄の色。バーの空の部分 |
 
 <a id="rules-in-categories-and-nodes"></a>
 ### `categories` と `nodes` のルール

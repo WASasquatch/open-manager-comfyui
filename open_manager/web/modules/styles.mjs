@@ -1619,16 +1619,22 @@ body.om-snap-open .workflow-popover-fade { visibility: hidden !important; pointe
 .om-mon-cell { display: inline-flex; align-items: center; gap: 4px; }
 .om-mon-label { letter-spacing: .04em; }
 .om-mon-bar { display: inline-block; width: 34px; height: 4px; border-radius: 2px;
-  background: var(--om-input); overflow: hidden; position: relative; }
+  background: var(--om-meter-track, var(--om-input)); overflow: hidden; position: relative; }
 .om-mon-tube { display: inline-block; width: 5px; height: 14px; border-radius: 2px;
-  background: var(--om-input); overflow: hidden; position: relative; }
-.om-mon-fill { display: block; background: #58a6ff;
+  background: var(--om-meter-track, var(--om-input)); overflow: hidden; position: relative; }
+.om-mon-cell { --om-meter-fill: var(--om-meter, var(--om-host-accent, #58a6ff)); }
+.om-mon-cpu { --om-meter-fill: var(--om-meter-cpu, var(--om-meter, var(--om-host-accent, #58a6ff))); }
+.om-mon-ram { --om-meter-fill: var(--om-meter-ram, var(--om-meter, var(--om-host-accent, #58a6ff))); }
+.om-mon-vram { --om-meter-fill: var(--om-meter-vram, var(--om-meter, var(--om-host-accent, #58a6ff))); }
+.om-mon-load { --om-meter-fill: var(--om-meter-load, var(--om-meter, var(--om-host-accent, #58a6ff))); }
+.om-mon-power { --om-meter-fill: var(--om-meter-power, var(--om-meter, var(--om-host-accent, #58a6ff))); }
+.om-mon-fill { display: block; background: var(--om-meter-fill, #58a6ff);
   transition: transform .4s linear, background .4s linear; }
 .om-mon-h .om-mon-fill { height: 100%; width: 100%; transform-origin: left center;
   transform: scaleX(0); }
 .om-mon-v .om-mon-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%;
   transform-origin: center bottom; transform: scaleY(0); }
-.om-mon-hot { background: #f85149; }
+.om-mon-hot { background: var(--om-meter-hot, #f85149); }
 .om-mon-value { min-width: 28px; text-align: right; font-variant-numeric: tabular-nums; }
 .om-mon-dynamic { display: inline-flex; align-items: center; gap: 10px; }
 .om-mon-degrees { min-width: 24px; }

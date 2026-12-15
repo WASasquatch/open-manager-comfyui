@@ -473,6 +473,17 @@ function paintGradientTitle(node, grade) {
   };
 }
 
+const MONITOR_COLOURS = ["bar", "hot", "track", "cpu", "ram", "vram", "load", "power"];
+
+function applyMonitorColours(monitor) {
+  const style = document.documentElement.style;
+  for (const key of MONITOR_COLOURS) {
+    const prop = key === "bar" ? "--om-meter" : `--om-meter-${key}`;
+    if (monitor?.[key]) style.setProperty(prop, monitor[key]);
+    else style.removeProperty(prop);
+  }
+}
+
 function sanitiseExtras(raw) {
   if (!raw || typeof raw !== "object") return null;
   const out = {};
@@ -583,6 +594,17 @@ function sanitiseExtras(raw) {
       blur: number(raw.glow.blur, 40) ?? 12,
       replaceShadow: raw.glow.replaceShadow === true,
     };
+  }
+
+  if (raw.monitor && typeof raw.monitor === "object") {
+    const monitor = {};
+    for (const key of MONITOR_COLOURS) {
+      const colour = raw.monitor[key];
+      if (typeof colour === "string" && colour.length <= 60 && CSS.supports("color", colour)) {
+        monitor[key] = colour;
+      }
+    }
+    if (Object.keys(monitor).length) out.monitor = monitor;
   }
 
   const om = sanitiseOm(raw.om, themeImage);
@@ -1761,6 +1783,7 @@ export function applyExtras(palette) {
     installDrawHook();
     installTriggerHook();
   }
+  applyMonitorColours(extras?.monitor);
   try {
     syncOmPalette();
     applyOmTheme(extras);

@@ -25,6 +25,9 @@ bar filled as a share of the card's power limit; neither turns red at full use, 
 temperature is labelled with the first eight characters of its sensor's name, and an index
 where two would read the same.
 
+Bars take the theme's primary colour. A theme can set its own, per meter, with
+`extras.monitor` ([theme reference](THEMES.md#fields)).
+
 With temperatures drawn as `sliver`, there are no thermometers. Each temperature becomes a thin
 line along the foot of a bar, or down the right side of a column. The line has its own colour:
 green, then a darker yellow above 70 °C and a darker red above 84 °C. The hottest processor

@@ -98,7 +98,8 @@ enlaces* del usuario.
                   "fit": "cover", "position": "center",
                   "opacity": 0.9, "tileAlpha": "flat",
                   "grid": "pack:themes/my-theme/ruler.svg" },
-  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true }
+  "glow":       { "selected": "#f2ff59", "blur": 16, "replaceShadow": true },
+  "monitor":    { "bar": "#ff2a2a", "hot": "#ffe14d", "track": "#2a0505" }
 }
 ```
 
@@ -123,6 +124,10 @@ enlaces* del usuario.
 | `glow.selected` | color | obligatorio, o el bloque se descarta | |
 | `glow.blur` | número | de 0 a 40 | 12 |
 | `glow.replaceShadow` | booleano | true quita la sombra mientras está iluminado | false |
+| `monitor.bar` | color | cualquier color CSS | el color principal del tema. Las barras del monitor de recursos de la barra superior |
+| `monitor.cpu`, `.ram`, `.vram`, `.load`, `.power` | color | cualquier color CSS | `monitor.bar` |
+| `monitor.hot` | color | cualquier color CSS | rojo. Una barra `RAM` o `VRAM` al 90 % o más |
+| `monitor.track` | color | cualquier color CSS | el color de los campos. La parte vacía de una barra |
 
 <a id="rules-in-categories-and-nodes"></a>
 ### Reglas, en `categories` y `nodes`

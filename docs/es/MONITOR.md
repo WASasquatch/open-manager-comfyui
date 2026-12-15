@@ -26,6 +26,9 @@ como sí lo hacen `VRAM` o `RAM` llenas. Una máquina con cuatro tarjetas obtien
 del procesador se etiqueta con los ocho primeros caracteres del nombre de su sensor, y un índice
 donde dos se leerían igual.
 
+Las barras toman el color principal del tema. Un tema puede fijar los suyos, por medidor,
+con `extras.monitor` ([referencia de temas](THEMES.md)).
+
 Con las temperaturas dibujadas como `sliver` (filete), no hay termómetros. Cada temperatura se
 convierte en una línea fina al pie de una barra, o a lo largo del borde derecho de una columna. La
 línea tiene su propio color: verde, luego un amarillo más oscuro por encima de 70 °C y un rojo más
