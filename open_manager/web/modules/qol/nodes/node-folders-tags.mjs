@@ -293,7 +293,7 @@ export default {
     + "node names, and #tag in node search.",
   issues: ["WASasquatch/open-manager-comfyui#34"],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     const app = vueApp();
     if (typeof app?.mixin !== "function" || !Array.isArray(app._context?.mixins)) {

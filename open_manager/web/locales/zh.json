@@ -8,6 +8,8 @@
   "Quality of Life Patches": "体验优化补丁",
   "Subgraph nodes keep their saved values": "子图节点保留已保存的值",
   "A subgraph node whose promoted widgets ComfyUI migrated keeps the values they had then, and ComfyUI puts those back over the saved values every time the workflow loads. On, the saved values are used and the old copies are removed.": "ComfyUI 迁移过其提升组件的子图节点会保留这些组件当时的值，每次加载工作流时，ComfyUI 都会用它们覆盖已保存的值。开启时，使用已保存的值，并移除旧副本。",
+  "Subgraph nodes keep their inputs in the subgraph's order": "子图节点的输入保持子图的顺序",
+  "A subgraph node lists its inputs in the order of the subgraph's input panel, with their links, when it loads and whenever that panel is reordered. Removing a row from the panel never removes a different input from the node.": "子图节点在加载时以及每次重新排序子图的输入面板时，按该面板的顺序排列其输入，并保留连线。从面板中移除一行时，绝不会移除节点上的其他输入。",
   "Subgraph nodes show promoted previews": "子图节点显示提升的预览",
   "On the classic canvas, draws the latest preview promoted to a subgraph node on that node. Any node inside a subgraph that makes images can promote its preview from its right-click menu.": "在经典画布上，将提升到子图节点的最新预览绘制在该节点上。子图内任何生成图像的节点都可以从其右键菜单提升其预览。",
   "Subgraph inputs and outputs move up and down": "子图输入和输出可上下移动",

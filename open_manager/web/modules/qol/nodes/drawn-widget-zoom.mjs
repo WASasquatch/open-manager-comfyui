@@ -84,7 +84,7 @@ export default {
     + "draws at its node's own width.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     if (!window.LiteGraph) return "the canvas is not ready";
     if (!canWatchMounts()) return "ComfyUI's Vue app changed";

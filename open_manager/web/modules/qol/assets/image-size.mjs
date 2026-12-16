@@ -40,7 +40,7 @@ export default {
     + "the largest ComfyUI can save.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     if (typeof api?.fetchApi !== "function") return "ComfyUI's api is not reachable";
     return "";

@@ -12,7 +12,7 @@ export default {
     + "the nodes already found.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     return typeof Document.prototype.querySelector === "function" ? "" : "this browser cannot be patched";
   },

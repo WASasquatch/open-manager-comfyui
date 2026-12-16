@@ -536,7 +536,7 @@ export default {
     + "and typing still searches every file.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     return document.body && typeof MutationObserver === "function" ? "" : "the page is not ready";
   },

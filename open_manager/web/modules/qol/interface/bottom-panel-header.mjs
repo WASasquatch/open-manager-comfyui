@@ -26,7 +26,7 @@ export default {
     + "panel Logs opens in. On, only the line under the header shows.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.18",
+  verified: "1.61.21",
   check() {
     return "";
   },
