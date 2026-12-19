@@ -56,6 +56,8 @@ function install() {
   const renderLink = proto.renderLink;
   const store = presentationStore();
   const hiddenIds = store?.graphHiddenLinkIds;
+  const names = piniaStores()?.get("outputName");
+  const hasNode = typeof names?.hasNode === "function" ? names.hasNode : null;
 
   proto.draw = function (...args) {
     if (live && this === app.canvas) {
@@ -106,15 +108,21 @@ function install() {
   if (store) {
     store.graphHiddenLinkIds = function (scope) {
       const ids = hiddenIds.call(this, scope);
+      if (live && linkReveal.drawing) return [];
       if (!live || !linkReveal.links.size || !ids?.length) return ids;
       return ids.filter((id) => !linkReveal.links.has(id));
     };
   }
 
+  if (hasNode) {
+    names.hasNode = function (...args) {
+      return live && linkReveal.drawing ? false : hasNode.apply(this, args);
+    };
+  }
   const ours = {
     draw: proto.draw, drawConnections: proto.drawConnections,
     renderSegments: proto._renderAllLinkSegments, renderLink: proto.renderLink,
-    hiddenIds: store?.graphHiddenLinkIds,
+    hiddenIds: store?.graphHiddenLinkIds, hasNode: names?.hasNode,
   };
   return () => {
     if (proto.draw === ours.draw) proto.draw = draw;
@@ -122,6 +130,7 @@ function install() {
     if (proto._renderAllLinkSegments === ours.renderSegments) proto._renderAllLinkSegments = renderSegments;
     if (proto.renderLink === ours.renderLink) proto.renderLink = renderLink;
     if (store && store.graphHiddenLinkIds === ours.hiddenIds) store.graphHiddenLinkIds = hiddenIds;
+    if (hasNode && names.hasNode === ours.hasNode) names.hasNode = hasNode;
   };
 }
 
@@ -132,7 +141,7 @@ export default {
     + "the nodes are selected.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = canvasProto();
     if (typeof proto?.draw !== "function" || typeof proto?.drawConnections !== "function"

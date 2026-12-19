@@ -12,7 +12,7 @@ import { collectMissingNodeTypes, collectMissingNodeHints, viewGeneration, viewI
 
 let onLicencesResolved = null;
 
-async function renderMissing(container) {
+async function renderMissing(container, given = null) {
   container.replaceChildren();
   const status = el("div", "om-side-status");
   status.appendChild(loadingBlock("Scanning the current graph"));
@@ -20,7 +20,7 @@ async function renderMissing(container) {
   container.appendChild(status);
   container.appendChild(list);
 
-  const missing = collectMissingNodeTypes();
+  const missing = given?.classes ?? collectMissingNodeTypes();
   if (!missing.length) {
     status.textContent = "No missing nodes in the current workflow.";
     return;
@@ -31,7 +31,7 @@ async function renderMissing(container) {
     const answer = await api.fetchApi(`${API}/resolve-nodes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ classes: missing, hints: collectMissingNodeHints() }),
+      body: JSON.stringify({ classes: missing, hints: given?.hints ?? collectMissingNodeHints() }),
     });
     data = await answer.json();
     if (!answer.ok) throw new Error(`HTTP ${answer.status}`);

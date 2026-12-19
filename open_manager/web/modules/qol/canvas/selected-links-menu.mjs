@@ -5,6 +5,8 @@ import { hostText } from "../interface/context-menus/sources.mjs";
 const HIDE = "Comfy.Canvas.HideSelectedLinks";
 const DELETE = "Comfy.Canvas.DeleteSelectedLinks";
 
+const MENU_OPTIONS = "getCanvasMenuOptions";
+
 let live = false;
 let fault = null;
 
@@ -60,16 +62,29 @@ function install() {
     const Menu = lib.ContextMenu;
     const vue = lib.vueNodesMode;
     let first = true;
+    const withEntries = (values) => {
+      if (!first || !Array.isArray(values)) return values;
+      first = false;
+      const ours = entries();
+      if (!offersAlready(values, ours)) return [...ours, ...values];
+      fault?.("ComfyUI's menu now offers the selected links");
+      return values;
+    };
     function WithLinks(values, options) {
-      if (first && Array.isArray(values)) {
-        first = false;
-        const ours = entries();
-        if (offersAlready(values, ours)) fault?.("ComfyUI's menu now offers the selected links");
-        else values = [...ours, ...values];
-      }
-      return new Menu(values, options);
+      return new Menu(withEntries(values), options);
     }
     WithLinks.prototype = Menu.prototype;
+    const own = Object.getOwnPropertyDescriptor(this, MENU_OPTIONS);
+    const options = this[MENU_OPTIONS];
+    if (typeof options === "function") {
+      Object.defineProperty(this, MENU_OPTIONS, {
+        configurable: true,
+        writable: true,
+        value(...args) {
+          return withEntries(options.apply(this, args));
+        },
+      });
+    }
     lib.ContextMenu = WithLinks;
     lib.vueNodesMode = false;
     try {
@@ -77,6 +92,8 @@ function install() {
     } finally {
       lib.vueNodesMode = vue;
       if (lib.ContextMenu === WithLinks) lib.ContextMenu = Menu;
+      if (own) Object.defineProperty(this, MENU_OPTIONS, own);
+      else delete this[MENU_OPTIONS];
     }
   }
   proto.processContextMenu = withSelectedLinks;
@@ -92,7 +109,7 @@ export default {
     + "and the menu offers Hide Selected Links and Delete Selected Links.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = canvasProto();
     if (typeof proto?.processContextMenu !== "function" || typeof window.LiteGraph?.ContextMenu !== "function") {

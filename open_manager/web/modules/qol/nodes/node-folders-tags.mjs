@@ -98,7 +98,7 @@ function passes(filters, def) {
 let byName = { data: null, map: new Map() };
 
 function defsNamed(service, names) {
-  const data = service?.nodeFuseSearch?.data;
+  const data = (service?.nodeSearch ?? service?.nodeFuseSearch)?.data;
   if (!Array.isArray(data)) return [];
   if (byName.data !== data) {
     const map = new Map();
@@ -293,7 +293,7 @@ export default {
     + "node names, and #tag in node search.",
   issues: ["WASasquatch/open-manager-comfyui#34"],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const app = vueApp();
     if (typeof app?.mixin !== "function" || !Array.isArray(app._context?.mixins)) {

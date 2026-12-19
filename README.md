@@ -135,7 +135,7 @@ Fixes and additions to ComfyUI's own interface, each with its own switch. A patc
 <td valign="top">
 
 **🪢 Links and zip ties**<br>
-Ten link styles from energy conduits to rope, circuit board and physics paths, and links tied into ribbons.<br>
+Ten link styles from energy conduits to rope, circuit board and physics paths, links tied into ribbons, and Get/Set nodes turned into links.<br>
 <sub>[docs/LINKS.md](docs/LINKS.md)</sub>
 
 </td>

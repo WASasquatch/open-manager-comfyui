@@ -137,7 +137,7 @@ Corrections et ajouts à l’interface propre de ComfyUI, chacun avec son propre
 <td valign="top">
 
 **🪢 Liens et colliers de serrage**<br>
-Dix styles de liens, des conduits d’énergie à la corde, des tracés circuit imprimé et physique, et des liens attachés en rubans.<br>
+Dix styles de liens, des conduits d’énergie à la corde, des tracés circuit imprimé et physique, des liens attachés en rubans, et des nœuds Get/Set changés en liens.<br>
 <sub>[docs/LINKS.md](docs/fr/LINKS.md)</sub>
 
 </td>

@@ -40,6 +40,15 @@ function allHidden(canvas) {
   return canvas.links_render_mode === window.LiteGraph?.HIDDEN_LINK;
 }
 
+function showingAll(canvas) {
+  if (allHidden(canvas)) return false;
+  try {
+    return app.extensionManager?.setting?.get?.("Comfy.Canvas.RevealHiddenLinks") === true;
+  } catch {
+    return false;
+  }
+}
+
 function scopeOf(graph) {
   return { rootGraphId: graph.rootGraph?.id ?? graph.id, owningGraphId: graph.id };
 }
@@ -240,6 +249,11 @@ function install(store) {
   const presentation = store.getPresentation;
   proto.drawConnections = function (ctx, ...rest) {
     if (!live || this !== app.canvas) return drawConnections.call(this, ctx, ...rest);
+    if (showingAll(this)) {
+      nubs = [];
+      shown = new Set();
+      return drawConnections.call(this, ctx, ...rest);
+    }
     if (linkReveal.drawing) {
       drawing = this;
       try {
@@ -297,7 +311,7 @@ export default {
   tooltip: "A hidden link shows a small nub on each node's edge. Its type label appears on hover.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = canvasProto();
     if (typeof proto?.drawConnections !== "function"

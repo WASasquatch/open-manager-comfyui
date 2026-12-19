@@ -187,7 +187,7 @@ export default {
     + "never removes a different input from the node.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = window.LiteGraph?.LGraphNode?.prototype;
     if (typeof proto?.configure !== "function" || typeof proto?.addInput !== "function") {

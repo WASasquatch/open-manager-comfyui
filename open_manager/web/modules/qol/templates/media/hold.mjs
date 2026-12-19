@@ -21,14 +21,24 @@ const stripped = new Map();
 
 const declared = new Set();
 
+const urls = [];
+
 let hooks = null;
+
+let watched = null;
 
 let offer = null;
 
 let changed = false;
 
+function templateStore() {
+  return piniaStores()?.get("workflowTemplates") || null;
+}
+
 function ready() {
-  if (typeof api.getCoreWorkflowTemplates !== "function") return "ComfyUI has no template catalog";
+  if (typeof api.getCoreWorkflowTemplates !== "function" && !templateStore()) {
+    return "ComfyUI has no template catalog";
+  }
   if (typeof app.loadGraphData !== "function") return "ComfyUI loads workflows another way";
   return "";
 }
@@ -87,10 +97,26 @@ function take(entry) {
   }
 }
 
+function takeUrls(template) {
+  const map = raw(template?.inputUrls);
+  if (!map || typeof map !== "object" || Array.isArray(map)) return;
+  for (const [file, url] of Object.entries(map)) {
+    declared.add(file);
+    try {
+      delete map[file];
+      urls.push([map, file, url]);
+    } catch {
+      changed = true;
+    }
+  }
+}
+
 function stripTemplates(templates) {
   for (const template of templates) {
-    const inputs = raw(raw(raw(template)?.io)?.inputs);
+    const plainTemplate = raw(template);
+    const inputs = raw(raw(plainTemplate?.io)?.inputs);
     if (Array.isArray(inputs)) for (const input of inputs) take(input);
+    takeUrls(plainTemplate);
   }
 }
 
@@ -103,13 +129,35 @@ function stripCatalog(groups) {
 }
 
 function stripLoaded() {
-  const list = raw(piniaStores()?.get("workflowTemplates")?.enhancedTemplates);
+  const store = templateStore();
+  if (!store) return;
+  stripCatalog(raw(store.coreTemplates));
+  const catalog = raw(store.catalogTemplates);
+  if (catalog instanceof Map) stripTemplates([...catalog.values()]);
+  const list = raw(store.enhancedTemplates);
   if (Array.isArray(list)) stripTemplates(list);
+}
+
+function watchStore() {
+  const store = templateStore();
+  if (!store || watched?.store === store || typeof store.$subscribe !== "function") return;
+  watched?.stop();
+  const stop = store.$subscribe(() => {
+    if (!claims.size) return;
+    try {
+      stripLoaded();
+    } catch (error) {
+      console.warn("[Open Manager] Template media: catalog not read", error);
+    }
+    noticeChange();
+  }, { detached: true, flush: "sync" });
+  watched = { store, stop };
 }
 
 function restore() {
   for (const [input, revision] of stripped) input.sourceRevision = revision;
   stripped.clear();
+  for (const [map, file, url] of urls.splice(0)) map[file] = url;
 }
 
 function noticeChange() {
@@ -146,6 +194,7 @@ function hook() {
       return load.call(this, graphData, ...rest);
     }
     const template = rest[3]?.openSource === "template";
+    watchStore();
     let given = graphData;
     let rows = [];
     if (template || touches(graphData)) {
@@ -165,7 +214,7 @@ function hook() {
     return result;
   };
 
-  api.getCoreWorkflowTemplates = catalog;
+  if (typeof fetchCatalog === "function") api.getCoreWorkflowTemplates = catalog;
   app.loadGraphData = loader;
   hooks = {
     undo() {
@@ -177,9 +226,12 @@ function hook() {
         if (ownLoad) app.loadGraphData = load;
         else delete app.loadGraphData;
       }
+      watched?.stop();
+      watched = null;
     },
   };
   try {
+    watchStore();
     stripLoaded();
   } catch (error) {
     console.warn("[Open Manager] Template media: catalog not read", error);

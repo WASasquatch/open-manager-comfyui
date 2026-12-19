@@ -31,7 +31,7 @@ export default {
     + "classic canvas.",
   issues: ["Comfy-Org/ComfyUI_frontend#3842"],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     return window.electronAPI ? "ComfyUI Desktop has no browser menu" : "";
   },

@@ -11,7 +11,7 @@ export default {
     + "template is open. Never: left to the Download Manager.",
   options: ["Always", "Ask", "Never"],
   defaultValue: "Ask",
-  verified: "1.61.21",
+  verified: "1.62.3",
   check: ready,
   on(track, standDown, choice) {
     if (choice === "Never") track(claim("never", standDown));

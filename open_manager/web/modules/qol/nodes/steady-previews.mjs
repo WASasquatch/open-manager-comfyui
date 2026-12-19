@@ -27,7 +27,7 @@ export default {
     + "flickers between two layouts while the preview meets the canvas edge. On, it holds still.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (!canWatchMounts()) return "ComfyUI's Vue app changed";
     if (!globalThis.CSS?.supports?.("content-visibility", "auto")) {

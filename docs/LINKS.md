@@ -37,3 +37,18 @@ workflow runs, or never. They redraw at up to 30 frames a second, less often whe
 longer, and not while the tab is hidden. Zoomed out, each style draws plainer.
 
 Zip ties, hidden links as nubs and selected nodes showing their hidden links are [Quality of Life Patches](QOL-PATCHES.md), each with its own switch.
+
+## Get/Set nodes to links
+
+KJNodes and Easy-Use Get and Set nodes pass a value without a visible link. *Convert all Get/Set
+nodes to links* in the canvas menu replaces every pair in the workflow with real links, subgraphs
+included. With Get or Set nodes selected, the route button in the selection toolbox converts only
+their names, as does *Convert to links* in an Easy-Use node's menu; KJNodes nodes offer their
+own. The command *Convert Get/Set nodes to links* can be given a key under Keybindings.
+
+A Get inside a subgraph whose Set is in a parent graph is fed through a new subgraph input named
+after the Set. Muted nodes, a Set with nothing connected, a Get with no Set and a Get in a
+subgraph used in more than one place stay as they are, and the message after the conversion
+names them. The conversion is one undo step and works when the pack is not installed.
+
+Its switch is *Convert Get/Set nodes to links* under `Settings -> Open Manager -> Interface`.

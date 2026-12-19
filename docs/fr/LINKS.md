@@ -39,3 +39,21 @@ toujours, seulement pendant l’exécution d’un workflow, ou jamais. Ils se re
 l’onglet est masqué. En zoom arrière, chaque style se dessine plus simplement.
 
 Les colliers de serrage, les liens masqués en amorces et les nœuds sélectionnés qui montrent leurs liens masqués sont des [Correctifs de confort](QOL-PATCHES.md), chacun avec son propre interrupteur.
+
+<a id="getset-nodes-to-links"></a>
+## Nœuds Get/Set en liens
+
+Les nœuds Get et Set de KJNodes et d’Easy-Use transmettent une valeur sans lien visible.
+*Convertir tous les nœuds Get/Set en liens*, dans le menu du canevas, remplace chaque paire du
+workflow par de vrais liens, sous-graphes compris. Avec des nœuds Get ou Set sélectionnés, le
+bouton d’itinéraire de la boîte à outils de sélection ne convertit que leurs noms, tout comme
+*Convertir en liens* dans le menu d’un nœud Easy-Use ; les nœuds KJNodes proposent le leur. La
+commande *Convertir les nœuds Get/Set en liens* peut recevoir un raccourci dans Raccourcis clavier.
+
+Un Get dans un sous-graphe dont le Set se trouve dans un graphe parent est alimenté par une
+nouvelle entrée de sous-graphe nommée d’après le Set. Les nœuds mis en sourdine, un Set sans
+connexion, un Get sans Set et un Get dans un sous-graphe utilisé à plusieurs endroits restent tels
+quels, et le message affiché après la conversion les nomme. La conversion tient en une seule
+annulation et fonctionne quand le pack n’est pas installé.
+
+Son interrupteur est *Convertir les nœuds Get/Set en liens* sous `Settings -> Open Manager -> Interface`.

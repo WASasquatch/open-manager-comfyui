@@ -32,6 +32,52 @@ function stranded(node) {
     && node.imageIndex > 0;
 }
 
+function comfyApp() {
+  return app?.constructor || null;
+}
+
+function shownIndex(current) {
+  const images = current?.images;
+  const imgs = current?.imgs;
+  if (!Array.isArray(images) || images.length < 2 || !Array.isArray(imgs) || imgs.length !== 1) return -1;
+  if (current.selectedIndex) return -1;
+  const src = imgs[0]?.src;
+  if (!src) return -1;
+  let url;
+  try {
+    url = new URL(src, location.href);
+  } catch {
+    return -1;
+  }
+  const name = url.searchParams.get("filename");
+  const sub = url.searchParams.get("subfolder") ?? "";
+  const type = url.searchParams.get("type") ?? "";
+  if (!name) return -1;
+  return images.findIndex((image) => image?.filename === name && (image.subfolder ?? "") === sub
+    && (!type || !image.type || image.type === type));
+}
+
+function watchClipspace(track) {
+  const Comfy = comfyApp();
+  const accessor = Comfy && Object.getOwnPropertyDescriptor(Comfy, "clipspace_invalidate_handler");
+  if (!accessor?.get || !accessor?.set) return;
+  const before = Comfy.clipspace_invalidate_handler;
+  const mine = function shownClipspace(...args) {
+    try {
+      const current = Comfy.clipspace;
+      const at = shownIndex(current);
+      if (at > 0) current.selectedIndex = at;
+    } catch (error) {
+      console.warn("[Open Manager] Image menu acts on the shown image", error);
+    }
+    return typeof before === "function" ? before.apply(this, args) : undefined;
+  };
+  Comfy.clipspace_invalidate_handler = mine;
+  track(() => {
+    if (Comfy.clipspace_invalidate_handler === mine) Comfy.clipspace_invalidate_handler = before;
+  });
+}
+
 function sweep() {
   if (!window.LiteGraph?.vueNodesMode) return;
   for (const node of graphNodes()) if (stranded(node)) node.imageIndex = 0;
@@ -44,7 +90,7 @@ export default {
     + "while the node shows any image but its first. On, they act on the image shown.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const store = outputStore();
     if (store) return typeof store[ACTION] === "function" ? "" : CHANGED;
@@ -79,6 +125,7 @@ export default {
       track(() => {
         if (store[ACTION] === mine) store[ACTION] = before;
       });
+      watchClipspace(track);
       sweep();
     };
     const store = outputStore();

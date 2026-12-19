@@ -76,7 +76,7 @@ export default {
   tooltip: "A job no longer in history opens the workflow saved in its file.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (typeof api?.getJobDetail !== "function") return "ComfyUI's job details are not reachable";
     if (typeof reader() !== "function") return "ComfyUI's file reader is not reachable";

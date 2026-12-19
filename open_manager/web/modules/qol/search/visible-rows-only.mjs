@@ -12,6 +12,8 @@ const BUFFER = 20;
 
 const TICK = "__omVisibleRows";
 
+const NATIVE = "ComfyUI builds search results as they scroll into view itself";
+
 const OPEN_WAIT = 1500;
 
 const SPACERS = `#${LIST_ID}[${MARK}]::before, #${LIST_ID}[${MARK}]::after { content: ""; display: block; }
@@ -78,6 +80,11 @@ function rowsOf(list) {
     && kid.children.every((row) => row?.key != null && row.props?.role === "option")) || null;
 }
 
+function virtualized(list) {
+  const kids = Array.isArray(list.children) ? list.children : [];
+  return kids.some((kid) => kid?.props?.role === "presentation");
+}
+
 function unmark(element) {
   element.removeAttribute(MARK);
   element.style.removeProperty("--om-rows-above");
@@ -110,6 +117,10 @@ function windowRows(list) {
   sawList = true;
   void store[TICK];
   const fragment = rowsOf(list);
+  if (!fragment && virtualized(list)) {
+    quit?.(NATIVE);
+    return;
+  }
   const rows = fragment?.children || [];
   const total = rows.length;
   const element = document.getElementById(LIST_ID);
@@ -214,13 +225,19 @@ function watchOpen(store) {
   }, { detached: true });
 }
 
+function drawsVisibleRows() {
+  return active;
+}
+
+export { drawsVisibleRows };
+
 export default {
   key: "qolSearchVisibleRows",
   name: "Node search draws only the rows in view",
   tooltip: "Results build as they scroll into view.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const app = vueApp();
     if (typeof app?.mixin !== "function" || !Array.isArray(app._context?.mixins)) {

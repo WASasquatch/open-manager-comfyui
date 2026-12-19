@@ -1,5 +1,5 @@
 import { app } from "../../../../../scripts/app.js";
-import { canWatchMounts, graphNodes, shownWidget, watchMounts } from "../shared.mjs";
+import { canWatchMounts, frontendAtLeast, graphNodes, shownWidget, watchMounts } from "../shared.mjs";
 
 const COMPONENT = "WidgetLegacy";
 
@@ -84,7 +84,7 @@ export default {
     + "draws at its node's own width.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (!window.LiteGraph) return "the canvas is not ready";
     if (!canWatchMounts()) return "ComfyUI's Vue app changed";
@@ -92,6 +92,10 @@ export default {
     return "";
   },
   on(track, standDown) {
+    if (frontendAtLeast(1, 61, 16)) {
+      standDown(NATIVE);
+      return;
+    }
     active = true;
     backOff = () => {
       backOff = null;

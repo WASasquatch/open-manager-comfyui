@@ -11,7 +11,7 @@ export default {
     + "filters. On, the frame is sized to its contents.",
   issues: ["Comfy-Org/ComfyUI_frontend#14590"],
   defaultValue: true,
-  verified: "1.59.1",
+  verified: "1.62.3",
   check() {
     return "";
   },

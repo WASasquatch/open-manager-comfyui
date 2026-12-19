@@ -1,4 +1,5 @@
 import { app } from "../../../../../scripts/app.js";
+import { frontendAtLeast } from "../shared.mjs";
 
 const HELD = Symbol("omHostHeight");
 
@@ -129,7 +130,7 @@ export default {
     "Comfy-Org/ComfyUI_frontend#19548",
   ],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = window.LiteGraph?.LGraphNode?.prototype;
     if (!proto) return "the canvas is not ready";
@@ -140,6 +141,10 @@ export default {
     return "";
   },
   on(track, standDown) {
+    if (frontendAtLeast(1, 61, 16)) {
+      standDown(NATIVE);
+      return;
+    }
     const proto = window.LiteGraph.LGraphNode.prototype;
     let native = false;
     Object.defineProperty(proto, "canvasHeight", {

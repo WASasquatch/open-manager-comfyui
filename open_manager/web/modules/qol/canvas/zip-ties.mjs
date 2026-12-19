@@ -16,10 +16,13 @@ export default {
     + "colour from its right-click menu. Links enter a tie in the order they arrive, keep it "
     + "through every tie after, and cross only past the last one. They reorder as nodes move. "
     + "Hovering a tie shows a dot for each link on its outgoing side; dragging from one connects "
-    + "that link's output to another input, through the tie.",
+    + "that link's output to another input, through the tie. Clicking a tie selects it and "
+    + "Shift-clicking adds more. Selected ties drag with the selected nodes, and the right-click "
+    + "menu acts on all of them. Ties move with their group and hide inside a folded Pixaroma "
+    + "group. Copying nodes copies the ties between them.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = canvasProto();
     if (typeof proto?.drawConnections !== "function" || typeof proto?.renderLink !== "function") {
@@ -27,6 +30,9 @@ export default {
     }
     if (typeof app.canvas?.ds?.convertCanvasToOffset !== "function") {
       return "ComfyUI's canvas has changed";
+    }
+    if (typeof proto?.deleteSelected !== "function") {
+      return "ComfyUI's selection has changed";
     }
     if ((app.extensions || []).some((one) => one?.name === ORIGINAL)) {
       return "comfyui-zip-ties draws the ties";

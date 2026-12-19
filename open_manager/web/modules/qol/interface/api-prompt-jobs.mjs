@@ -156,7 +156,7 @@ export default {
   tooltip: "Jobs queued with only an API prompt open as a laid-out workflow.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (typeof api?.getJobDetail !== "function") return "ComfyUI's job details are not reachable";
     if (typeof window.LiteGraph?.LGraph !== "function"

@@ -1,5 +1,5 @@
 import { app } from "../../../../../scripts/app.js";
-import { piniaStores } from "../shared.mjs";
+import { piniaStores, frontendAtLeast } from "../shared.mjs";
 
 const OPTIONS = "_getSlotMenuOptions";
 
@@ -14,6 +14,8 @@ const NATIVE_MENU = /reorder|move ?up|move ?down/i;
 const PARKED = 1000000;
 
 const NATIVE = "ComfyUI reorders subgraph inputs and outputs itself";
+
+const PANELS = "ComfyUI's side panels replaced these menus";
 
 let owner = null;
 
@@ -214,12 +216,16 @@ export default {
     + "using the subgraph takes the new order and keeps its links.",
   issues: ["Comfy-Org/ComfyUI_frontend#4195"],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (!app.canvas?.canvas?.addEventListener) return "the canvas is not ready";
     return "";
   },
   on(track, standDown) {
+    if (frontendAtLeast(1, 62)) {
+      standDown(PANELS);
+      return;
+    }
     const found = shownIoNode();
     if (found) {
       discover(found, track, standDown);

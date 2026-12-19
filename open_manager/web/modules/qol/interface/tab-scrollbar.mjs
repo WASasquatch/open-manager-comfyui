@@ -36,7 +36,7 @@ export default {
     + "wheel scrolls to them.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const strip = document.querySelector(STRIP);
     if (strip && getComputedStyle(strip).scrollbarWidth === "none") {

@@ -83,5 +83,15 @@ function graphNodes() {
   return graphs.flatMap((graph) => graph.nodes || graph._nodes || []);
 }
 
+function frontendAtLeast(...wanted) {
+  const parts = String(window.__COMFYUI_FRONTEND_VERSION__ || "").split(".").map((part) => Number.parseInt(part, 10));
+  if (!Number.isInteger(parts[0])) return false;
+  for (let at = 0; at < wanted.length; at += 1) {
+    const have = Number.isInteger(parts[at]) ? parts[at] : 0;
+    if (have !== wanted[at]) return have > wanted[at];
+  }
+  return true;
+}
+
 export { piniaStores, whenSwitchedOff, canWatchMounts, watchMounts, shownWidget, graphNodes,
-         linkReveal };
+         linkReveal, frontendAtLeast };

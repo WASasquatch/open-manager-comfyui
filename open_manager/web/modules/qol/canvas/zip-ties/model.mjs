@@ -432,7 +432,7 @@ function reachOf(state, id) {
 }
 
 function cut(state, graph, ends, mode, p, q, drawn) {
-  const ties = tiesOf(graph);
+  const ties = tiesOf(graph).filter((tie) => !state.hidden?.has?.(tie));
   const severed = ties.filter((tie) => {
     const [r, s] = bar(tie, state.plans.get(tie));
     return crossing(p, q, r, s) !== null;

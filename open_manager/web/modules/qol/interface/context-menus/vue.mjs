@@ -14,11 +14,11 @@ function nameOf(instance) {
   return instance?.type?.__name || instance?.type?.name || "";
 }
 
-function hosted(instance) {
-  return MENUS.has(nameOf(instance)) && nameOf(instance.parent) === HOST;
+function hosted(instance, host = HOST) {
+  return MENUS.has(nameOf(instance)) && nameOf(instance.parent) === host;
 }
 
-function menusNow() {
+function menusNow(host = HOST) {
   const root = document.querySelector("#vue-app")?._vnode;
   const found = [];
   const stack = root ? [root] : [];
@@ -29,7 +29,7 @@ function menusNow() {
     if (!vnode || typeof vnode !== "object") continue;
     const instance = vnode.component;
     if (instance) {
-      if (hosted(instance)) found.push(instance);
+      if (hosted(instance, host)) found.push(instance);
       if (instance.subTree) stack.push(instance.subTree);
       continue;
     }
@@ -72,23 +72,26 @@ function canHook() {
   return typeof vue?.mixin === "function" && Array.isArray(vue._context?.mixins);
 }
 
-function hookNodeMenu(view) {
+function hookHostedMenu(host, view) {
   const undos = new Map();
   const attach = (instance) => {
     if (undos.has(instance)) return;
     const undo = overrideItems(instance, view);
     if (undo) undos.set(instance, undo);
   };
-  for (const instance of menusNow()) attach(instance);
+  for (const instance of menusNow(host)) attach(instance);
   const vue = vueApp();
   const mixin = {
     created() {
-      if (hosted(this.$)) attach(this.$);
+      if (hosted(this.$, host)) attach(this.$);
+    },
+    unmounted() {
+      undos.delete(this.$);
     },
   };
   vue.mixin(mixin);
   vue._context.optionsCache = new WeakMap();
-  return () => {
+  const stop = () => {
     const mixins = vue._context?.mixins;
     const at = Array.isArray(mixins) ? mixins.indexOf(mixin) : -1;
     if (at >= 0) mixins.splice(at, 1);
@@ -96,6 +99,19 @@ function hookNodeMenu(view) {
     for (const undo of undos.values()) undo();
     undos.clear();
   };
+  stop.close = () => {
+    for (const instance of undos.keys()) {
+      try {
+        instance.vnode?.props?.["onUpdate:open"]?.(false);
+      } catch {
+      }
+    }
+  };
+  return stop;
 }
 
-export { canHook, hookNodeMenu };
+function hookNodeMenu(view) {
+  return hookHostedMenu(HOST, view);
+}
+
+export { canHook, hookNodeMenu, hookHostedMenu };

@@ -56,6 +56,7 @@ ${DEFAULTS}
 ${NODE} {
   --min-node-width: 0px !important;
   font-family: var(--omn-font);
+  font-variant-numeric: normal;
   filter: none;
 }
 ${NODE} ${WRAP} {

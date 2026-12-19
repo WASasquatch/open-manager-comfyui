@@ -137,7 +137,7 @@ Correcciones y añadidos a la propia interfaz de ComfyUI, cada uno con su propio
 <td valign="top">
 
 **🪢 Enlaces y bridas**<br>
-Diez estilos de enlace, de conductos de energía a cuerda, trazados de placa de circuito y de física, y enlaces atados en cintas.<br>
+Diez estilos de enlace, de conductos de energía a cuerda, trazados de placa de circuito y de física, enlaces atados en cintas, y nodos Get/Set convertidos en enlaces.<br>
 <sub>[docs/LINKS.md](docs/es/LINKS.md)</sub>
 
 </td>

@@ -24,6 +24,8 @@ const CAPTURE_DEPTH = 4;
 
 const owners = new WeakMap();
 
+const coreItems = new WeakSet();
+
 let labelCache = null;
 
 function graphLib() {
@@ -76,16 +78,21 @@ function ownerOf(item) {
   return item && typeof item === "object" ? owners.get(item) || null : null;
 }
 
+function markCore(items) {
+  for (const item of items || []) if (item && typeof item === "object") coreItems.add(item);
+}
+
 function isCustom(item) {
   if (!item || typeof item !== "object") return false;
+  if (coreItems.has(item)) return false;
   const owner = owners.get(item);
   if (owner) return !owner.core;
   const label = plain(item.content);
   if (!label) return false;
-  const core = coreLabels();
-  if (core.labels.has(label)) return false;
-  if (core.prefixes.some((prefix) => label.startsWith(prefix))) return false;
-  if (item.callback && core.statics.has(item.callback)) return false;
+  const known = coreLabels();
+  if (known.labels.has(label)) return false;
+  if (known.prefixes.some((prefix) => label.startsWith(prefix))) return false;
+  if (item.callback && known.statics.has(item.callback)) return false;
   return true;
 }
 
@@ -242,4 +249,6 @@ function toVue(value, event, extra, parent = null, depth = 0) {
   return { label, disabled, command: () => run(value, parent, event, extra) };
 }
 
-export { plain, hostText, ownerOf, isCustom, startTagging, reorder, toVue, graphLib, canvasClass };
+export {
+  plain, hostText, ownerOf, isCustom, markCore, startTagging, reorder, toVue, graphLib, canvasClass,
+};

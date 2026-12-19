@@ -30,6 +30,7 @@ import { patchResize } from "./node-resize.mjs";
 import { patchSlotReach } from "./slot-reach.mjs";
 import { watchJump } from "./socket-jump.mjs";
 import { groupAlignMenuItems, alignCommand, alignToolboxCommands, watchAlignPress } from "./group-align.mjs";
+import { getSetCommand, getSetCanvasMenuItems, getSetNodeMenuItems, getSetToolboxCommands } from "./get-set-links.mjs";
 import { watchCoreManager } from "./core-manager.mjs";
 import { startQolPatches, qolNodeMenuItems, qolCanvasMenuItems } from "./qol/loader.mjs";
 import { pushStallConfig, watchStalls } from "./stall.mjs";
@@ -647,6 +648,16 @@ app.registerExtension({
         + "Right. Each group moves with everything inside it.",
     },
     {
+      id: "openManager.getSetLinks",
+      name: "Convert Get/Set nodes to links",
+      category: ["Open Manager", "Interface", "getSetLinks"],
+      type: "boolean",
+      defaultValue: true,
+      tooltip: "The canvas menu, the selection toolbox and a Get or Set node's menu offer to "
+        + "replace KJNodes and Easy-Use Get and Set nodes with links. A Get inside a subgraph is "
+        + "fed through a new subgraph input. Muted nodes stay.",
+    },
+    {
       id: "openManager.socketJump",
       name: "Middle-click a connected socket to follow the link",
       category: ["Open Manager", "Interface", "socketJump"],
@@ -1231,14 +1242,15 @@ app.registerExtension({
     },
     presetCommand,
     alignCommand,
+    getSetCommand,
     ...snapshotCommands,
     ...omNodeCommands,
   ],
   getCanvasMenuItems(canvas) {
-    return [...groupAlignMenuItems(canvas), ...qolCanvasMenuItems(canvas)];
+    return [...groupAlignMenuItems(canvas), ...getSetCanvasMenuItems(canvas), ...qolCanvasMenuItems(canvas)];
   },
   getSelectionToolboxCommands(item) {
-    return [...presetToolboxCommands(item), ...alignToolboxCommands(item)];
+    return [...presetToolboxCommands(item), ...alignToolboxCommands(item), ...getSetToolboxCommands(item)];
   },
   getNodeMenuItems(node) {
     const items = [];
@@ -1270,6 +1282,11 @@ app.registerExtension({
     if (fitted.length) {
       if (!items.length) items.push(null);
       items.push(...fitted);
+    }
+    const linked = getSetNodeMenuItems(node);
+    if (linked.length) {
+      if (!items.length) items.push(null);
+      items.push(...linked);
     }
     const patched = qolNodeMenuItems(node);
     if (patched.length) {
@@ -1328,7 +1345,7 @@ app.registerExtension({
     const qolStarted = startQolPatches();
     watchStalls();
     watchManagerBridge();
-    labelOwnCommands([presetCommand, alignCommand]);
+    labelOwnCommands([presetCommand, alignCommand, getSetCommand]);
     warnUseEverywhere();
     watchSnapshots();
     const themesHeld = registerThemes().catch(() => {});

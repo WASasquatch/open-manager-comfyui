@@ -39,3 +39,20 @@ fantasma siempre, solo mientras se ejecuta un flujo de trabajo, o nunca. Se redi
 está oculta. Con el zoom alejado, cada estilo se dibuja más simple.
 
 Las bridas, los enlaces ocultos como salientes y los nodos seleccionados que muestran sus enlaces ocultos son [Parches de calidad de vida](QOL-PATCHES.md), cada uno con su propio interruptor.
+
+<a id="getset-nodes-to-links"></a>
+## Nodos Get/Set a enlaces
+
+Los nodos Get y Set de KJNodes y Easy-Use pasan un valor sin enlace visible. *Convertir todos los
+nodos Get/Set en enlaces*, en el menú del lienzo, sustituye cada pareja del workflow por enlaces
+reales, subgrafos incluidos. Con nodos Get o Set seleccionados, el botón de ruta de la caja de
+herramientas de selección convierte solo sus nombres, igual que *Convertir en enlaces* en el menú
+de un nodo de Easy-Use; los nodos de KJNodes ofrecen el suyo. Al comando *Convertir los nodos
+Get/Set en enlaces* se le puede asignar una tecla en Atajos de teclado.
+
+Un Get dentro de un subgrafo cuyo Set está en un grafo padre se alimenta mediante una nueva entrada
+del subgrafo con el nombre del Set. Los nodos silenciados, un Set sin nada conectado, un Get sin Set
+y un Get en un subgrafo usado en más de un sitio se quedan como están, y el mensaje tras la
+conversión los nombra. La conversión es un solo paso de deshacer y funciona sin el pack instalado.
+
+Su interruptor es *Convertir los nodos Get/Set en enlaces* en `Settings -> Open Manager -> Interface`.

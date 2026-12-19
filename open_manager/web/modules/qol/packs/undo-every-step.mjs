@@ -17,7 +17,7 @@ export default {
     + "On, ComfyUI gets that result back.",
   issues: [],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     const proto = Object.getPrototypeOf(app);
     return typeof proto?.[LOADER] === "function" && typeof app.loadGraphData === "function"

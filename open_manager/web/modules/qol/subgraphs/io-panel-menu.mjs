@@ -1,4 +1,5 @@
 import { t } from "../../i18n.mjs";
+import { canHook, hookHostedMenu } from "../interface/context-menus/vue.mjs";
 import {
   HANDLE, ROW, ioNodeOf, slotOf, rowAt, tracker, markOf, settle, settleAfterRename,
 } from "./io-panel/panel.mjs";
@@ -13,7 +14,7 @@ const DOWN = "om-io-move-down";
 
 const STALE = /^om-slot-move-/;
 
-const CHANGED ="subgraph slot menus are no longer built the way this patch expects";
+const HOST = "SubgraphIoPanel";
 
 function widgetful(slot) {
   try {
@@ -54,6 +55,39 @@ function menuItems(ioNode, slot, panel, row) {
   return items;
 }
 
+function withMoves(given, target) {
+  if (!Array.isArray(given) || !given.length || !target?.row?.isConnected) return given;
+  const ioNode = ioNodeOf(target.panel);
+  if (!slotOf(ioNode, target.row)) return given;
+  const { up, down } = neighbours(target.panel, ioNode, target.row);
+  const moves = [];
+  if (up) moves.push({ label: t("Move Up"), command: () => step(target.row, "ArrowUp") });
+  if (down) moves.push({ label: t("Move Down"), command: () => step(target.row, "ArrowDown") });
+  if (!moves.length) return given;
+  const separator = given.findIndex((item) => item?.separator);
+  const at = separator < 0 ? given.length : separator;
+  return [...given.slice(0, at), ...moves, ...given.slice(at)];
+}
+
+function movesView(current) {
+  let key = null;
+  let shown = null;
+  return (given) => {
+    const target = current();
+    const ioNode = target ? ioNodeOf(target.panel) : null;
+    const signature = target ? [...target.panel.querySelectorAll(ROW)].map((one) => slotOf(ioNode, one)?.name ?? "").join("|") : "";
+    if (key && key.given === given && key.row === target?.row && key.signature === signature) return shown;
+    key = { given, row: target?.row, signature };
+    try {
+      shown = withMoves(given, target);
+    } catch (error) {
+      console.warn("[Open Manager] Subgraph input and output menu", error);
+      shown = given;
+    }
+    return shown;
+  };
+}
+
 function openMenu(event, panel, row, ioNode, slot) {
   const Menu = window.LiteGraph?.ContextMenu;
   const items = menuItems(ioNode, slot, panel, row);
@@ -89,25 +123,21 @@ export default {
     + "subgraph in step, and Undo puts each change back.",
   issues: ["Comfy-Org/ComfyUI_frontend#4195"],
   defaultValue: true,
-  verified: "1.61.21",
+  verified: "1.62.3",
   check() {
     if (typeof window.LiteGraph?.ContextMenu !== "function") return "the menu is not ready";
     return "";
   },
-  on(track, standDown) {
-    let down = false;
+  on(track) {
+    let target = null;
     const onMenu = (event) => {
-      if (down) return;
       const hit = rowAt(event.target);
+      target = hit;
       if (!hit) return;
       const ioNode = ioNodeOf(hit.panel);
       const slot = slotOf(ioNode, hit.row);
       if (!slot) return;
-      if (typeof ioNode[OPTIONS] !== "function" || typeof ioNode[ACTION] !== "function") {
-        down = true;
-        standDown(CHANGED);
-        return;
-      }
+      if (typeof ioNode[OPTIONS] !== "function" || typeof ioNode[ACTION] !== "function") return;
       event.preventDefault();
       event.stopPropagation();
       try {
@@ -117,6 +147,10 @@ export default {
       }
     };
     document.addEventListener("contextmenu", onMenu, true);
-    track(() => document.removeEventListener("contextmenu", onMenu, true));
+    track(() => {
+      document.removeEventListener("contextmenu", onMenu, true);
+      target = null;
+    });
+    if (canHook()) track(hookHostedMenu(HOST, movesView(() => target)));
   },
 };
