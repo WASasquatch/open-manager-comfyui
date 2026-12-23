@@ -2446,7 +2446,11 @@ def register_routes() -> None:
             cells = int(request.query.get("cells", "240"))
         except (TypeError, ValueError):
             index, cells = 0, 240
-        return web.json_response(await asyncio.to_thread(monitor.blocks, index, cells))
+        try:
+            model_id = int(request.query["id"]) if request.query.get("id") else None
+        except (TypeError, ValueError):
+            model_id = None
+        return web.json_response(await asyncio.to_thread(monitor.blocks, index, cells, model_id))
 
     @PromptServer.instance.routes.get(f"{PREFIX}/monitor/tdr")
     async def monitor_tdr(request: web.Request) -> web.Response:

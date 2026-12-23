@@ -696,12 +696,13 @@ def _module_bytes(mm, module) -> int:
         return total
 
 
-def blocks(index: int = 0, cells: int = 240) -> dict:
+def blocks(index: int = 0, cells: int = 240, model_id: int | None = None) -> dict:
     """Where each part of one model's weights currently sits.
 
     Args:
-        index: Which of the loaded models, largest first as :func:`models` lists them.
+        index: Which of the loaded models, largest first, where ``model_id`` is not given.
         cells: How many squares to divide it into.
+        model_id: The ``id`` :func:`models` gave the model.
 
     Returns:
         ``{ok, name, cells, devices, total, reason}``.
@@ -712,11 +713,17 @@ def blocks(index: int = 0, cells: int = 240) -> dict:
         return {"ok": False, "cells": [], "reason": str(error)[:120]}
 
     loaded = list(getattr(mm, "current_loaded_models", []))
-    loaded.sort(key=lambda one: -(one.model_memory() if one.model is not None else 0))
-    if index < 0 or index >= len(loaded):
-        return {"ok": False, "cells": [], "reason": "no such model"}
-
-    entry = loaded[index]
+    if model_id is not None:
+        found = [one for one in loaded if one.model is not None and id(one.model) == model_id]
+        if not found:
+            return {"ok": False, "cells": [], "reason": "that model is no longer held"}
+        entry = found[0]
+        index = loaded.index(entry)
+    else:
+        loaded.sort(key=lambda one: -(one.model_memory() if one.model is not None else 0))
+        if index < 0 or index >= len(loaded):
+            return {"ok": False, "cells": [], "reason": "no such model"}
+        entry = loaded[index]
     patcher = entry.model
     inner = getattr(patcher, "model", None) if patcher is not None else None
     if inner is None:

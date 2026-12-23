@@ -16,7 +16,8 @@ import { mountPauseButton, wirePause } from "./pause.mjs";
 import { topbarReady } from "./extension.mjs";
 
 function topbarSlot() {
-  const strip = document.querySelector(".workflow-tabs-container.pointer-events-auto")?.firstElementChild;
+  const outer = document.querySelector(".workflow-tabs-container.pointer-events-auto");
+  const strip = outer?.querySelector(":scope > .workflow-tabs-container") || outer?.firstElementChild;
   if (!strip) return null;
   if (!strip.classList.contains("workflow-tabs-container")) {
     return [...strip.children].find((child) => !String(child.className).includes("workflow-tabs-container"))

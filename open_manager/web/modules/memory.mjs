@@ -811,6 +811,7 @@ function buildMemoryModelRow(model, refresh) {
     meta.replaceChildren(...parts);
 
     row._index = model.index;
+    row._id = model.id;
     row._streaming = !!model.streaming;
   };
 
@@ -818,7 +819,7 @@ function buildMemoryModelRow(model, refresh) {
   row._blocks = () => {
     if (asking || !slot.isConnected || document.hidden || row._inView === false) return;
     asking = true;
-    libGet(`/monitor/blocks?index=${row._index}&cells=${row._cells || BLOCK_CELLS_FIRST}`)
+    libGet(`/monitor/blocks?${row._id != null ? `id=${row._id}` : `index=${row._index}`}&cells=${row._cells || BLOCK_CELLS_FIRST}`)
       .then((found) => {
         asking = false;
         if (!slot.isConnected) return;
