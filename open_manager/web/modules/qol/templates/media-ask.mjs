@@ -20,7 +20,7 @@ export default {
   name: "Ask before downloading template media",
   tooltip: "Opening a template offers the media files it is missing in place of downloading them.",
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check: ready,
   on(track, standDown) {
     if (nativeAsk() && desktopHost()) {

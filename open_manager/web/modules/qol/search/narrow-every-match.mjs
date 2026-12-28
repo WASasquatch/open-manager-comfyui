@@ -1,4 +1,4 @@
-import { piniaStores } from "../shared.mjs";
+import { piniaStores, everyMatch } from "../shared.mjs";
 import { drawsVisibleRows } from "./visible-rows-only.mjs";
 
 const LIST = "results-list";
@@ -83,7 +83,7 @@ export default {
     + "and last.",
   issues: ["Comfy-Org/ComfyUI_frontend#20696"],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     if (!piniaStores()?.get("searchBox")) return "ComfyUI's search box is not reachable";
     const service = searchService();
@@ -98,7 +98,7 @@ export default {
     const before = proto.searchNode;
     const mine = function searchNode(query, filters, options, ...rest) {
       if (!options?.limit || !dialogOpen()) return before.call(this, query, filters, options, ...rest);
-      const all = before.call(this, query, filters, { ...options, limit: 0 }, ...rest);
+      const all = everyMatch(before, this, query, filters, options, rest);
       if (virtualized()) return all;
       return narrowsEveryMatch(all.slice(0, options.limit), all);
     };

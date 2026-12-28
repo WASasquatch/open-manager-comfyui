@@ -141,7 +141,7 @@ export default {
     + "the nodes are selected.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const proto = canvasProto();
     if (typeof proto?.draw !== "function" || typeof proto?.drawConnections !== "function"

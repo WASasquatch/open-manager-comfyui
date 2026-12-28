@@ -93,5 +93,13 @@ function frontendAtLeast(...wanted) {
   return true;
 }
 
+function everyMatch(search, service, query, filters, options, rest = []) {
+  const ask = (limit) => search.call(service, query, filters, { ...options, limit }, ...rest);
+  const most = options?.limit;
+  if (!most || filters?.length) return ask(undefined);
+  const found = ask(0);
+  return found.length < most && frontendAtLeast(1, 62, 4) ? ask(undefined) : found;
+}
+
 export { piniaStores, whenSwitchedOff, canWatchMounts, watchMounts, shownWidget, graphNodes,
-         linkReveal, frontendAtLeast };
+         linkReveal, frontendAtLeast, everyMatch };

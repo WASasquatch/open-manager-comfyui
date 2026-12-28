@@ -36,7 +36,7 @@ export default {
     + "in place of rounded buttons.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const tab = document.querySelector(TAB);
     if (tab && flat(tab) && flat(tab.querySelector(`:scope > ${FACE}`))

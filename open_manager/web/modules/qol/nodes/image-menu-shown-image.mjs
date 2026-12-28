@@ -90,7 +90,7 @@ export default {
     + "while the node shows any image but its first. On, they act on the image shown.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const store = outputStore();
     if (store) return typeof store[ACTION] === "function" ? "" : CHANGED;

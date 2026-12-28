@@ -267,7 +267,7 @@ export default {
     + "installed, with the packs that install them.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const { command, menu } = stores();
     if (typeof command?.registerCommand !== "function") return "ComfyUI's command store has changed";

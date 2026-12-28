@@ -19,7 +19,7 @@ export default {
   tooltip: "Files an asset scan adds appear in Media Assets.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     return "";
   },

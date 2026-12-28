@@ -311,7 +311,7 @@ export default {
   tooltip: "A hidden link shows a small nub on each node's edge. Its type label appears on hover.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const proto = canvasProto();
     if (typeof proto?.drawConnections !== "function"

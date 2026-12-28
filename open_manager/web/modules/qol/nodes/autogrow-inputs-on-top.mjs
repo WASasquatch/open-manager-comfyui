@@ -295,7 +295,7 @@ export default {
     + "widgets. On, they sit with its other inputs. Ones that belong to a widget stay under it.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     if (!canMix()) return "ComfyUI's Vue app changed";
     if (!readyTick()) return "ComfyUI's settings store is not reachable";

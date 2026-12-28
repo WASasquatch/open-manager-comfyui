@@ -81,7 +81,7 @@ export default {
     + "the dot.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     return "";
   },

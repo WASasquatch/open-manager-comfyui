@@ -160,7 +160,7 @@ export default {
     + "title bar in place of tabs hanging below the node.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     return typeof MutationObserver === "function" ? "" : "this browser cannot watch the nodes";
   },

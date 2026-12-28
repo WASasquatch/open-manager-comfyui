@@ -92,7 +92,7 @@ export default {
   tooltip: "Slow searches run once typing pauses.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     if (typeof requestAnimationFrame !== "function") return "no animation frames";
     return "";

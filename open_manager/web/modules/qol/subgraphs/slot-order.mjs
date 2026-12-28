@@ -216,7 +216,7 @@ export default {
     + "using the subgraph takes the new order and keeps its links.",
   issues: ["Comfy-Org/ComfyUI_frontend#4195"],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     if (!app.canvas?.canvas?.addEventListener) return "the canvas is not ready";
     return "";

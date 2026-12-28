@@ -1,4 +1,4 @@
-import { piniaStores } from "../shared.mjs";
+import { piniaStores, everyMatch } from "../shared.mjs";
 import { nodeTags, typesTagged, organizeNode, watchOrganizer } from "../../organizer.mjs";
 
 const TREE = "TreeExplorerV2";
@@ -149,7 +149,7 @@ function searchWith(before) {
       const names = tagged(tags);
       if (!names.size) return [];
       if (words) {
-        const found = before.call(this, words, filters, { ...options, limit: 0 }, ...rest);
+        const found = everyMatch(before, this, words, filters, options, rest);
         return shaped(everything(found).filter((def) => names.has(def?.name)), limit);
       }
       const list = defsNamed(this, names).filter((def) => passes(filters, def))
@@ -293,7 +293,7 @@ export default {
     + "node names, and #tag in node search.",
   issues: ["WASasquatch/open-manager-comfyui#34"],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const app = vueApp();
     if (typeof app?.mixin !== "function" || !Array.isArray(app._context?.mixins)) {

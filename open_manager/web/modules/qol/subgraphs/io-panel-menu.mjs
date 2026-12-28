@@ -123,7 +123,7 @@ export default {
     + "subgraph in step, and Undo puts each change back.",
   issues: ["Comfy-Org/ComfyUI_frontend#4195"],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     if (typeof window.LiteGraph?.ContextMenu !== "function") return "the menu is not ready";
     return "";

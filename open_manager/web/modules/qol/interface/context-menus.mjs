@@ -606,7 +606,7 @@ export default {
   issues: [],
   options: ["ComfyUI", "OM Nodes", "Classic"],
   defaultValue: "OM Nodes",
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const Canvas = canvasClass();
     if (typeof Canvas?.prototype?.processContextMenu !== "function") {

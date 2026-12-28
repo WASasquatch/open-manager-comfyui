@@ -16,15 +16,9 @@ import { mountPauseButton, wirePause } from "./pause.mjs";
 import { topbarReady } from "./extension.mjs";
 
 function topbarSlot() {
-  const outer = document.querySelector(".workflow-tabs-container.pointer-events-auto");
-  const strip = outer?.querySelector(":scope > .workflow-tabs-container") || outer?.firstElementChild;
-  if (!strip) return null;
-  if (!strip.classList.contains("workflow-tabs-container")) {
-    return [...strip.children].find((child) => !String(child.className).includes("workflow-tabs-container"))
-      || null;
-  }
-  return strip.querySelector(":scope > .new-blank-workflow-button")?.nextElementSibling?.firstElementChild
-    || null;
+  const tabs = document.querySelector(".workflow-tabs-container.pointer-events-auto .workflow-tabs-container");
+  if (!tabs) return null;
+  return tabs.nextElementSibling || tabs.querySelector(":scope > .ml-auto")?.firstElementChild || null;
 }
 
 function buttonHost(slot) {
@@ -143,13 +137,24 @@ function managerDestinations() {
     .filter((one) => (!Object.hasOwn(one, "available") || one.available()));
 }
 
+let mountRetry = 0;
+
 function mountTopbar(attempt = 0) {
+  clearTimeout(mountRetry);
   const slot = topbarSlot();
-  if (!slot) {
-    if (attempt < 40) setTimeout(() => mountTopbar(attempt + 1), 500);
-    return false;
-  }
+  if (!slot && attempt < 40) mountRetry = setTimeout(() => mountTopbar(attempt + 1), 500);
   const where = buttonHost(slot);
+  if (where) mountButtons(where);
+  mountMonitor(slot);
+  mountRunBar();
+  mountTabMarks();
+  mountSnapshotTabs();
+  wirePause();
+  mountPauseButton();
+  return !!slot;
+}
+
+function mountButtons(where) {
   const make = (cls, icon, label, title, onclick) => {
     if (document.querySelector(`.${cls}`)) return null;
     const button = el("button", `om-dl-open ${cls}${where.icons ? " om-dl-open-icons" : ""}`);
@@ -166,13 +171,6 @@ function mountTopbar(attempt = 0) {
   for (const button of wanted) {
     if (button) where.host.insertBefore(button, where.before);
   }
-  mountMonitor(slot);
-  mountRunBar();
-  mountTabMarks();
-  mountSnapshotTabs();
-  wirePause();
-  mountPauseButton();
-  return true;
 }
 
 function remountTopbar() {

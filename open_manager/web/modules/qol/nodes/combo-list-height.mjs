@@ -37,7 +37,7 @@ export default {
     + "screen.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     return document.head && typeof MutationObserver === "function" ? "" : "the page is not ready";
   },

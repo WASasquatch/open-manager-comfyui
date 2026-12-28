@@ -531,7 +531,7 @@ export default {
     + "info show ComfyUI's own editors there.",
   issues: [],
   defaultValue: true,
-  verified: "1.62.3",
+  verified: "1.62.4",
   check() {
     const graph = window.LiteGraph;
     if (typeof graph?.LGraphNode?.prototype?.drawWidgets !== "function") return "the canvas is not ready";
